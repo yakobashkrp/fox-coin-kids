@@ -36,3 +36,67 @@ export const AUDIO_SCRIPT = {
   sleep_time:
     "Тим сегодня так хорошо потрудился, что пора спать. До скорой встречи!",
 } as const;
+
+export type Cue = keyof typeof AUDIO_SCRIPT;
+export type Line =
+  | { key: Exclude<Cue, "shop_count" | "shop_change"> }
+  | { key: "shop_count" | "shop_change"; value: number };
+
+const numbers = [
+  "Ноль",
+  "Один",
+  "Два",
+  "Три",
+  "Четыре",
+  "Пять",
+  "Шесть",
+  "Семь",
+  "Восемь",
+  "Девять",
+  "Десять",
+  "Одиннадцать",
+  "Двенадцать",
+  "Тринадцать",
+  "Четырнадцать",
+  "Пятнадцать",
+  "Шестнадцать",
+  "Семнадцать",
+  "Восемнадцать",
+  "Девятнадцать",
+  "Двадцать",
+];
+
+// Генератор и запасной синтез используют одинаковые тексты и склонения.
+export function phrase(line: Line) {
+  if (!("value" in line)) return AUDIO_SCRIPT[line.key];
+  const n = line.value;
+  const number = numbers[n] ?? String(n);
+  if (line.key === "shop_count")
+    return AUDIO_SCRIPT.shop_count.replace("{number}", number);
+  const form = new Intl.PluralRules("ru-RU").select(n);
+  const noun =
+    form === "one" ? "монетка" : form === "few" ? "монетки" : "монеток";
+  const count = n === 1 ? "одна" : n === 2 ? "две" : number.toLowerCase();
+  return AUDIO_SCRIPT.shop_change.replace("{amount}", count + " " + noun);
+}
+
+export function voiceFile(line: Line) {
+  if (!("value" in line)) return line.key + ".mp3";
+  const prefix = line.key === "shop_count" ? "count" : "shop_change";
+  return `${prefix}_${line.value}.mp3`;
+}
+
+export function voiceScript() {
+  const files: Record<string, string> = {};
+  for (const key of Object.keys(AUDIO_SCRIPT) as Cue[]) {
+    if (key === "shop_count" || key === "shop_change") {
+      for (let value = 1; value < numbers.length; value++) {
+        const line = { key, value };
+        files[voiceFile(line)] = phrase(line);
+      }
+      // У шаблонов файл с именем ключа содержит пример для одной монеты.
+      files[key + ".mp3"] = phrase({ key, value: 1 });
+    } else files[voiceFile({ key })] = phrase({ key });
+  }
+  return files;
+}

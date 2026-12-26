@@ -1,6 +1,8 @@
 import { preview } from "vite";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { voiceScript } from "./src/core/data/script.ts";
 const server = await preview({
   preview: { host: "127.0.0.1", port: 4193, strictPort: true },
 });
@@ -17,6 +19,37 @@ try {
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.context().setOffline(true);
   await page.reload();
+  const files = readdirSync("public/audio/voice").filter((f) =>
+    f.endsWith(".mp3"),
+  );
+  for (const name of Object.keys(voiceScript()))
+    assert.ok(files.includes(name), name);
+  // Проверяем весь комплект из кеша PWA, включая редко вызываемые реплики.
+  const shortest = await page.evaluate(async (names) => {
+    let minimum = Infinity;
+    const context = new AudioContext();
+    for (const name of names) {
+      const url = "/audio/voice/" + name;
+      if (!(await caches.match(url, { ignoreSearch: true })))
+        throw new Error("Нет в кеше " + url);
+      const response = await fetch(url);
+      const data = await response.arrayBuffer();
+      if (!response.ok || data.byteLength <= 2048) throw new Error(url);
+      minimum = Math.min(minimum, data.byteLength);
+      const clip = await context.decodeAudioData(data);
+      const render = new OfflineAudioContext(1, clip.length, clip.sampleRate);
+      const source = render.createBufferSource();
+      source.buffer = clip;
+      source.connect(render.destination);
+      source.start();
+      const output = await render.startRendering();
+      if (!output.getChannelData(0).some((value) => Math.abs(value) > 0.01))
+        throw new Error("Тишина в " + url);
+    }
+    await context.close();
+    return minimum;
+  }, files);
+  console.log("Офлайн MP3", files.length, "минимум байт", shortest);
   const viewports = [
     [1024, 768],
     [844, 390],

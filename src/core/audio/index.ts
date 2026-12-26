@@ -1,51 +1,38 @@
-import { Howl } from "howler";
-import { AUDIO_SCRIPT } from "../data/script";
+import { Howl, Howler } from "howler";
+import { phrase, voiceFile, type Cue, type Line } from "../data/script";
 import { useGame } from "../store";
-type Cue = keyof typeof AUDIO_SCRIPT;
-type Line =
-  | { key: Exclude<Cue, "shop_count" | "shop_change"> }
-  | { key: "shop_count" | "shop_change"; value: number };
 declare const __AUDIO_FILES__: string[];
-const numbers = [
-  "Ноль",
-  "Один",
-  "Два",
-  "Три",
-  "Четыре",
-  "Пять",
-  "Шесть",
-  "Семь",
-  "Восемь",
-  "Девять",
-  "Десять",
-  "Одиннадцать",
-  "Двенадцать",
-];
-function phrase(line: Line) {
-  if (!("value" in line)) return AUDIO_SCRIPT[line.key];
-  const n = line.value;
-  const number = numbers[n] ?? String(n);
-  if (line.key === "shop_count")
-    return AUDIO_SCRIPT.shop_count.replace("{number}", number);
-  const form = new Intl.PluralRules("ru-RU").select(n);
-  const noun =
-    form === "one" ? "монетка" : form === "few" ? "монетки" : "монеток";
-  const count = n === 1 ? "одна" : n === 2 ? "две" : number.toLowerCase();
-  return AUDIO_SCRIPT.shop_change.replace("{amount}", count + " " + noun);
+
+// Готовим очередь заранее, не удерживая все декодированные записи в памяти.
+function preload(line: Line) {
+  const file = voiceFile(line);
+  if (!__AUDIO_FILES__.includes(file) || !Howler.codecs("mp3")) return;
+  try {
+    const sound = new Howl({ src: ["/audio/voice/" + file], preload: true });
+    const ready = new Promise<boolean>((resolve) => {
+      if (sound.state() === "loaded") return resolve(true);
+      sound.once("load", () => resolve(true));
+      sound.once("loaderror", () => resolve(false));
+    });
+    return { sound, ready };
+  } catch {
+    return;
+  }
 }
 
 export class AudioService {
-  private current?: Howl;
   private sequence = 0;
-  private queue: Line[] = [];
+  private queue: { line: Line; clip: ReturnType<typeof preload> }[] = [];
   private captionTimer = 0;
+  private speaking = false;
 
   stop() {
     ++this.sequence;
+    for (const { clip } of this.queue) clip?.sound.off().unload();
     this.queue = [];
     clearTimeout(this.captionTimer);
-    this.current?.unload();
-    this.current = undefined;
+    if (!this.speaking) return;
+    this.speaking = false;
     try {
       window.speechSynthesis?.cancel();
     } catch {}
@@ -57,19 +44,20 @@ export class AudioService {
   // Быстрые нажатия не должны обрывать счёт, сдачу и благодарность.
   enqueue(line: Line) {
     if (!useGame.getState().settings.voiceEnabled) return;
-    this.queue.push(line);
+    this.queue.push({ line, clip: preload(line) });
     if (this.queue.length === 1) this.playNext();
   }
   private playNext() {
-    const entry = this.queue[0];
-    if (!entry || !useGame.getState().settings.voiceEnabled) return;
+    if (!this.queue.length) return;
+    if (!useGame.getState().settings.voiceEnabled) return this.stop();
+    const { line: entry, clip } = this.queue[0];
     const seq = ++this.sequence;
     const text = phrase(entry);
     const finish = () => {
       if (seq !== this.sequence) return;
       ++this.sequence;
-      this.current?.unload();
-      this.current = undefined;
+      this.speaking = false;
+      clip?.sound.off().unload();
       this.queue.shift();
       this.playNext();
     };
@@ -94,27 +82,27 @@ export class AudioService {
         const line = new SpeechSynthesisUtterance(text);
         line.lang = "ru-RU";
         line.voice = voice;
+        line.volume = 0.6;
         line.onerror = silent;
         line.onend = finish;
+        this.speaking = true;
         engine.speak(line);
       } catch {
         silent();
       }
     };
-    const file =
-      entry.key + ("value" in entry ? "_" + entry.value : "") + ".mp3";
-    if (!__AUDIO_FILES__.includes(file)) return synth();
-    try {
-      this.current = new Howl({
-        src: ["/audio/" + file],
-        onend: finish,
-        onloaderror: synth,
-        onplayerror: synth,
-      });
-      this.current.play();
-    } catch {
-      synth();
-    }
+    if (!clip) return synth();
+    clip.ready.then((loaded) => {
+      if (seq !== this.sequence) return;
+      if (!loaded) return synth();
+      // Запрет воспроизведения браузером не повод включать другой голос.
+      try {
+        clip.sound.once("end", finish).once("playerror", silent);
+        clip.sound.play();
+      } catch {
+        silent();
+      }
+    });
   }
 }
 export const audio = new AudioService();

@@ -3,10 +3,13 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+const voiceDir = "public/audio/voice";
 export default defineConfig({
   define: {
     __AUDIO_FILES__: JSON.stringify(
-      existsSync("public/audio") ? readdirSync("public/audio") : [],
+      existsSync(voiceDir)
+        ? readdirSync(voiceDir).filter((name) => name.endsWith(".mp3"))
+        : [],
     ),
   },
   plugins: [

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "generate:voice": "python scripts/generate-voice.py",
     "test:browser": "node check.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
