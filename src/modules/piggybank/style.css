@@ -1,0 +1,353 @@
+.piggy {
+  --counter-coin: clamp(64px, min(10vw, 14dvh), 110px);
+  --tray-height: calc(var(--counter-coin) + 6vmin + 10px);
+  --rim: clamp(4px, 0.85vmin, 9px);
+  background:
+    radial-gradient(ellipse at 50% 40%, #fffbdc, transparent 62%),
+    radial-gradient(#fff9 2px, transparent 3px) 0 0 / 5vmin 5vmin,
+    linear-gradient(#bda1f5, #f9d9fc 64%, #ffeac4);
+  color: #593875;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+}
+.piggy::before {
+  inset: 68% 0 0;
+  border-color: #dd905d;
+  background: repeating-linear-gradient(
+    #ffce89,
+    #ffb573 9dvh,
+    #ea955c 9.25dvh,
+    #ffc284 9.6dvh
+  );
+  box-shadow: 0 -1vmin #fff0be;
+}
+.piggy header {
+  position: absolute;
+  inset: 3dvh 3vw auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 2;
+  pointer-events: none;
+}
+.piggy button {
+  pointer-events: auto;
+}
+.piggy button:enabled:active:not(.money) {
+  scale: 0.95;
+}
+.piggy .reserve {
+  background: #aa6ed9;
+  box-shadow: 0 5px #75499c;
+}
+.dream-guide {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  top: 3%;
+  height: 34%;
+}
+.dream-guide svg {
+  width: auto;
+}
+.dreams {
+  position: absolute;
+  inset: 38% 0 8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3.3vw, 55px);
+}
+.dream-card,
+.swap-dream {
+  position: relative;
+  background: linear-gradient(#79dff4, #dffeff 62%, #bcf188 62%, #65c994);
+  border: var(--rim) solid #fffefa;
+  border-radius: 22%;
+  box-shadow:
+    0 1vmin #9864b7,
+    0 2vmin 2vmin #6a3c743a,
+    inset 0 0.75vmin #ffffff44;
+}
+.dream-card {
+  width: min(27vw, 47dvh, 330px);
+  height: min(33vw, 53dvh, 385px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.4vmin;
+}
+.dream-card:nth-child(2) {
+  background: linear-gradient(#ffb289, #fff1bc 62%, #f5e080 62%, #f4ac5f);
+}
+.dream-card:nth-child(3) {
+  background: linear-gradient(#c5acff, #ffecfb 62%, #f2bff6 62%, #c793ed);
+}
+.dream-card > span {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+.dream-card > span svg {
+  position: absolute;
+  inset: 0;
+}
+.dream-card strong,
+.saving-scale strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18em;
+  border-radius: 99px;
+  padding: 0.12em 0.4em;
+  font-size: clamp(26px, 5.3vmin, 58px);
+  line-height: 1.08;
+  font-weight: 900;
+  background: #fffae6;
+  box-shadow: 0 0.5vmin #9b5d5644;
+  white-space: nowrap;
+}
+.dream-card strong svg {
+  width: 1em;
+  height: 1em;
+}
+.dream-star {
+  position: absolute;
+  width: 35%;
+  right: -8%;
+  top: -8%;
+  filter: drop-shadow(0 3px 0 white);
+}
+.saving-board {
+  position: absolute;
+  inset: 4% 4% calc(var(--tray-height) + 7dvh);
+  display: grid;
+  grid-template-columns: 23% 54% 23%;
+  grid-template-rows: 100%;
+  place-items: center;
+}
+.swap-dream {
+  width: min(20vw, 31dvh);
+  aspect-ratio: 1;
+  padding: 1vmin;
+  margin-top: min(12dvh, 95px);
+}
+.swap-arrows {
+  width: 39%;
+  position: absolute;
+  bottom: -12%;
+  right: -10%;
+  background: #9860d3;
+  border: 4px solid white;
+  box-shadow: 0 4px #71409d;
+  border-radius: 50%;
+  padding: 0.5vmin;
+}
+.jar-group {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1vmin;
+}
+.glass-jar {
+  height: min(100%, 47vw);
+  aspect-ratio: 220/268;
+  max-width: 71%;
+  transition: filter 0.2s;
+}
+.glass-jar[data-over="true"] {
+  filter: drop-shadow(0 0 12px #fff);
+}
+.saving-scale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: min(89%, 41vw);
+  gap: 4vmin;
+  justify-content: center;
+}
+.saving-scale strong {
+  font-size: clamp(24px, 4.5vmin, 50px);
+}
+.gauge {
+  width: clamp(34px, 6vmin, 64px);
+  flex: 1;
+  position: relative;
+  border-radius: 99px;
+  background: #b08ed2;
+  border: var(--rim) solid white;
+  box-shadow:
+    inset 0 6px 4px #59387545,
+    0 0.7vmin #8862a3;
+  display: flex;
+  align-items: end;
+}
+.gauge div {
+  width: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f49a1c, #ffeb65 44%, #ffac1d);
+  transition: height 0.45s;
+}
+.gauge svg {
+  position: absolute;
+  width: 225%;
+  left: 50%;
+  translate: -50% -35%;
+  top: 0;
+}
+.bank-actions {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: min(12dvh, 95px);
+}
+.bank-actions button {
+  width: clamp(72px, 17vmin, 150px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#acf569, #3bbe76);
+  border: var(--rim) solid white;
+  box-shadow: 0 0.9vmin #208d6e;
+  position: relative;
+  padding: 0.4vmin;
+}
+.bank-actions span {
+  display: block;
+}
+.bank-actions .withdraw {
+  width: clamp(68px, 13vmin, 106px);
+  background: #549fe4;
+  box-shadow: 0 0.8vmin #3062ad;
+}
+.withdraw svg:first-child {
+  width: 66%;
+  height: 66%;
+  margin: auto;
+}
+.withdraw svg:last-child {
+  position: absolute;
+  width: 48%;
+  height: 48%;
+  bottom: 0;
+  left: 26%;
+}
+.bank-actions .claim {
+  box-shadow:
+    0 0.9vmin #208d6e,
+    0 0 3vmin 1.2vmin #fff769;
+}
+.bank-tray {
+  position: absolute;
+  bottom: 3.5dvh;
+  left: 50%;
+  translate: -50%;
+  width: min(88vw, 1100px);
+  height: var(--tray-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: linear-gradient(#51b6c3, #8aeee0);
+  border: 1.4vmin solid #248eac;
+  border-radius: 6vmin;
+  box-shadow:
+    inset 0 0.9vmin 1vmin #21447655,
+    0 0.9vmin #226586;
+}
+.bank-flight {
+  position: fixed;
+  pointer-events: none;
+  width: var(--counter-coin);
+  height: var(--counter-coin);
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  z-index: 5;
+}
+.dream-won {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#fffcec 8%, #ffeb74 32%, #ffb95088);
+}
+.dream-won div {
+  width: 60vmin;
+}
+.dream-won i {
+  position: absolute;
+  top: 0;
+  width: 2.5vmin;
+  height: 4vmin;
+  border-radius: 25%;
+}
+@media (max-width: 650px), (orientation: portrait) {
+  .dream-guide {
+    height: 21%;
+    top: 13%;
+  }
+  .dream-card > span {
+    height: 100%;
+  }
+  .dreams {
+    inset: 35% 0 3%;
+    flex-direction: column;
+    gap: 2.6dvh;
+  }
+  .dream-card {
+    flex-direction: row;
+    height: 18dvh;
+    width: min(75vw, 42dvh);
+    border-radius: 5vmin;
+    gap: 3vw;
+    padding: 1.2vmin 4vw;
+  }
+  .dream-card strong {
+    font-size: clamp(27px, 7vw, 45px);
+  }
+  .dream-star {
+    width: 22%;
+    top: -8%;
+    right: -5%;
+  }
+  .saving-board {
+    inset: calc(3dvh + 94px) 3% calc(var(--tray-height) + 7dvh);
+    grid-template-columns: 40% 60%;
+    grid-template-rows: 34% 66%;
+  }
+  .jar-group {
+    grid-row: 2;
+    grid-column: 1/-1;
+    height: 95%;
+  }
+  .glass-jar {
+    height: min(100%, 78vw);
+  }
+  .saving-scale {
+    height: min(87%, 65vw);
+    gap: 7vmin;
+  }
+  .swap-dream {
+    width: min(31vw, 16dvh);
+    margin: 0;
+  }
+  .bank-actions {
+    flex-direction: row;
+    margin: 0;
+  }
+  .bank-actions button {
+    width: clamp(72px, 20vmin, 120px);
+  }
+  .bank-tray {
+    width: 94vw;
+    flex-wrap: wrap;
+    align-content: center;
+  }
+  .piggy {
+    --tray-height: calc(var(--counter-coin) * 2 + 56px);
+  }
+}

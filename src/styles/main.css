@@ -1,0 +1,127 @@
+@import "tailwindcss";
+main {
+  background:
+    radial-gradient(ellipse at top, #fff3ceaa, transparent 80%),
+    radial-gradient(#f5ba76 2px, transparent 3px) 0 0/32px 32px,
+    #ffdb9f;
+  color: #72371d;
+}
+main:before {
+  content: "";
+  position: absolute;
+  inset: 61% 0 0;
+  border-top: 2.5dvh solid #c9753d;
+  box-shadow: 0 -7px #ffbd79;
+  background: repeating-linear-gradient(
+    #ffba72 0,
+    #f6a35d 9dvh,
+    #dd874e 9.3dvh,
+    #fcaf65 9.7dvh
+  );
+}
+.rug {
+  width: min(78vw, 104dvh);
+  height: 24%;
+  left: 50%;
+  translate: -50%;
+  top: 58%;
+  background: #70cfbb;
+  border: 1.3vmin solid #329f98;
+  box-shadow:
+    inset 0 0 0 0.7vmin #cff5c7,
+    0 6px #ae633966;
+}
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.home {
+  width: 72px;
+  height: 72px;
+  background: #129f94;
+  border: 5px solid #fffbe1;
+  border-radius: 50%;
+  box-shadow: 0 5px #087873;
+}
+.pulse {
+  animation: hint 1.45s infinite ease-in-out;
+}
+@keyframes hint {
+  50% {
+    scale: 1.08;
+  }
+}
+.pill {
+  display: flex;
+  align-items: center;
+  background: #fff9df;
+  border: 4px solid white;
+  box-shadow: 0 5px #ad582f40;
+  border-radius: 99px;
+  height: clamp(48px, 9vmin, 86px);
+  padding: 0 1.6vmin;
+  font: bold clamp(26px, 5vmin, 48px) system-ui;
+  gap: 0.4vmin;
+}
+.pill div {
+  width: clamp(30px, 6vmin, 60px);
+}
+.tim {
+  height: 56%;
+  width: 44%;
+  left: 28%;
+  top: 16%;
+}
+nav {
+  gap: clamp(20px, 5vmin, 60px);
+}
+.tile {
+  width: clamp(76px, min(23vw, 20dvh), 170px);
+  aspect-ratio: 1;
+  border: clamp(4px, 0.8vmin, 9px) solid #fffae5;
+  border-radius: 30%;
+  padding: 1vmin;
+  background: linear-gradient(#bbef79, #70bf42);
+  box-shadow:
+    0 0.9vmin #bb693c,
+    0 1.6vmin 1vmin #88361355,
+    inset 0 -1vmin #0001;
+}
+.tile:nth-child(2) {
+  background: linear-gradient(#91ebff, #36b2eb);
+}
+.tile:last-child {
+  background: linear-gradient(#e7caff, #ae79ec);
+}
+.tile svg {
+  filter: drop-shadow(0 4px 0 #0002);
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: #fff1ceef;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+@media (orientation: portrait) {
+  .tim {
+    width: 84%;
+    left: 8%;
+    top: 27%;
+    height: 45%;
+  }
+  main > svg {
+    top: 10%;
+    height: 23%;
+  }
+  .rug {
+    width: 97%;
+    height: 16%;
+  }
+  nav {
+    bottom: 10%;
+  }
+}

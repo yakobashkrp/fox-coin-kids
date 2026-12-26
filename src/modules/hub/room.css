@@ -1,0 +1,246 @@
+.room {
+  --toy: clamp(64px, min(9vw, 16dvh), 146px);
+  --edge: 2vw;
+}
+.room header {
+  pointer-events: none;
+}
+.room header button {
+  pointer-events: auto;
+}
+.room .tim {
+  width: 34%;
+  left: 33%;
+  top: max(17%, 92px);
+  height: calc(71% - max(17%, 92px));
+}
+.room-window,
+.room-cabinet,
+.room-shelf {
+  position: absolute;
+  filter: drop-shadow(0 5px 1px #923e2929);
+}
+.room-window > svg,
+.room-cabinet svg,
+.room-shelf > svg {
+  width: 100%;
+  height: 100%;
+}
+.room-window {
+  left: 1.5%;
+  width: 30%;
+  top: max(15%, 82px);
+  height: min(40%, 36vw);
+}
+.room-cabinet {
+  right: 2%;
+  bottom: 32%;
+  width: 21%;
+  height: 26%;
+}
+.room-shelf {
+  right: 3%;
+  width: 20%;
+  top: max(15%, 90px);
+  height: min(20%, 12vw);
+}
+.decoration,
+.bonus-chest {
+  position: absolute;
+  width: var(--toy);
+  height: var(--toy);
+}
+.decoration span {
+  pointer-events: none;
+  display: block;
+  height: 100%;
+}
+.decoration svg,
+.bonus-chest svg {
+  filter: drop-shadow(0 4px 1px #923e2929);
+}
+.dream_treehouse,
+.dream_swing {
+  --toy: clamp(64px, min(8.5vw, 14dvh), 140px);
+  bottom: 17%;
+  translate: -50%;
+}
+.dream_treehouse {
+  left: 31%;
+}
+.dream_swing {
+  left: 69%;
+}
+.want_lights {
+  top: 0;
+  left: 50%;
+  translate: -50%;
+  height: max(64px, 11dvh);
+  width: 16%;
+}
+.need_umbrella {
+  left: calc(67% + 16px);
+  top: 46%;
+  width: clamp(64px, 8vw, 138px);
+}
+.need_umbrella::before {
+  content: "";
+  position: absolute;
+  left: 65%;
+  top: 6%;
+  width: 17%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffa855;
+  border: 3px solid #b46732;
+  box-shadow: 0 3px #8b4826;
+}
+.want_helicopter {
+  left: 3%;
+  bottom: 7%;
+  width: max(64px, 47%);
+  height: max(64px, 93%);
+}
+.dream_scooter,
+.want_ball,
+.want_car,
+.bonus-chest {
+  bottom: 8%;
+}
+.dream_scooter {
+  left: var(--edge);
+}
+.want_ball {
+  left: calc(var(--edge) + var(--toy) + 16px);
+}
+.want_car {
+  right: var(--edge);
+}
+.bonus-chest {
+  right: calc(var(--edge) + var(--toy) + 16px);
+}
+.bonus-chest svg {
+  filter: drop-shadow(0 0 9px #fffc95);
+}
+.belly-rub {
+  transform-origin: 90px 237px;
+  animation: rub 1.8s ease-in-out infinite;
+}
+@keyframes rub {
+  0%,
+  100% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: translate(7px, 5px) rotate(-9deg);
+  }
+}
+@media (orientation: portrait) {
+  .room {
+    --toy: clamp(64px, min(19vw, 10dvh), 125px);
+    --edge: 4vw;
+  }
+  .room .tim {
+    left: 25%;
+    width: 50%;
+    top: 36%;
+    height: 29%;
+  }
+  .room-window {
+    top: 13%;
+    left: 1%;
+    width: 57%;
+    height: 22%;
+  }
+  .dream_treehouse,
+  .dream_swing {
+    --toy: clamp(64px, 16vw, 120px);
+  }
+  .room-cabinet {
+    width: 35%;
+    height: 13%;
+    right: 3%;
+    bottom: 64%;
+  }
+  .room-shelf {
+    top: max(12%, 92px);
+    width: 36%;
+    height: 10%;
+  }
+  .want_lights,
+  .need_umbrella {
+    width: var(--toy);
+    height: var(--toy);
+    translate: none;
+    top: 42%;
+    left: 1%;
+  }
+  .need_umbrella {
+    left: auto;
+    right: 1%;
+  }
+  .dream_scooter,
+  .want_ball,
+  .want_car,
+  .bonus-chest {
+    bottom: 22%;
+  }
+  .room nav {
+    bottom: 5%;
+  }
+}
+.repair-scene,
+.repair-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.repair-scene {
+  background: #70457933;
+}
+.repair-card {
+  position: relative;
+  flex-direction: column;
+  gap: clamp(14px, 3vmin, 28px);
+  width: min(90vw, max(420px, 76vmin));
+  height: min(91dvh, 760px);
+  border: 6px solid white;
+  border-radius: 9vmin;
+  box-shadow: 0 9px #c98f68;
+  background: radial-gradient(#fffdf3, #fff1b4);
+  padding: 4vmin;
+}
+.repair-card .home {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+.repair-art {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: calc(100% - 146px);
+}
+.repair-art svg {
+  width: 100%;
+  height: 100%;
+}
+.repair-action {
+  height: clamp(82px, 19vmin, 160px);
+  min-width: clamp(102px, 24vmin, 188px);
+  background: linear-gradient(#a6eb62, #46c783);
+  border: 5px solid white;
+  border-radius: 5vmin;
+  box-shadow: 0 6px #199279;
+}
+.repair-action span {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+}
+.repair-action svg {
+  width: auto;
+  height: 100%;
+}

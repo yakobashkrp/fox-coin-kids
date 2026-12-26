@@ -1,0 +1,190 @@
+.workshop {
+  display: flex;
+  flex-direction: column;
+  --size: clamp(68px, min(13vw, 21dvh), 142px);
+}
+.workshop header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 4vw 0;
+}
+.choices,
+.board {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+}
+.cards,
+.pieces,
+.destinations,
+.recipe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3vmin, 36px);
+}
+.guide {
+  height: min(34dvh, 40vw);
+  filter: drop-shadow(0 6px 0 #a652201f);
+}
+.cards .tile {
+  width: min(26vw, 37dvh, 260px);
+  padding: 2vmin;
+}
+.workshop[data-game="harvest"] {
+  background:
+    radial-gradient(ellipse at 75% 5%, #fff7b5, transparent 38%),
+    linear-gradient(#96dff4, #e0f6ee 60%);
+}
+.workshop[data-game="harvest"]:before {
+  inset: 54% -14% -20%;
+  border: 0;
+  border-radius: 50% 50% 0 0;
+  background:
+    radial-gradient(#fff9a4 3px, transparent 4px) 0 0/66px 60px,
+    linear-gradient(#aadb65, #69b868);
+  box-shadow: 0 -2vmin #bfeb84;
+}
+.workshop[data-game="kitchen"]:before {
+  border: 0;
+  inset: 60% 0 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #ffffff42 0 4vmin,
+      transparent 4vmin 8vmin
+    ),
+    repeating-linear-gradient(#ffffff42 0 4vmin, transparent 4vmin 8vmin),
+    #f38375;
+}
+.piece,
+.empty {
+  width: var(--size);
+  height: var(--size);
+  border-radius: 32%;
+  background: #fff9e4;
+  box-shadow: 0 6px #98563438;
+  touch-action: none;
+}
+.empty {
+  opacity: 0.25;
+  box-shadow: none;
+}
+.piece span,
+.destination > div {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.piece {
+  padding: 5px;
+  cursor: grab;
+}
+.piece:active {
+  cursor: grabbing;
+}
+.piece svg,
+.destination > div {
+  filter: drop-shadow(0 4px 1px #62311b24);
+}
+.destination {
+  width: min(40vw, 41dvh, 300px);
+  height: min(29dvh, 28vw, 210px);
+  transition: scale 0.2s;
+}
+.recipe {
+  background: #fff7df;
+  border-radius: 50px;
+  padding: 6px 16px;
+  gap: 24px;
+}
+.recipe span {
+  position: relative;
+  width: clamp(42px, 11vmin, 90px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.recipe span + span:before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 40%;
+  width: 12px;
+  height: 12px;
+  border-top: 4px solid #b47345;
+  border-right: 4px solid #b47345;
+  transform: rotate(45deg);
+}
+.recipe .current {
+  outline: 4px solid #ffaf22;
+  background: #ffe780;
+}
+.recipe .made {
+  background: #9ce291;
+}
+.prize {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #fff5bd66;
+  z-index: 10;
+}
+.prize i,
+.prize-coin {
+  position: absolute;
+}
+.prize i {
+  width: 13px;
+  height: 23px;
+  border-radius: 4px;
+}
+.prize-coin {
+  width: clamp(65px, 12vmin, 86px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.prize-coin strong {
+  position: absolute;
+  font: bold 36px system-ui;
+}
+@media (orientation: portrait) {
+  .workshop {
+    --size: min(25vw, 15dvh);
+  }
+  .pieces {
+    display: grid;
+    grid-template-columns: repeat(3, var(--size));
+  }
+  .pieces[data-count="4"] {
+    grid-template-columns: repeat(2, var(--size));
+  }
+  .cards {
+    flex-direction: column;
+  }
+  .cards .tile {
+    width: min(41vw, 21dvh);
+  }
+  .guide {
+    display: none;
+  }
+  .destination {
+    height: 30vw;
+  }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  .workshop[data-game="kitchen"] .recipe {
+    position: absolute;
+    bottom: 100%;
+    margin-bottom: 6px;
+  }
+  .workshop {
+    --size: clamp(66px, 19dvh, 85px);
+  }
+}

@@ -1,0 +1,44 @@
+import type { DreamId, ExpenseId } from "./catalog";
+
+export type AgeMode = "junior" | "senior";
+export type CoinDenomination = 1 | 2 | 5;
+export type ItemCategory = "need" | "want" | "dream";
+
+export interface WalletCoins {
+  1: number;
+  2: number;
+  5: number;
+}
+
+export interface ChildProfile {
+  id: string;
+  name: string;
+  avatarId: string;
+  ageMode: AgeMode;
+  wallet: WalletCoins;
+  pendingBonus?: WalletCoins;
+  piggyBank: WalletCoins;
+  selectedDreamId: DreamId | null;
+  completedDreams: DreamId[];
+  emergency?: ExpenseId | null;
+  lastEmergencyDay?: number;
+  ownedItems: string[];
+  satiety: 0 | 1 | 2 | 3;
+  mood: "happy" | "neutral" | "hungry" | "sleepy" | "sleeping";
+  dayCount: number;
+  actionsToday: number;
+  stats: {
+    choresCompleted: number;
+    needsBought: number;
+    wantsBought: number;
+    coinsSavedTotal: number;
+    emergencyHandled: number;
+  };
+}
+
+export interface AppSettings {
+  musicEnabled: boolean;
+  voiceEnabled: boolean;
+  sfxEnabled: boolean;
+  sessionLimitMinutes: 0 | 10 | 15 | 20;
+}

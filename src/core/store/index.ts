@@ -1,0 +1,272 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import {
+  catalog,
+  dreamPrice,
+  expenses,
+  type DreamId,
+  type ExpenseId,
+  isFood,
+  isWant,
+  priceFor,
+  type ItemId,
+} from "../data/catalog";
+import type {
+  AgeMode,
+  CoinDenomination,
+  ChildProfile,
+  AppSettings,
+  WalletCoins,
+} from "../data/types";
+import {
+  coins,
+  initialWallet,
+  credit,
+  reward,
+  transfer,
+  total,
+  pay,
+  coinsFor,
+  payDream,
+  payRepair,
+} from "../economy";
+function profile(
+  id: string,
+  name: string,
+  ageMode: AgeMode,
+  avatarId: string,
+): ChildProfile {
+  return {
+    id,
+    name,
+    ageMode,
+    avatarId,
+    wallet: initialWallet(ageMode),
+    pendingBonus: coins(),
+    piggyBank: coins(),
+    selectedDreamId: null,
+    completedDreams: [],
+    ownedItems: [],
+    satiety: 3,
+    mood: "happy",
+    dayCount: 1,
+    actionsToday: 0,
+    stats: {
+      choresCompleted: 0,
+      needsBought: 0,
+      wantsBought: 0,
+      coinsSavedTotal: 0,
+      emergencyHandled: 0,
+    },
+  };
+}
+interface Game {
+  profiles: ChildProfile[];
+  active: number;
+  settings: AppSettings;
+  addProfile: (name: string, mode: AgeMode, avatar: string) => void;
+  select: (index: number) => void;
+  removeProfile: (id: string) => void;
+  setAgeMode: (mode: AgeMode) => void;
+  addBonus: (value: CoinDenomination) => void;
+  claimBonus: () => WalletCoins | null;
+  configure: (settings: Partial<AppSettings>) => void;
+  move: (c: WalletCoins, direction: "deposit" | "withdraw") => void;
+  chooseDream: (id: DreamId) => void;
+  claimDream: () => boolean;
+  checkEmergency: () => ExpenseId | null;
+  solveEmergency: () => boolean;
+  finish: (task: Parameters<typeof reward>[1]) => void;
+  nextDay: () => void;
+  buy: (id: ItemId, c: WalletCoins) => WalletCoins | null;
+}
+const hunger = (p: ChildProfile) => {
+  const satiety = Math.max(0, p.satiety - 1) as ChildProfile["satiety"];
+  return { satiety, mood: satiety ? p.mood : ("hungry" as const) };
+};
+export const useGame = create<Game>()(
+  persist(
+    (set, get) => {
+      const update = (fn: (p: ChildProfile) => Partial<ChildProfile>) =>
+        set((s) => ({
+          profiles: s.profiles.map((p, i) =>
+            i === s.active ? { ...p, ...fn(p) } : p,
+          ),
+        }));
+      return {
+        profiles: [profile("1", "Тим", "junior", "🦊")],
+        active: 0,
+        settings: {
+          musicEnabled: true,
+          voiceEnabled: true,
+          sfxEnabled: true,
+          sessionLimitMinutes: 0,
+        },
+        configure: (patch) =>
+          set((s) => ({ settings: { ...s.settings, ...patch } })),
+        select: (active) => set((s) => (s.profiles[active] ? { active } : s)),
+        removeProfile: (id) =>
+          set((s) => {
+            if (s.profiles.length === 1) return s;
+            const profiles = s.profiles.filter((p) => p.id !== id);
+            const active = Math.max(0, profiles.indexOf(s.profiles[s.active]));
+            return { profiles, active };
+          }),
+        setAgeMode: (ageMode) =>
+          update((p) => {
+            if (ageMode === p.ageMode) return {};
+            const exchange = (funds: WalletCoins) =>
+              coinsFor(ageMode, total(funds));
+            return {
+              ageMode,
+              wallet: exchange(p.wallet),
+              piggyBank: exchange(p.piggyBank),
+              pendingBonus: exchange(p.pendingBonus ?? coins()),
+            };
+          }),
+        addBonus: (value) =>
+          update((p) => ({
+            pendingBonus: credit(
+              p.pendingBonus ?? coins(),
+              coinsFor(p.ageMode, value),
+            ),
+          })),
+        claimBonus: () => {
+          const { profiles, active } = get();
+          const bonus = profiles[active].pendingBonus;
+          if (!bonus || !total(bonus)) return null;
+          update((p) => ({
+            wallet: credit(p.wallet, bonus),
+            pendingBonus: coins(),
+          }));
+          return bonus;
+        },
+        addProfile: (name, mode, avatar) =>
+          set((s) =>
+            s.profiles.length >= 4 || !name.trim()
+              ? s
+              : {
+                  active: s.profiles.length,
+                  profiles: [
+                    ...s.profiles,
+                    profile(
+                      String(
+                        1 + Math.max(...s.profiles.map((p) => Number(p.id))),
+                      ),
+                      name.trim(),
+                      mode,
+                      avatar,
+                    ),
+                  ],
+                },
+          ),
+        move: (c, d) =>
+          update((p) => ({
+            ...transfer(p.ageMode, p.wallet, p.piggyBank, c, d),
+            stats: {
+              ...p.stats,
+              coinsSavedTotal:
+                p.stats.coinsSavedTotal + (d === "deposit" ? total(c) : 0),
+            },
+          })),
+        chooseDream: (id) =>
+          update((p) =>
+            p.completedDreams.includes(id) ? {} : { selectedDreamId: id },
+          ),
+        claimDream: () => {
+          const { profiles, active } = get();
+          const child = profiles[active];
+          const id = child.selectedDreamId;
+          if (!id || child.completedDreams.includes(id)) return false;
+          const payment = payDream(
+            child.ageMode,
+            child.wallet,
+            child.piggyBank,
+            dreamPrice(id, child.ageMode),
+          );
+          if (!payment) return false;
+          update((p) => ({
+            ...payment,
+            selectedDreamId: null,
+            completedDreams: [...p.completedDreams, id],
+            mood: "happy",
+          }));
+          return true;
+        },
+        checkEmergency: () => {
+          const { profiles, active } = get();
+          const p = profiles[active];
+          if (p.ageMode !== "senior") return null;
+          if (p.emergency) return p.emergency;
+          if (
+            p.stats.needsBought + p.stats.wantsBought < 1 ||
+            p.dayCount - (p.lastEmergencyDay ?? 0) < 2
+          )
+            return null;
+          const emergency =
+            p.stats.emergencyHandled % 2 ? "event_patch" : "event_tire";
+          update(() => ({ emergency, lastEmergencyDay: p.dayCount }));
+          return emergency;
+        },
+        solveEmergency: () => {
+          const { profiles, active } = get();
+          const child = profiles[active];
+          if (child.ageMode !== "senior" || !child.emergency) return false;
+          const payment = payRepair(
+            child.wallet,
+            child.piggyBank,
+            expenses[child.emergency],
+          );
+          if (!payment) return false;
+          update((p) => ({
+            ...payment,
+            emergency: null,
+            lastEmergencyDay: p.dayCount,
+            stats: {
+              ...p.stats,
+              emergencyHandled: p.stats.emergencyHandled + 1,
+            },
+          }));
+          return true;
+        },
+        finish: (task) =>
+          update((p) => ({
+            wallet: credit(p.wallet, reward(p.ageMode, task)),
+            actionsToday: p.actionsToday + 1,
+            stats: { ...p.stats, choresCompleted: p.stats.choresCompleted + 1 },
+            ...((p.stats.choresCompleted + 1) % 2 === 0 ? hunger(p) : {}),
+          })),
+        nextDay: () =>
+          update((p) => ({
+            ...hunger(p),
+            dayCount: p.dayCount + 1,
+            actionsToday: 0,
+          })),
+        buy: (id, c) => {
+          const { profiles, active } = get();
+          const child = profiles[active];
+          if (!isFood(id) && child.ownedItems.includes(id)) return null;
+          const { wallet, change } = pay(
+            child.ageMode,
+            child.wallet,
+            c,
+            priceFor(id, child.ageMode),
+          );
+          const stat = isWant(id) ? "wantsBought" : "needsBought";
+          update((p) => ({
+            wallet,
+            ownedItems: isFood(id) ? p.ownedItems : [...p.ownedItems, id],
+            satiety: Math.min(
+              3,
+              p.satiety + catalog[id][2],
+            ) as ChildProfile["satiety"],
+            mood: "happy",
+            stats: { ...p.stats, [stat]: p.stats[stat] + 1 },
+          }));
+          return change;
+        },
+      };
+    },
+    { name: "fox-coin-kids" },
+  ),
+);

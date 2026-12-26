@@ -1,0 +1,153 @@
+import type { AgeMode, WalletCoins } from "../data/types";
+export const coins = (ones = 0, twos = 0, fives = 0): WalletCoins => ({
+  1: ones,
+  2: twos,
+  5: fives,
+});
+export const initialWallet = (mode: AgeMode) =>
+  coins(2, mode === "senior" ? 1 : 0);
+export function reward(mode: AgeMode, task: "harvest" | "tidy" | "kitchen") {
+  return mode === "junior"
+    ? coins(task === "kitchen" ? 3 : 2)
+    : { harvest: coins(1, 1), tidy: coins(0, 2), kitchen: coins(0, 0, 1) }[
+        task
+      ];
+}
+function amount(n: number) {
+  if (!Number.isSafeInteger(n) || n < 0)
+    throw new RangeError("Недопустимое количество монет");
+  return n;
+}
+export function total(w: WalletCoins) {
+  return amount(amount(w[1]) + 2 * amount(w[2]) + 5 * amount(w[5]));
+}
+export function canAfford(w: WalletCoins, price: number) {
+  return total(w) >= amount(price);
+}
+export function paymentReady(mode: AgeMode, paid: WalletCoins, price: number) {
+  return mode === "junior"
+    ? total(paid) === amount(price) && paid[2] === 0 && paid[5] === 0
+    : canAfford(paid, price);
+}
+
+// На маленьком экране лишние монеты складываем стопками одного номинала.
+// В каждой стопке доступна верхняя монета, ни один номинал не прячется.
+export function coinStacks(w: WalletCoins, limit = 5) {
+  total(w);
+  const stacks = ([1, 2, 5] as const)
+    .filter((value) => w[value] > 0)
+    .map((value) => ({ value, count: w[value] }));
+  while (stacks.length < limit) {
+    const index = stacks.findIndex((s) => s.count > 1);
+    if (index < 0) break;
+    const stack = stacks[index];
+    stack.count--;
+    stacks.splice(index, 0, { value: stack.value, count: 1 });
+  }
+  return stacks;
+}
+function combine(w: WalletCoins, c: WalletCoins, sign: number) {
+  total(w);
+  total(c);
+  const result = coins(
+    w[1] + sign * c[1],
+    w[2] + sign * c[2],
+    w[5] + sign * c[5],
+  );
+  total(result);
+  return result;
+}
+export const credit = (w: WalletCoins, c: WalletCoins) => combine(w, c, 1);
+export const debit = (w: WalletCoins, c: WalletCoins) => combine(w, c, -1);
+export function changeFor(value: number) {
+  const rest = amount(value) % 5;
+  return coins(rest % 2, Math.floor(rest / 2), Math.floor(value / 5));
+}
+export function coinsFor(mode: AgeMode, value: number) {
+  return mode === "junior" ? coins(amount(value)) : changeFor(value);
+}
+
+export function payDream(
+  mode: AgeMode,
+  wallet: WalletCoins,
+  bank: WalletCoins,
+  price: number,
+) {
+  if (!canAfford(bank, price)) return null;
+  const change = coinsFor(mode, total(bank) - price);
+  return { wallet: credit(wallet, change), piggyBank: coins() };
+}
+function checkMode(mode: AgeMode, c: WalletCoins) {
+  if (mode === "junior" && (c[2] !== 0 || c[5] !== 0))
+    throw new RangeError("Только единички");
+}
+export function pay(
+  mode: AgeMode,
+  w: WalletCoins,
+  paid: WalletCoins,
+  price: number,
+) {
+  checkMode(mode, w);
+  const extra = amount(total(paid) - amount(price));
+  if (mode === "junior" && extra) throw new RangeError("Нужна точная оплата");
+  const change = changeFor(extra);
+  return { wallet: credit(debit(w, paid), change), change };
+}
+export function transfer(
+  mode: AgeMode,
+  w: WalletCoins,
+  bank: WalletCoins,
+  c: WalletCoins,
+  direction: "deposit" | "withdraw",
+) {
+  checkMode(mode, w);
+  checkMode(mode, bank);
+  if (direction === "deposit")
+    return { wallet: debit(w, c), piggyBank: credit(bank, c) };
+  if (mode === "junior") throw new RangeError("Возврат доступен старшим");
+  return { wallet: credit(w, c), piggyBank: debit(bank, c) };
+}
+
+// Автоматическая оплата. Сначала берём подходящие номиналы, при
+// необходимости размениваем одну крупную монету в том же месте.
+export function spend(mode: AgeMode, funds: WalletCoins, price: number) {
+  if (!canAfford(funds, price)) return null;
+  const paid = coins();
+  let remaining = price;
+  for (const value of [5, 2, 1] as const) {
+    paid[value] = Math.min(funds[value], Math.floor(remaining / value));
+    remaining -= paid[value] * value;
+  }
+  if (remaining) paid[funds[2] > paid[2] ? 2 : 5]++;
+  return pay(mode, funds, paid, price).wallet;
+}
+
+export function repairSource(
+  wallet: WalletCoins,
+  bank: WalletCoins,
+  price: number,
+) {
+  if (canAfford(wallet, price)) return "wallet";
+  if (canAfford(bank, price)) return "bank";
+  return total(wallet) + total(bank) >= price ? "both" : "chores";
+}
+
+export function payRepair(
+  wallet: WalletCoins,
+  piggyBank: WalletCoins,
+  price: number,
+) {
+  switch (repairSource(wallet, piggyBank, price)) {
+    case "wallet":
+      return { wallet: spend("senior", wallet, price)!, piggyBank };
+    case "bank":
+      return { wallet, piggyBank: spend("senior", piggyBank, price)! };
+    case "both":
+      return {
+        wallet: coins(),
+        piggyBank: spend("senior", piggyBank, price - total(wallet))!,
+      };
+    case "chores":
+      return null;
+  }
+}

@@ -1,0 +1,113 @@
+.parent-panel {
+  margin: auto;
+  width: min(94vw, 780px);
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  border-radius: 24px;
+  background: #fffaf0;
+  box-shadow: 0 14px 50px #59290944;
+  color: #503427;
+  font:
+    16px/1.4 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+  accent-color: #08766c;
+}
+.parent-panel::backdrop {
+  background: #40231077;
+}
+.parent-heading {
+  position: sticky;
+  top: 0;
+  background: #fffaf0;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 750;
+  font-size: clamp(17px, 3vw, 22px);
+  z-index: 1;
+}
+.parent-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  padding: 0 16px 16px;
+  gap: 16px;
+}
+.parent-panel :is(section, form) {
+  background: white;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid #f3e2c9;
+}
+.parent-panel h3 {
+  font-size: 18px;
+  font-weight: 750;
+  margin-bottom: 4px;
+}
+.parent-panel button,
+.parent-panel select,
+.parent-panel input[name] {
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-height: 42px;
+  min-width: 0;
+  font-size: 16px;
+}
+.parent-panel button {
+  background: #dcf4ed;
+  color: #075952;
+  font-weight: 650;
+}
+.parent-panel button:active {
+  scale: 0.97;
+}
+.parent-panel
+  :is(.parent-heading button, button[aria-pressed="true"], form button) {
+  background: #08766c;
+  color: white;
+}
+.parent-panel label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.parent-panel input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
+.parent-panel select,
+.parent-panel input[name] {
+  border: 1px solid #dac9b4;
+  flex: 1;
+}
+.parent-panel .remove {
+  background: #fff1ec;
+  color: #973c27;
+}
+.parent-panel .parent-reward {
+  background: #fff0bd;
+  border-color: #ffda7b;
+}
+.parent-reward button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  gap: 4px;
+  padding: 4px;
+  min-height: 64px;
+  font-size: 24px;
+  background: #ffce53;
+  box-shadow: 0 4px #dd8f22;
+  color: #613208;
+}
+.parent-reward button:disabled {
+  opacity: 0.65;
+}
+.parent-reward [role="status"] {
+  font-size: 14px;
+}

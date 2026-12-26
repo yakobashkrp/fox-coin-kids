@@ -1,0 +1,156 @@
+import { useState, useRef, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Icon } from "../../components/ui/Icon";
+import { Mascot } from "../../components/mascot/Mascot";
+import { audio } from "../../core/audio";
+import { playSfx } from "../../core/audio/sfx";
+import { useGame } from "../../core/store";
+import { reward, total } from "../../core/economy";
+import { HarvestGame, TidyGame, KitchenGame } from "./Games";
+import { Bin, Pie } from "./Art";
+import "./style.css";
+
+const games = {
+  harvest: {
+    label: "Собери урожай",
+    Game: HarvestGame,
+    image: <Icon id="Дела" />,
+  },
+  tidy: {
+    label: "Порядок в комнате",
+    Game: TidyGame,
+    image: <Bin kind="ball" contents={["ball", "bear"]} />,
+  },
+  kitchen: {
+    label: "Помоги на кухне",
+    Game: KitchenGame,
+    image: <Pie step={3} />,
+  },
+};
+type Task = keyof typeof games;
+export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
+  const child = useGame((s) => s.profiles[s.active]);
+  const [task, select] = useState<Task | null>(null);
+  const [won, celebrate] = useState(false);
+  const locked = useRef(false);
+  const wallet = useRef<HTMLDivElement>(null);
+  const landing = useRef({ x: 0, y: 0 });
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const Game = task && games[task].Game;
+  function win() {
+    if (!task || locked.current) return;
+    locked.current = true;
+    const rect = wallet.current!.getBoundingClientRect();
+    landing.current = {
+      x: rect.x + rect.width / 2 - window.innerWidth / 2,
+      y: rect.y + rect.height / 2 - window.innerHeight / 2,
+    };
+    celebrate(true);
+    useGame.getState().finish(task);
+    playSfx("victory");
+    audio.speak("chore_done");
+    timer.current = window.setTimeout(() => {
+      select(null);
+      celebrate(false);
+      locked.current = false;
+    }, 1500);
+  }
+  return (
+    <main
+      className="workshop relative h-dvh overflow-hidden select-none touch-none"
+      data-game={task ?? "menu"}
+    >
+      <header>
+        <button
+          aria-label="Домой"
+          onClick={home}
+          disabled={won}
+          className="home"
+        >
+          <svg viewBox="0 0 80 80" aria-hidden>
+            <path
+              fill="#fff8da"
+              d="M8 38L40 10 72 38H62V65H47V46H33V65H18V38Z"
+            />
+          </svg>
+        </button>
+        <div className="pill" aria-label="Кошелёк">
+          <div ref={wallet}>
+            <Icon id="coin" />
+          </div>
+          {total(child.wallet)}
+        </div>
+      </header>
+      {Game ? (
+        <Game senior={child.ageMode === "senior"} idle={idle} win={win} />
+      ) : (
+        <section className="choices">
+          <div className="guide">
+            <Mascot avatarId={child.avatarId} mood="happy" />
+          </div>
+          <div className="cards">
+            {(Object.keys(games) as Task[]).map((key) => (
+              <motion.button
+                key={key}
+                className={`tile ${idle && key === "harvest" ? "pulse" : ""}`}
+                whileTap={{ scale: 0.95 }}
+                aria-label={games[key].label}
+                onClick={() => {
+                  select(key);
+                  playSfx("tap");
+                  audio.speak(`chore_start_${key}`);
+                }}
+              >
+                {games[key].image}
+              </motion.button>
+            ))}
+          </div>
+        </section>
+      )}
+      {won && task && (
+        <div className="prize">
+          {Array.from({ length: 18 }, (_, i) => (
+            <motion.i
+              key={i}
+              style={{
+                background: ["#ffd044", "#fe7779", "#4ad1bc", "#9f82fa"][i % 4],
+              }}
+              animate={{
+                x: Math.cos(i * 2.4) * 39 + "vmin",
+                y: Math.sin(i * 2.4) * 39 + "vmin",
+                rotate: 260,
+                opacity: [1, 1, 0],
+              }}
+              transition={{ duration: 0.95 }}
+            />
+          ))}
+          {([1, 2, 5] as const)
+            .flatMap((d) =>
+              Array.from({ length: reward(child.ageMode, task)[d] }, () => d),
+            )
+            .map((d, i, all) => (
+              <motion.div
+                key={i}
+                className="prize-coin"
+                animate={{
+                  x: [0, (i - (all.length - 1) / 2) * 92, landing.current.x],
+                  y: [0, -40, landing.current.y],
+                  scale: [0.3, 1.1, 0.45],
+                  opacity: [1, 1, 0],
+                }}
+                transition={{
+                  delay: i * 0.1,
+                  duration: 1.15,
+                  times: [0, 0.48, 1],
+                }}
+              >
+                <Icon id="coin" />
+                <strong>{d}</strong>
+              </motion.div>
+            ))}
+        </div>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,225 @@
+import { lazy, Suspense, useEffect, useState, useRef } from "react";
+import { motion } from "framer-motion";
+import { Room } from "./Room";
+import { Workshop } from "../chores";
+import { Shop } from "../shop";
+import { Emergency } from "./Emergency";
+import { ParentPanel } from "../../components/parent/ParentPanel";
+import { BonusChest } from "./BonusChest";
+import { Mascot, avatarName } from "../../components/mascot/Mascot";
+import { Icon } from "../../components/ui/Icon";
+import { useGame } from "../../core/store";
+import { audio } from "../../core/audio";
+import { playSfx } from "../../core/audio/sfx";
+import { canAfford, total } from "../../core/economy";
+import { priceFor, type ExpenseId } from "../../core/data/catalog";
+
+const PiggyBank = lazy(() => import("../piggybank"));
+const cues = {
+  Дела: "chores_welcome",
+  Магазин: "shop_welcome",
+  Копилка: "piggy_welcome",
+} as const;
+type Zone = keyof typeof cues;
+export function Hub() {
+  const game = useGame();
+  const child = game.profiles[game.active];
+  const [zone, open] = useState<Zone | null>(null);
+  const [parents, unlock] = useState(false);
+  const [repair, showRepair] = useState<ExpenseId | null>(null);
+  const [happy, smile] = useState(false);
+  const [idle, hint] = useState(false);
+  const [subtitle, show] = useState("");
+  const wallet = useRef<HTMLDivElement>(null);
+  const hold = useRef(0);
+  const reaction = useRef(0);
+  const target =
+    !child.satiety &&
+    canAfford(child.wallet, priceFor("food_apple", child.ageMode))
+      ? "Магазин"
+      : "Дела";
+  useEffect(() => {
+    let timer = 0,
+      caption = 0;
+    function reset() {
+      hint(false);
+      clearTimeout(timer);
+      timer = window.setTimeout(() => hint(true), 8000);
+    }
+    function display(e: Event) {
+      show((e as CustomEvent<string>).detail);
+      clearTimeout(caption);
+      caption = window.setTimeout(() => show(""), 3500);
+    }
+    reset();
+    window.addEventListener("pointerdown", reset);
+    window.addEventListener("keydown", reset);
+    window.addEventListener("subtitle", display);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(caption);
+      clearTimeout(hold.current);
+      clearTimeout(reaction.current);
+      window.removeEventListener("subtitle", display);
+      window.removeEventListener("pointerdown", reset);
+      window.removeEventListener("keydown", reset);
+    };
+  }, []);
+  useEffect(() => {
+    if (zone || parents) return;
+    const state = useGame.getState();
+    const bonus = state.profiles[state.active].pendingBonus;
+    // Сначала даём ребёнку забрать подарок. Ремонт предложим при следующем входе.
+    if (bonus && total(bonus)) return;
+    const event = state.checkEmergency();
+    showRepair(event);
+    if (!event && !child.satiety) audio.speak("hungry_hint");
+  }, [zone, parents, child.id, child.dayCount, child.satiety]);
+  function visit(name: Zone) {
+    showRepair(null);
+    open(name);
+    playSfx("tap");
+    audio.speak(cues[name]);
+  }
+  function greet() {
+    smile(true);
+    clearTimeout(reaction.current);
+    reaction.current = window.setTimeout(() => smile(false), 1300);
+    audio.speak(
+      !child.satiety
+        ? "hungry_hint"
+        : child.avatarId === "🦊"
+          ? "welcome"
+          : "friend_welcome",
+    );
+  }
+  const caption = import.meta.env.DEV && subtitle && (
+    <output className="absolute bottom-0 w-full text-center text-xs bg-white/90 pointer-events-none">
+      {subtitle}
+    </output>
+  );
+  if (repair)
+    return (
+      <>
+        <Emergency
+          id={repair}
+          idle={idle}
+          earn={() => visit("Дела")}
+          close={() => showRepair(null)}
+        />
+        {caption}
+      </>
+    );
+  if (zone) {
+    const Screen =
+      zone === "Дела" ? Workshop : zone === "Копилка" ? PiggyBank : Shop;
+    return (
+      <>
+        <Suspense fallback={<main className="h-dvh overflow-hidden" />}>
+          <Screen
+            key={child.id}
+            idle={idle}
+            earn={() => visit("Дела")}
+            home={() => {
+              open(null);
+              if (child.satiety) greet();
+            }}
+          />
+        </Suspense>
+        {caption}
+      </>
+    );
+  }
+  return (
+    <main className="room relative h-dvh overflow-hidden select-none touch-none">
+      <Room
+        ownedItems={child.ownedItems}
+        completedDreams={child.completedDreams}
+      />
+      <header className="absolute flex items-center gap-4 inset-x-[4%] top-[2%]">
+        <div
+          className="pill"
+          role="img"
+          aria-label={`Сытость ${child.satiety} из 3`}
+        >
+          {[1, 2, 3].map((n) => (
+            <div
+              key={n}
+              className={n > child.satiety ? "opacity-25 grayscale" : ""}
+            >
+              <Icon id="apple" />
+            </div>
+          ))}
+        </div>
+        <div ref={wallet} className="pill mr-auto" aria-label="Кошелёк">
+          <div>
+            <Icon id="coin" />
+          </div>
+          {total(child.wallet)}
+        </div>
+        <button
+          aria-label="Родительский уголок, удерживать 3 секунды"
+          className="size-16 p-3 text-amber-900/60 active:rotate-12"
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            clearTimeout(hold.current);
+            hold.current = window.setTimeout(() => unlock(true), 3000);
+          }}
+          onLostPointerCapture={() => clearTimeout(hold.current)}
+        >
+          <Icon id="lock" />
+        </button>
+      </header>
+      <motion.button
+        className="tim absolute"
+        aria-label={avatarName(child.avatarId)}
+        onClick={() => {
+          playSfx("tap");
+          greet();
+        }}
+        animate={{ y: happy ? [0, -16, 0] : [0, -4, 0] }}
+        transition={{
+          duration: happy ? 0.45 : 3,
+          repeat: happy ? 0 : Infinity,
+        }}
+      >
+        <Mascot
+          avatarId={child.avatarId}
+          mood={
+            happy && child.satiety
+              ? "happy"
+              : child.mood === "sleepy" || child.mood === "sleeping"
+                ? child.mood
+                : !child.satiety
+                  ? "hungry"
+                  : "neutral"
+          }
+        />
+      </motion.button>
+      <nav className="absolute inset-x-0 mx-auto w-fit bottom-[5%] flex justify-center">
+        {(Object.keys(cues) as Zone[]).map((name) => (
+          <motion.button
+            key={name}
+            aria-label={name}
+            className="tile"
+            whileTap={{ scale: 0.93 }}
+            animate={{ scale: idle && target === name ? [1, 1.08, 1] : 1 }}
+            transition={{
+              duration: 1.3,
+              repeat: idle && target === name ? Infinity : 0,
+            }}
+            onClick={() => visit(name)}
+          >
+            <Icon id={name} />
+          </motion.button>
+        ))}
+      </nav>
+      {parents ? (
+        <ParentPanel close={() => unlock(false)} />
+      ) : (
+        <BonusChest wallet={wallet} idle={idle} />
+      )}
+      {caption}
+    </main>
+  );
+}
