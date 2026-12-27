@@ -50,7 +50,7 @@
   height: 105%;
   top: 4%;
 }
-.shop-tim svg {
+.shop-tim > svg {
   width: auto;
 }
 .shop-display {
@@ -426,6 +426,7 @@
 .shop[data-checkout="false"] .shop-tim { display: none; }
 .shop-tabs {
   position: absolute;
+  bottom: auto;
   left: 50%;
   translate: -50%;
   display: flex;

@@ -36,6 +36,13 @@ import {
   payDream,
   payRepair,
 } from "../economy";
+const initialStats = {
+  choresCompleted: 0,
+  needsBought: 0,
+  wantsBought: 0,
+  coinsSavedTotal: 0,
+  emergencyHandled: 0,
+};
 function profile(
   id: string,
   name: string,
@@ -59,13 +66,7 @@ function profile(
     mood: "happy",
     dayCount: 1,
     actionsToday: 0,
-    stats: {
-      choresCompleted: 0,
-      needsBought: 0,
-      wantsBought: 0,
-      coinsSavedTotal: 0,
-      emergencyHandled: 0,
-    },
+    stats: { ...initialStats },
   };
 }
 interface Game {
@@ -358,15 +359,32 @@ export const useGame = create<Game>()(
       name: "fox-coin-kids",
       version: 2,
       migrate: (saved, version) => {
-        const old = saved as Game;
+        const old = saved as Partial<Game>;
+        if (version >= 1 || !old.settings) return old;
         return {
           ...old,
-          ...(old.profiles && { profiles: old.profiles.map(restoreCollection) }),
-          settings: version >= 1 ? old.settings : {
+          settings: {
             ...old.settings,
             sessionLimitMinutes: old.settings.sessionLimitMinutes || 15,
             sleepDurationMinutes: 15,
           },
+        };
+      },
+      // Неполные данные встречаются и без смены версии сохранения.
+      merge: (saved, current) => {
+        const old = saved as Partial<Game> | undefined;
+        if (!old) return current;
+        const profiles = Array.isArray(old.profiles) && old.profiles.length
+          ? old.profiles.map(child => restoreCollection({
+              ...child,
+              stats: { ...initialStats, ...child.stats },
+            }))
+          : current.profiles;
+        const active = old.active ?? current.active;
+        return {
+          ...current, ...old, profiles,
+          active: profiles[active] ? active : 0,
+          settings: { ...current.settings, ...old.settings },
         };
       },
     },

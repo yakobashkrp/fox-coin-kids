@@ -35,6 +35,7 @@ function GameScreen() {
   const [zone, open] = useState<Zone | null>(null);
   const [parents, unlock] = useState(false);
   const [album, showAlbum] = useState(false);
+  const albumButton = useRef<HTMLButtonElement>(null);
   const [story, showStory] = useState<number | null>(null);
   const [repair, showRepair] = useState<ExpenseId | null>(null);
   const [happy, smile] = useState(false);
@@ -161,15 +162,6 @@ function GameScreen() {
         {caption}
       </>
     );
-  if (album) return (
-    <>
-      <Album unlocked={child.stickers} idle={idle} close={() => {
-        audio.stop();
-        showAlbum(false);
-      }} />
-      {caption}
-    </>
-  );
   if (zone) {
     const Screen =
       zone === "Дела" ? Workshop : zone === "Копилка" ? PiggyBank : Shop;
@@ -191,7 +183,8 @@ function GameScreen() {
     );
   }
   return (
-    <main className="room relative h-dvh overflow-hidden select-none touch-none">
+    <>
+    <main inert={album} aria-hidden={album} className="room relative h-dvh overflow-hidden select-none touch-none">
       <Room
         ownedItems={child.ownedItems}
         equipped={child.equipped}
@@ -218,7 +211,7 @@ function GameScreen() {
           </div>
           {total(child.wallet)}
         </div>
-        <button className="size-16 shrink-0" aria-label="Альбом" onClick={() => {
+        <button ref={albumButton} className="size-16 shrink-0 rounded-xl" aria-label="Альбом" aria-haspopup="dialog" onClick={() => {
           playSfx("tap");
           audio.speak("album");
           showAlbum(true);
@@ -270,7 +263,13 @@ function GameScreen() {
         ))}
       </nav>
       {panel || <BonusChest wallet={wallet} idle={idle} />}
-      {caption}
     </main>
+    {album && <Album unlocked={child.stickers} idle={idle} close={() => {
+      audio.stop();
+      showAlbum(false);
+      requestAnimationFrame(() => albumButton.current?.focus({ preventScroll: true }));
+    }} />}
+    {caption}
+    </>
   );
 }

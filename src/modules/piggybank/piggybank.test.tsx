@@ -56,6 +56,8 @@ it("защита перевода и выдачи награды, смена м�
   useGame.setState({ profiles: [{ ...child(), piggyBank: coins(19) }] });
   render(<PiggyBank home={vi.fn()} idle={false} earn={vi.fn()} />);
   tap("Ракета");
+  expect(speak).toHaveBeenCalledWith("dream_rocket");
+  expect(screen.getByRole("progressbar").getAttribute("aria-valuemax")).toBe("30");
   tap("Положить монету 1");
   expect(speak).toHaveBeenCalledWith("piggy_drop");
   advance(499);
@@ -82,9 +84,10 @@ it("сдача летит в кошелёк и озвучивается до п�
   expect(
     document.querySelector(".wallet-flight")?.getAttribute("data-value"),
   ).toBe("1");
-  expect(enqueue.mock.calls.slice(-2)).toEqual([
+  expect(enqueue.mock.calls.slice(-3)).toEqual([
     [{ key: "shop_change", value: 1 }],
     [{ key: "piggy_goal_reached" }],
+    [{ key: "sticker_unlocked" }],
   ]);
   expect(screen.getByText(/сдача — одна монетка/)).toBeTruthy();
   advance(2000);

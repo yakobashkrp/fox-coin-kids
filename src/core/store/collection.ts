@@ -1,5 +1,6 @@
 import { isExtra, type Extra } from "../data/catalog";
 import type { ChildProfile } from "../data/types";
+import { total } from "../economy";
 
 export const stickers = [
   "sticker_coin", "sticker_three", "sticker_ten", "sticker_buy", "sticker_full",
@@ -13,9 +14,9 @@ export function collect(child: ChildProfile, fed = false): ChildProfile {
     sticker_coin: stats.choresCompleted > 0,
     sticker_three: stats.choresCompleted >= 3,
     sticker_ten: stats.choresCompleted >= 10,
-    sticker_buy: stats.needsBought + stats.wantsBought > 0,
+    sticker_buy: stats.needsBought + stats.wantsBought > 0 || ownedItems.some(isExtra),
     sticker_full: fed && child.satiety === 3,
-    sticker_save: stats.coinsSavedTotal > 0,
+    sticker_save: stats.coinsSavedTotal > 0 || total(child.piggyBank) > 0,
     sticker_wear: ownedItems.some(id => id.startsWith("wear_")),
     sticker_decor: ownedItems.some(id => id.startsWith("decor_")),
     sticker_story: child.lastStory != null,
@@ -26,13 +27,19 @@ export function collect(child: ChildProfile, fed = false): ChildProfile {
 }
 
 export function restoreCollection(child: ChildProfile): ChildProfile {
-  const ownedItems = child.ownedItems ?? [];
+  const ownedItems = Array.isArray(child.ownedItems)
+    ? child.ownedItems.filter(id => typeof id === "string") : [];
+  let equipped: Extra[] = [];
+  if (Array.isArray(child.equipped)) {
+    for (const id of new Set(child.equipped)) {
+      if (isExtra(id) && ownedItems.includes(id)) equipped = toggle(equipped, id);
+    }
+  }
   return collect({
     ...child,
     ownedItems,
-    completedDreams: child.completedDreams ?? [],
-    equipped: Array.isArray(child.equipped)
-      ? child.equipped.filter(id => isExtra(id) && ownedItems.includes(id)) : [],
+    completedDreams: Array.isArray(child.completedDreams) ? child.completedDreams : [],
+    equipped,
     stickers: Array.isArray(child.stickers) ? child.stickers : [],
   });
 }

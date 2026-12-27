@@ -24,6 +24,9 @@ const badges = {
 export function StickerToast() {
   const [fresh, setFresh] = useState<Sticker[]>([]);
   useEffect(() => {
+    if (fresh.length) audio.enqueue({ key: "sticker_unlocked" });
+  }, [fresh]);
+  useEffect(() => {
     let timer = 0;
     const unsubscribe = useGame.subscribe((state, previous) => {
       const before = previous.profiles[previous.active];
@@ -56,13 +59,15 @@ export function Album({ unlocked, idle, close }: {
   close: () => void;
 }) {
   return (
-    <main className="album relative h-dvh overflow-hidden select-none touch-none">
-      <button className="home" aria-label="Домой" onClick={close}>
+    <div role="dialog" aria-modal="true" aria-label="Альбом"
+      className="album fixed inset-0 z-30 overflow-hidden select-none touch-none"
+      onKeyDown={event => { if (event.key === "Escape") close(); }}>
+      <button autoFocus className="home" aria-label="Домой" onClick={close}>
         <svg viewBox="0 0 80 80" aria-hidden className={idle && !unlocked.length ? "pulse" : ""}>
           <path fill="#fff8da" d="M8 38L40 10 72 38H62V65H47V46H33V65H18V38Z"/>
         </svg>
       </button>
-      <section aria-label="Альбом">
+      <section>
         {stickers.map(id => {
           const open = unlocked.includes(id);
           return (
@@ -78,6 +83,6 @@ export function Album({ unlocked, idle, close }: {
           );
         })}
       </section>
-    </main>
+    </div>
   );
 }

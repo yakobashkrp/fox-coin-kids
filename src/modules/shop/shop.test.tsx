@@ -178,9 +178,13 @@ it("гирлянда за 12 монет оплачивается стопкам�
   tap("Домой");
   expect(screen.getByLabelText("Гирлянда")).toBeTruthy();
   tap("Альбом");
+  expect(screen.getByRole("dialog", { name: "Альбом" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Магазин" })).toBeNull();
   expect(screen.getAllByLabelText("Закрытая наклейка")).toHaveLength(8);
   tap(AUDIO_SCRIPT.sticker_decor);
   expect(screen.getByText(AUDIO_SCRIPT.sticker_decor)).toBeTruthy();
   advance(1200);
   expect(screen.queryByLabelText("Новые наклейки")).toBeNull();
+  tap("Домой");
+  expect(button("Магазин")).toBeTruthy();
 });

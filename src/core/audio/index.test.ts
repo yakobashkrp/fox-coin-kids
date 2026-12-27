@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { dilemmas } from "../data/dilemmas";
+import { dreamIds } from "../data/catalog";
+import { stickers } from "../store/collection";
 import {
   AUDIO_SCRIPT, phrase, variants, voiceFile, voiceScript,
   type Cue, type Line, type Speaker,
@@ -142,7 +144,12 @@ it("генератор покрывает все реплики, вариант�
   const storyKeys = dilemmas.flatMap(({ question, choices }) => [
     question, ...choices.map(choice => choice.reply),
   ]);
-  for (const key of [...Object.values(variants).flat(), ...storyKeys]) {
+  const collectionKeys = [
+    "shop_wear", "shop_decor", "bought_wear", "bought_decor", "dressed",
+    "placed", "put_away", "album", "sticker_unlocked", ...stickers,
+    "big_dream", ...dreamIds, "piggy_ready", "piggy_goal_reached",
+  ] as const;
+  for (const key of [...Object.values(variants).flat(), ...storyKeys, ...collectionKeys]) {
     expect(files[voiceFile({ key })], key).toBeTruthy();
   }
 });

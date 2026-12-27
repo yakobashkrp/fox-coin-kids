@@ -35,6 +35,9 @@ button {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+:is(.shop, .piggy, .album, .room) button {
+  @apply focus:outline-none focus-visible:outline-solid focus-visible:outline-4 focus-visible:outline-sky-800 focus-visible:outline-offset-4;
+}
 .subtitle {
   bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(8px, 1.5dvh, 16px));
 }

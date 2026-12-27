@@ -274,11 +274,12 @@
   filter: drop-shadow(0 3px 1px #71381c38);
 }
 .rug[data-new="true"] { background: #f799ca; border-color: #9d58c9; }
-.decor_rug { inset: 52% 18% 12%; }
-.decor_rug svg, .decor_flags svg { transform: scaleX(2); }
-.decor_flags { top: 0; left: 58%; width: 17%; height: 16%; }
-.decor_lamp { top: 27%; left: 32%; width: 9%; height: 24%; }
-.decor_picture { top: 19%; left: 66%; width: 10%; height: 22%; }
+.decor_rug { inset: 58% 18% 18%; }
+.decor_rug svg { transform: scaleX(2); }
+.decor_flags { top: 1%; left: 60%; width: 16%; height: 14%; }
+.decor_flags svg { transform: scaleX(1.45); }
+.decor_lamp { bottom: 28%; left: 21%; width: 10%; height: 18%; }
+.decor_picture { top: 20%; left: 67%; width: 10%; height: 22%; }
 .decor_flower { bottom: 39%; right: 14%; width: 9%; height: 18%; }
 .trophies {
   top: max(16%, 84px);
@@ -301,9 +302,9 @@
   align-items: center;
   justify-content: center;
   gap: 20px;
-  background: radial-gradient(#ffedc5, #c5a3ee);
+  background: radial-gradient(#ffedc5e6, #8751b5bf);
+  backdrop-filter: blur(5px);
 }
-.album::before { display: none; }
 .album .home { align-self: flex-start; margin-top: 4vmin; }
 .album section {
   display: grid;
@@ -351,7 +352,7 @@
   .room header button { flex-shrink: 0; }
   .trophies { top: 14%; width: 53%; }
   .trophies span { width: 12vw; }
-  .decor_flags { left: 30%; top: 31%; width: 38%; height: 10%; }
+  .decor_flags { left: 30%; top: 31%; width: 38%; height: 8%; }
   .decor_lamp { top: 50%; left: 3%; width: 16%; height: 10%; }
   .decor_picture { top: 51%; left: 78%; width: 18%; height: 10%; }
   .decor_flower { bottom: 69%; right: 22%; width: 14%; height: 9%; }

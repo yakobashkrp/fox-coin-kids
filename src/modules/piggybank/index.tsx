@@ -254,6 +254,7 @@ export default function PiggyBank({ home, idle, earn }: Props) {
                     setChoosing(false);
                     if (canAfford(piggyBank, dreamPrice(d, ageMode)))
                       audio.speak("piggy_ready");
+                    else audio.speak(d);
                   }}
                 >
                   <span className={idle && d === target ? "pulse" : ""}>

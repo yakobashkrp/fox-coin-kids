@@ -10,6 +10,32 @@ beforeEach(() => {
   useGame.setState(useGame.getInitialState(), true);
 });
 
+it("лишняя монета не списывается, с пятёрки за кепку есть сдача", () => {
+  game().addProfile("Заяц", "senior", "🐰");
+  game().finish("kitchen");
+  const before = child();
+  expect(() => game().buy("wear_cap", coins(1, 0, 1))).toThrow();
+  expect(child()).toBe(before);
+  expect(game().buy("wear_cap", coins(0, 0, 1))).toEqual(coins(1));
+  expect(child().wallet).toEqual(coins(3, 1));
+});
+
+it("неполный профиль текущей версии сохраняет деньги, цель и только свои вещи", async () => {
+  const profile = {
+    ...child(), wallet: coins(7), piggyBank: coins(9), selectedDreamId: "dream_castle",
+    stickers: null, ownedItems: ["wear_cap", "wear_crown"],
+    equipped: ["wear_cap", "wear_crown", "wear_crown", "decor_lamp"],
+  };
+  localStorage.setItem("fox-coin-kids", JSON.stringify({
+    version: 2, state: { profiles: [profile] },
+  }));
+  await useGame.persist.rehydrate();
+  expect(child()).toMatchObject({
+    wallet: coins(7), piggyBank: coins(9), selectedDreamId: "dream_castle",
+    equipped: ["wear_crown"], stickers: ["sticker_buy", "sticker_save", "sticker_wear"],
+  });
+});
+
 it("вещи покупаются один раз, переключаются бесплатно и остаются у владельца", async () => {
   useGame.setState({ profiles: [{ ...child(), wallet: coins(20) }] });
   game().toggleItem("wear_cap");
