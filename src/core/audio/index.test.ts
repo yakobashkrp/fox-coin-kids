@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
+import { AUDIO_SCRIPT, voiceScript, type Speaker } from "../data/script";
+import { Howler } from "howler";
 import { audio } from "./index";
 
 class Clip {
@@ -28,6 +30,7 @@ vi.mock("howler", () => ({
 }));
 
 afterEach(() => {
+  vi.restoreAllMocks();
   audio.stop();
   Clip.clips = [];
   vi.unstubAllGlobals();
@@ -55,6 +58,7 @@ it("заранее загружает сдачу, но ждёт окончани
 });
 
 it("отмена во время загрузки исключает запоздалый запуск", async () => {
+  vi.spyOn(Math, "random").mockReturnValue(0);
   audio.speak("welcome");
   const [first] = Clip.clips;
   first.events.get("load")!();
@@ -89,4 +93,26 @@ it("при недоступной записи переходит на тихи�
       volume: 0.6,
     }),
   );
+});
+
+it("выбирает разные реплики и освобождает очередь при остановке", () => {
+  vi.spyOn(Howler, "codecs").mockReturnValue(false);
+  const listener = vi.fn();
+  window.addEventListener("subtitle", listener);
+  vi.spyOn(Math, "random").mockReturnValue(0).mockReturnValueOnce(0.99);
+  audio.speak("tip");
+  expect(audio.busy).toBe(true);
+  audio.speak("tip");
+  expect(listener.mock.calls.map(([e]) => e.detail)).toEqual([AUDIO_SCRIPT.tip_save, AUDIO_SCRIPT.tip]);
+  window.removeEventListener("subtitle", listener);
+  audio.stop();
+  expect(audio.busy).toBe(false);
+});
+
+it("размечает роли для записей и всех сумм сдачи", () => {
+  const speakers: Record<string, Speaker> = {};
+  const files = voiceScript(speakers);
+  expect(speakers["customer_thanks.mp3"]).toBe("customer");
+  expect(speakers["shop_change_2.mp3"]).toBe("shopkeeper");
+  expect(files["shop_welcome.mp3"]).toBe(AUDIO_SCRIPT.shop_welcome.text);
 });

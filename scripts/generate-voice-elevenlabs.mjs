@@ -20,7 +20,11 @@ async function credentials() {
       "Заполните ELEVENLABS_API_KEY и ELEVENLABS_VOICE_ID в .env.local",
     );
   }
-  return { apiKey, voiceId };
+  return { apiKey, voices: {
+    fox: voiceId,
+    shopkeeper: env.ELEVENLABS_VOICE_SHOPKEEPER?.trim() || voiceId,
+    customer: env.ELEVENLABS_VOICE_CUSTOMER?.trim() || voiceId,
+  } };
 }
 
 async function synthesize(text, { apiKey, voiceId }) {
@@ -77,7 +81,8 @@ async function main() {
   if (args.length > 1 || ![undefined, "--test", "--force"].includes(mode)) {
     throw new Error("Укажите только --test, --force или запустите без флагов");
   }
-  const files = Object.entries(voiceScript()).filter(([name]) =>
+  const speakers = {};
+  const files = Object.entries(voiceScript(speakers)).filter(([name]) =>
     mode === "--test"
       ? name === "welcome.mp3"
       : mode === "--force" || !existsSync(join(output, name)),
@@ -86,7 +91,7 @@ async function main() {
     if (mode === "--test") throw new Error("Нет реплики welcome");
     return console.log("Все записи на месте. Расход 0 символов.");
   }
-  const auth = await credentials();
+  const { apiKey, voices } = await credentials();
   const recordings = new Map();
   let characters = 0;
   for (const [name, text] of files) {
@@ -98,13 +103,15 @@ async function main() {
   for (const [index, [name, text]] of files.entries()) {
     console.log(`[${index + 1}/${files.length}] ${name}`);
     // Примеры для шаблонов совпадают с записями для одной монеты.
-    if (!recordings.has(text)) {
+    const voiceId = voices[speakers[name] ?? "fox"];
+    const key = JSON.stringify([voiceId, text]);
+    if (!recordings.has(key)) {
       if (recordings.size) await pause(300);
-      const data = await synthesize(text, auth);
+      const data = await synthesize(text, { apiKey, voiceId });
       characters += [...text].length;
-      recordings.set(text, data);
+      recordings.set(key, data);
     }
-    const data = recordings.get(text);
+    const data = recordings.get(key);
     console.log(
       `${data.length} байт, всего символов успешных запросов — ${characters}`,
     );

@@ -20,6 +20,8 @@ export interface ChildProfile {
   piggyBank: WalletCoins;
   selectedDreamId: DreamId | null;
   completedDreams: DreamId[];
+  pendingStories?: number;
+  lastStory?: number;
   emergency?: ExpenseId | null;
   lastEmergencyDay?: number;
   ownedItems: string[];

@@ -1,5 +1,7 @@
 import { Icon } from "../../components/ui/Icon";
 export const names = {
+  mushroom: "Гриб", grape: "Виноград", pear: "Груша", pumpkin: "Тыква",
+  car: "Машинка", train: "Паровоз", cheese: "Сыр", tomato: "Помидор",
   apple: "Яблоко",
   carrot: "Морковь",
   ball: "Мяч",
@@ -11,6 +13,14 @@ export const names = {
 };
 export type Item = keyof typeof names;
 const art = {
+  mushroom: <><path fill="#ffeac1" stroke="#ac6431" strokeWidth="4" d="M38 39Q7 98 50 94Q93 98 62 39Z"/><path fill="#b5542a" d="M4 50C7 -7 93 -7 96 50Q50 65 4 50"/></>,
+  grape: <>{[0,1,2,3,4,5].map((i) => <circle key={i} fill="#8952be" stroke="#623490" strokeWidth="3" cx={[20,50,80,35,65,50][i]} cy={[29,29,29,54,54,79][i]} r="15"/>)}<path fill="#5aa33e" d="M50 22Q44 0 83 2Q79 22 50 22"/></>,
+  pear: <><path fill="#aaca26" d="M34 32Q50 -5 66 32C70 49 92 52 85 77C75 103 25 103 15 77C8 52 30 49 34 32"/><path stroke="#814124" strokeWidth="6" d="M50 22L58 3"/></>,
+  pumpkin: <><path stroke="#447b32" strokeWidth="12" d="M50 32L44 7"/>{[28,72,50].map(x => <ellipse key={x} cx={x} cy="56" rx="23" ry="34" fill="#ff9517" stroke="#df6519" strokeWidth="4"/>)}</>,
+  car: <><path fill="#e84d41" d="M4 73V45L22 40L35 16H71L83 42L96 49V73Z"/><path fill="#adf5ff" d="M31 40L41 23H65L73 40Z"/><path stroke="#354763" strokeWidth="24" strokeLinecap="round" d="M25 74h1M74 74h1"/></>,
+  train: <><path fill="#258ec5" d="M7 71V39H51V11H92V71Z"/><path fill="#fecc43" d="M15 39V17H34V39M60 21H83V43H60Z"/><path stroke="#cb443a" strokeWidth="24" strokeLinecap="round" d="M23 74h1M53 74h1M82 74h1"/></>,
+  tomato: <><circle cx="50" cy="55" r="41" fill="#f34b31"/><path fill="#329647" d="M50 17L75 10L64 24L82 32L56 31L44 46L40 30L17 22L42 18L38 4Z"/></>,
+  cheese: <><path fill="#ffc334" d="M6 55L69 14Q96 23 94 47V78L6 87Z"/><path fill="#ffe981" d="M6 55L69 14Q96 23 94 47Z"/><path stroke="#df871c" strokeLinecap="round" strokeWidth="14" d="M29 68h1M64 34h1M71 61h1"/></>,
   carrot: (
     <g transform="rotate(37 50 50)">
       <path
@@ -140,12 +150,20 @@ export function ItemIcon({ id }: { id: Item }) {
     </svg>
   );
 }
-export function Pie({ step }: { step: number }) {
+export function Pie({ step, recipe }: { step: number; recipe?: Item[] }) {
   return (
     <svg aria-hidden viewBox="0 0 120 100" width="100%" height="100%">
       <ellipse cx="60" cy="64" rx="59" ry="30" fill="#51adc6" />
       <ellipse cx="60" cy="60" rx="59" ry="29" fill="#fffee9" />
       <g transform="translate(10 5)" opacity={step ? 1 : 0.2}>
+        {recipe && recipe[1] !== "jam" ? <>
+          {recipe[0] === "base" && art.base}
+          {recipe.slice(0, step).map((id, i) => id !== "base" && (
+            <svg key={id} x={8 + i * 23} y={i === 1 ? 4 : 18} width="40" height="40">
+              <ItemIcon id={id} />
+            </svg>
+          ))}
+        </> : <>
         {art.base}
         {step >= 2 && (
           <ellipse cx="50" cy="45" rx="37" ry="16" fill="#b22960" />
@@ -159,12 +177,13 @@ export function Pie({ step }: { step: number }) {
               {art.berry}
             </g>
           ))}
+        </>}
       </g>
     </svg>
   );
 }
 export function Bin({ kind, contents }: { kind: Item | "toys"; contents: Item[] }) {
-  const basket = kind === "apple" || kind === "carrot";
+  const basket = !["toys", "book", "ball", "car", "train"].includes(kind);
   return (
     <svg aria-hidden viewBox="0 0 160 110" height="100%" width="100%">
       {basket && (

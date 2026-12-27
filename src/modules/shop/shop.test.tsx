@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { audio } from "../../core/audio";
-import { AUDIO_SCRIPT } from "../../core/data/script";
+import { AUDIO_SCRIPT, variants } from "../../core/data/script";
 import { coins } from "../../core/economy";
 import { useGame } from "../../core/store";
 import { Hub } from "../hub";
@@ -38,7 +38,7 @@ afterEach(() => {
 it("junior может вернуть монету, отменить выбор и заплатить ровно один раз", () => {
   render(<Hub />);
   tap("Магазин");
-  expect(screen.getByText(AUDIO_SCRIPT.shop_welcome)).toBeTruthy();
+  expect(screen.getByText(AUDIO_SCRIPT.shop_welcome.text)).toBeTruthy();
   tap("Хрустящее яблоко");
   tap("Положить монету 1");
   expect(button("Оплатить").disabled).toBe(false);
@@ -57,7 +57,9 @@ it("junior может вернуть монету, отменить выбор �
   advance(600);
   expect(child().wallet).toEqual(coins(1));
   expect(child().stats.needsBought).toBe(1);
-  expect(screen.getByText(AUDIO_SCRIPT.shop_bought_need)).toBeTruthy();
+  expect(variants.shop_bought_need.map(key => AUDIO_SCRIPT[key])).toContain(
+    document.querySelector(".subtitle")?.textContent,
+  );
   tap("Яркий мячик");
   expect(screen.getByText(AUDIO_SCRIPT.shop_not_enough)).toBeTruthy();
   tap("Положить монету 1");

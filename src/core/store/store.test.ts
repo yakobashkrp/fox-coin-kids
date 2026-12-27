@@ -3,7 +3,7 @@ import { it, expect, vi } from "vitest";
 import { useGame } from "./index";
 import { coins } from "../economy";
 import { audio } from "../audio";
-import { AUDIO_SCRIPT } from "../data/script";
+import { AUDIO_SCRIPT, variants } from "../data/script";
 it("профили, сохранение, сытость и переводы", async () => {
   const game = useGame.getState;
   game().finish("harvest");
@@ -27,7 +27,7 @@ it("без синтеза речи показывает подсказку ра�
   const listener = vi.fn();
   window.addEventListener("subtitle", listener, { once: true });
   audio.speak("welcome");
-  expect(listener.mock.calls[0][0].detail).toBe(AUDIO_SCRIPT.welcome);
+  expect(variants.welcome.map(key => AUDIO_SCRIPT[key])).toContain(listener.mock.calls[0][0].detail);
 });
 it("выбирает локальный русский голос", () => {
   const speak = vi.fn();

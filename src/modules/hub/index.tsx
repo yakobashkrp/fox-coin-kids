@@ -6,12 +6,13 @@ import { motion } from "framer-motion";
 import { Room } from "./Room";
 import { Workshop } from "../chores";
 import { Shop } from "../shop";
+import { DilemmaModal } from "./DilemmaModal";
 import { Emergency } from "./Emergency";
 import { ParentPanel } from "../../components/parent/ParentPanel";
 import { BonusChest } from "./BonusChest";
 import { Mascot, avatarName } from "../../components/mascot/Mascot";
 import { Icon } from "../../components/ui/Icon";
-import { useGame } from "../../core/store";
+import { nextStory, useGame } from "../../core/store";
 import { audio } from "../../core/audio";
 import { playSfx } from "../../core/audio/sfx";
 import { canAfford, total } from "../../core/economy";
@@ -19,7 +20,7 @@ import { priceFor, type ExpenseId } from "../../core/data/catalog";
 
 const PiggyBank = lazy(() => import("../piggybank"));
 const cues = {
-  Дела: "chores_welcome",
+  Дела: "workshop_intro",
   Магазин: "shop_welcome",
   Копилка: "piggy_welcome",
 } as const;
@@ -28,6 +29,7 @@ export function Hub() {
   const child = useGame((s) => s.profiles[s.active]);
   const [zone, open] = useState<Zone | null>(null);
   const [parents, unlock] = useState(false);
+  const [story, showStory] = useState<number | null>(null);
   const [repair, showRepair] = useState<ExpenseId | null>(null);
   const [happy, smile] = useState(false);
   const [idle, hint] = useState(false);
@@ -38,6 +40,7 @@ export function Hub() {
   useEffect(() => {
     if (!sleeping) return;
     open(null);
+    showStory(null);
     showRepair(null);
     audio.enqueue({ key: "sleep_time" });
     return () => audio.stop();
@@ -77,13 +80,19 @@ export function Hub() {
   useEffect(() => {
     if (zone || parents || sleeping) return;
     const state = useGame.getState();
-    const bonus = state.profiles[state.active].pendingBonus;
+    const profile = state.profiles[state.active];
+    const pending = nextStory(profile);
+    if (pending !== null) {
+      showStory(pending);
+      return;
+    }
+    const bonus = profile.pendingBonus;
     // Сначала даём ребёнку забрать подарок. Ремонт предложим при следующем входе.
     if (bonus && total(bonus)) return;
     const event = state.checkEmergency();
     showRepair(event);
-    if (!event && !child.satiety) audio.speak("hungry_hint");
-  }, [zone, parents, sleeping, child.id, child.dayCount, child.satiety]);
+    if (!event && !profile.satiety) audio.speak("hungry_hint");
+  }, [zone, parents, sleeping, child.id, child.dayCount]);
   function visit(name: Zone) {
     showRepair(null);
     open(name);
@@ -94,17 +103,13 @@ export function Hub() {
         : cues[name],
     );
   }
-  function greet() {
+  function greet(tapped = false) {
+    if (tapped && audio.busy) return;
+    if (tapped) playSfx("tap");
     smile(true);
     clearTimeout(reaction.current);
     reaction.current = window.setTimeout(() => smile(false), 1300);
-    audio.speak(
-      !child.satiety
-        ? "hungry_hint"
-        : child.avatarId === "🦊"
-          ? "welcome"
-          : "friend_welcome",
-    );
+    audio.speak(tapped ? "tip" : child.avatarId === "🦊" ? "welcome" : "friend_welcome");
   }
   const caption = import.meta.env.DEV && subtitle && (
     <output className="subtitle fixed inset-x-0 z-50 px-3 py-1 text-center text-xs bg-white/90 pointer-events-none">
@@ -130,6 +135,13 @@ export function Hub() {
         {caption}
       </main>
     );
+  if (story !== null)
+    return (
+      <>
+        <DilemmaModal index={story} idle={idle} close={() => showStory(null)} />
+        {caption}
+      </>
+    );
   if (repair)
     return (
       <>
@@ -154,7 +166,7 @@ export function Hub() {
             earn={() => visit("Дела")}
             home={() => {
               open(null);
-              if (child.satiety) greet();
+              if (child.satiety && !child.pendingStories) greet();
             }}
           />
         </Suspense>
@@ -194,10 +206,7 @@ export function Hub() {
       <motion.button
         className="tim absolute"
         aria-label={avatarName(child.avatarId)}
-        onClick={() => {
-          playSfx("tap");
-          greet();
-        }}
+        onClick={() => greet(true)}
         animate={{ y: happy ? [0, -16, 0] : [0, -4, 0] }}
         transition={{
           duration: happy ? 0.45 : 3,
@@ -207,7 +216,7 @@ export function Hub() {
         <Mascot
           avatarId={child.avatarId}
           mood={
-            happy && child.satiety
+            happy
               ? "happy"
               : child.mood === "sleepy" || child.mood === "sleeping"
                 ? child.mood

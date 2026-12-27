@@ -1,3 +1,4 @@
+import { audio } from "../../core/audio";
 import { useDeferSleep } from "../../core/store/session";
 import {
   DndContext,
@@ -15,6 +16,12 @@ import { playSfx } from "../../core/audio/sfx";
 
 type Props = { senior: boolean; idle: boolean; win: () => void };
 const targets = {
+  mushroom: "Корзина для грибов",
+  grape: "Корзина для винограда",
+  pear: "Корзина для груш",
+  pumpkin: "Корзина для тыкв",
+  car: "Коробка для машинок",
+  train: "Коробка для паровозов",
   apple: "Корзина для яблок",
   carrot: "Корзина для моркови",
   ball: "Коробка для игрушек",
@@ -22,45 +29,37 @@ const targets = {
   plate: "Тарелка",
 };
 type Goal = keyof typeof targets;
-export const recipe: Item[] = ["base", "jam", "berry"];
+const harvest = [["apple", "carrot"], ["mushroom", "grape"], ["pear", "pumpkin"]] as const;
+const tidy = [["ball", "book"], ["car", "train"]] as const;
+const recipes = [
+  { intro: "cake_intro", items: ["base", "jam", "berry"] },
+  { intro: "salad_intro", items: ["apple", "pear", "grape"] },
+  { intro: "pizza_intro", items: ["base", "tomato", "cheese"] },
+] as const;
+
+function useSet<T>(sets: readonly T[]) {
+  return useState(() => sets[Math.floor(Math.random() * sets.length)])[0];
+}
+
 export function HarvestGame(props: Props) {
-  return (
-    <Board
-      {...props}
-      items={
-        props.senior
-          ? ["apple", "carrot", "carrot", "apple", "carrot", "apple"]
-          : ["carrot", "apple", "apple", "carrot"]
-      }
-      goals={["apple", "carrot"]}
-    />
-  );
+  const [a, b] = useSet(harvest);
+  return <Board {...props} goals={[a, b]}
+    items={props.senior ? [a, b, b, a, b, a] : [b, a, a, b]} />;
 }
 export function TidyGame(props: Props) {
-  return (
-    <Board
-      {...props}
-      items={
-        props.senior
-          ? ["book", "bear", "ball", "book", "book", "bear"]
-          : ["bear", "ball", "ball", "bear"]
-      }
-      goals={props.senior ? ["ball", "book"] : ["ball"]}
-    />
-  );
+  const [a, b] = useSet(tidy);
+  const toys = a === "ball";
+  const extra = toys ? "bear" : a;
+  const other = toys && !props.senior ? extra : b;
+  return <Board {...props} goals={other === "bear" ? [a] : [a, b]}
+    items={props.senior ? [b, extra, a, b, b, extra] : [other, a, a, other]} />;
 }
 export function KitchenGame(props: Props) {
-  return (
-    <Board
-      {...props}
-      items={props.senior ? ["berry", "base", "jam"] : ["base", "jam", "berry"]}
-      goals={["plate"]}
-    />
-  );
-}
-function goalFor(item: Item): Goal {
-  if (item === "bear") return "ball";
-  return item === "base" || item === "jam" || item === "berry" ? "plate" : item;
+  const { intro, items: [a, b, c] } = useSet(recipes);
+  useEffect(() => audio.speak(intro), [intro]);
+  const recipe = [a, b, c];
+  return <Board {...props} recipe={recipe} goals={["plate"]}
+    items={props.senior ? [c, a, b] : recipe} />;
 }
 function Piece({
   id,
@@ -105,12 +104,14 @@ function Piece({
   );
 }
 function Target({
+  recipe,
   goal,
   choose,
   contents,
   pulse,
 }: {
   goal: Goal;
+  recipe?: Item[];
   choose: () => void;
   contents: Item[];
   pulse: boolean;
@@ -127,7 +128,7 @@ function Target({
     >
       <span className={pulse ? "pulse" : ""}>
         {goal === "plate" ? (
-          <Pie step={contents.length} />
+          <Pie recipe={recipe} step={contents.length} />
         ) : (
           <Bin kind={goal === "ball" ? "toys" : goal} contents={contents} />
         )}
@@ -136,11 +137,12 @@ function Target({
   );
 }
 function Board({
+  recipe,
   items,
   goals,
   idle,
   win,
-}: Props & { items: Item[]; goals: Goal[] }) {
+}: Props & { items: Item[]; goals: Goal[]; recipe?: Item[] }) {
   const [done, setDone] = useState<number[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -149,7 +151,8 @@ function Board({
   const board = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const cooking = goals[0] === "plate";
+  const cooking = !!recipe;
+  const goalFor = (item: Item) => cooking ? "plate" : item === "bear" ? "ball" : item;
   const next = items.findIndex(
     (item, i) =>
       !done.includes(i) && (!cooking || item === recipe[done.length]),
@@ -160,6 +163,7 @@ function Board({
   );
   function retry(id: number) {
     playSfx("wrong");
+    audio.speak("retry");
     // Вращение не мешает возврату перетащенного предмета через transform.
     board.current
       ?.querySelector(`[data-piece="${id}"]`)
@@ -274,6 +278,7 @@ function Board({
         <div className="destinations">
           {goals.map((goal) => (
             <Target
+              recipe={recipe}
               key={goal}
               goal={goal}
               choose={() => selected !== null && move(selected, goal)}

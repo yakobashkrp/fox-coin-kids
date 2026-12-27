@@ -1,5 +1,5 @@
 import { Howl, Howler } from "howler";
-import { phrase, voiceFile, type Cue, type Line } from "../data/script";
+import { variants, phrase, voiceFile, type Cue, type Line } from "../data/script";
 import { useGame } from "../store";
 declare const __AUDIO_FILES__: string[];
 
@@ -26,6 +26,9 @@ export class AudioService {
   private captionTimer = 0;
   private speaking = false;
 
+  get busy() {
+    return this.queue.length > 0;
+  }
   stop() {
     ++this.sequence;
     for (const { clip } of this.queue) clip?.sound.off().unload();
@@ -44,6 +47,10 @@ export class AudioService {
   // Быстрые нажатия не должны обрывать счёт, сдачу и благодарность.
   enqueue(line: Line) {
     if (!useGame.getState().settings.voiceEnabled) return;
+    if (!("value" in line) && Object.hasOwn(variants, line.key)) {
+      const options = variants[line.key as keyof typeof variants];
+      line = { key: options[Math.floor(Math.random() * options.length)] };
+    }
     this.queue.push({ line, clip: preload(line) });
     if (this.queue.length === 1) this.playNext();
   }

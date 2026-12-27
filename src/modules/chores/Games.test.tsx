@@ -10,6 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { playSfx } from "../../core/audio/sfx";
 import { HarvestGame, TidyGame, KitchenGame } from "./Games";
 
+vi.mock("../../core/audio", () => ({ audio: { speak: vi.fn() } }));
 vi.mock("../../core/audio/sfx", () => ({ playSfx: vi.fn() }));
 const button = (name: string) => screen.getAllByRole("button", { name })[0];
 const tap = (name: string) => fireEvent.click(button(name));
@@ -18,6 +19,7 @@ const animate = vi.fn();
 
 beforeEach(() => {
   vi.useFakeTimers();
+  vi.spyOn(Math, "random").mockReturnValue(0);
   Object.defineProperty(Element.prototype, "animate", {
     configurable: true,
     value: animate,
@@ -27,6 +29,7 @@ afterEach(() => {
   cleanup();
   Reflect.deleteProperty(Element.prototype, "animate");
   vi.clearAllMocks();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -102,3 +105,21 @@ it.each([false, true])(
     expect(win).toHaveBeenCalledOnce();
   },
 );
+
+it.each([
+  [HarvestGame, 0.4, "Гриб", "Корзина для грибов"],
+  [HarvestGame, 0.9, "Тыква", "Корзина для тыкв"],
+  [TidyGame, 0.9, "Паровоз", "Коробка для паровозов"],
+  [KitchenGame, 0.4, "Яблоко", "Тарелка"],
+  [KitchenGame, 0.9, "Основа", "Тарелка"],
+] as const)("набор %s при %s сохраняется до конца хода", (Game, roll, item, goal) => {
+  vi.mocked(Math.random).mockReturnValue(roll);
+  render(<Game senior idle={false} win={vi.fn()} />);
+  vi.mocked(Math.random).mockReturnValue(0);
+  const piece = button(item);
+  tap(item);
+  tap(goal);
+  waitForFlight();
+  expect(piece.isConnected).toBe(false);
+  if (Game === KitchenGame) expect(button(roll > 0.5 ? "Помидор" : "Груша")).toBeTruthy();
+});

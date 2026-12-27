@@ -1,3 +1,4 @@
+import { dilemmas } from "../data/dilemmas";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
@@ -19,6 +20,8 @@ import type {
   WalletCoins,
 } from "../data/types";
 import {
+  spend,
+  canAfford,
   coins,
   initialWallet,
   isAdvanced,
@@ -82,6 +85,7 @@ interface Game {
   claimDream: () => boolean;
   checkEmergency: () => ExpenseId | null;
   solveEmergency: () => boolean;
+  resolveStory: (index: number, choice: number) => boolean;
   finish: (task: Parameters<typeof reward>[1]) => void;
   nextDay: () => void;
   buy: (id: ItemId, c: WalletCoins) => WalletCoins | null;
@@ -90,6 +94,16 @@ const hunger = (p: ChildProfile) => {
   const satiety = Math.max(0, p.satiety - 1) as ChildProfile["satiety"];
   return { satiety, mood: satiety ? p.mood : ("hungry" as const) };
 };
+// Перебираем истории по кругу, пропуская недоступные по цене.
+export function nextStory(p: ChildProfile) {
+  if (!p.pendingStories) return null;
+  for (let step = 1; step <= dilemmas.length; step++) {
+    const index = ((p.lastStory ?? -1) + step) % dilemmas.length;
+    if (index !== p.lastStory &&
+        dilemmas[index].choices.every(c => canAfford(p.wallet, c.price))) return index;
+  }
+  return null;
+}
 export const useGame = create<Game>()(
   persist(
     (set, get) => {
@@ -262,6 +276,29 @@ export const useGame = create<Game>()(
           }));
           return true;
         },
+        resolveStory: (index, choice) => {
+          const { profiles, active } = get();
+          const child = profiles[active];
+          if (nextStory(child) !== index) return false;
+          const option = dilemmas[index].choices[choice];
+          if (!option) return false;
+          const { price, effect } = option;
+          const wallet = spend(child.ageMode, child.wallet, price);
+          if (!wallet) return false;
+          const saved = effect === "deposit" ? price : 0;
+          update((p) => ({
+            pendingStories: (p.pendingStories ?? 1) - 1,
+            lastStory: index,
+            wallet: effect === "gift" ? credit(wallet, coins(1)) : wallet,
+            piggyBank: credit(p.piggyBank, coinsFor(p.ageMode, saved)),
+            stats: { ...p.stats, coinsSavedTotal: p.stats.coinsSavedTotal + saved },
+            mood: "happy",
+            ...(effect === "food" && { satiety: Math.min(3, p.satiety + 1) as ChildProfile["satiety"] }),
+            ...(effect === "umbrella" && !p.ownedItems.includes("need_umbrella") &&
+              { ownedItems: [...p.ownedItems, "need_umbrella"] }),
+          }));
+          return true;
+        },
         finish: (task) => {
           const { profiles, active } = get();
           if (profiles[active].ageMode === "junior" && isAdvanced(task)) return;
@@ -269,7 +306,9 @@ export const useGame = create<Game>()(
             wallet: credit(p.wallet, reward(p.ageMode, task)),
             actionsToday: p.actionsToday + 1,
             stats: { ...p.stats, choresCompleted: p.stats.choresCompleted + 1 },
-            ...((p.stats.choresCompleted + 1) % 2 === 0 ? hunger(p) : {}),
+            ...((p.stats.choresCompleted + 1) % 2 === 0
+              ? { ...hunger(p), pendingStories: (p.pendingStories ?? 0) + 1 }
+              : {}),
           }));
         },
         nextDay: () =>

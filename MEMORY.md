@@ -12,7 +12,8 @@
 ## Мастерская дел
 
 - В режиме senior задачи `cashier`, `exchange` и `deal` используют учебные монеты. Функции в `src/core/economy/rounds.ts` принимают номер варианта от 0 до 11. После трёх верных ответов общий обработчик `Workshop.win` один раз вызывает `finish`. В junior защита действует в меню и в хранилище.
-- Генератор ElevenLabs читает `voiceScript()`. Команда `npm run voice:missing` предусмотрена для недостающих записей. Штатная проверка `npm run test:browser` требует MP3 для каждой реплики.
+- После каждой пары завершённых дел в профиле растёт `pendingStories`. При входе в комнату `nextStory` выбирает одну доступную историю после `lastStory`. `resolveStory` применяет выбор и уменьшает очередь одним обновлением.
+- Генератор ElevenLabs читает `voiceScript(speakers)`. Для ролей предусмотрены `ELEVENLABS_VOICE_SHOPKEEPER` и `ELEVENLABS_VOICE_CUSTOMER`, по умолчанию используется `ELEVENLABS_VOICE_ID`. Команда `npm run voice:missing` предусмотрена для недостающих записей. Штатная проверка `npm run test:browser` требует MP3 для каждой реплики.
 
 ## Копилка и запас
 

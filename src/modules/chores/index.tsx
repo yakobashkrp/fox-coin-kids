@@ -119,7 +119,8 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
                   onClick={() => {
                     select(key);
                     playSfx("tap");
-                    audio.speak(`chore_start_${key}`);
+                    if (key !== "kitchen")
+                      audio.speak(isAdvanced(key) ? `chore_start_${key}` : `${key}_intro`);
                   }}
                 >
                   {games[key].image}
