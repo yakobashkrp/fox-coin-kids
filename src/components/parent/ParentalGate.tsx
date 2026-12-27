@@ -20,7 +20,7 @@ export function ParentalGate({
       className={
         night
           ? "absolute right-[4%] top-[2%] size-16 p-3 text-white"
-          : "size-16 p-3 text-amber-900/60 active:rotate-12"
+          : "hud-button parent-lock active:rotate-12"
       }
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);

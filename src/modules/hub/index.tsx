@@ -243,7 +243,7 @@ function GameScreen() {
           </div>
           {total(child.wallet)}
         </div>
-        <button ref={albumButton} className="size-16 shrink-0 rounded-xl" aria-label="Альбом" aria-haspopup="dialog" onClick={() => {
+        <button ref={albumButton} className="hud-button" aria-label="Альбом" aria-haspopup="dialog" onClick={() => {
           showAlbum(true);
           playSfx("tap");
           audio.speak("album");
@@ -253,7 +253,7 @@ function GameScreen() {
         <ParentalGate unlock={() => unlock(true)} />
       </header>
       <motion.button
-        className="tim absolute rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-700 focus-visible:ring-offset-4"
+        className="tim absolute rounded-full focus:outline-none"
         aria-label={avatarName(child.avatarId)}
         onClick={() => greet(true)}
         animate={{ y: happy ? [0, -16, 0] : [0, -4, 0] }}

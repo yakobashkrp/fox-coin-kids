@@ -11,6 +11,7 @@ import { audio } from "../../core/audio";
 import { AUDIO_SCRIPT, variants, voiceScript } from "../../core/data/script";
 import { nextStory, useGame } from "../../core/store";
 import { Hub } from "./index";
+import { ParentalGate } from "../../components/parent/ParentalGate";
 import { readFileSync } from "node:fs";
 import { installTapFallback } from "../../components/ui/tap";
 import { Capacitor } from "@capacitor/core";
@@ -47,6 +48,23 @@ it("декор пропускает касания, кнопки комнаты 
   }
 });
 
+it("замочек в шапке открывается только после непрерывного удержания три секунды", () => {
+  vi.useFakeTimers();
+  const unlock = vi.fn();
+  render(<ParentalGate unlock={unlock} />);
+  const lock = screen.getByRole("button", { name: /Родительский уголок/ });
+  expect(lock.matches(".hud-button.parent-lock")).toBe(true);
+  lock.setPointerCapture = vi.fn();
+  fireEvent.pointerDown(lock);
+  act(() => vi.advanceTimersByTime(2999));
+  fireEvent.lostPointerCapture(lock);
+  act(() => vi.advanceTimersByTime(100));
+  expect(unlock).not.toHaveBeenCalled();
+  fireEvent.pointerDown(lock);
+  act(() => vi.advanceTimersByTime(3000));
+  expect(unlock).toHaveBeenCalledOnce();
+});
+
 it("все игрушки и мечты озвучиваются и проигрывают анимацию один раз за двойной тап", () => {
   vi.useFakeTimers();
   const speak = vi.spyOn(audio, "speak");
@@ -57,6 +75,23 @@ it("все игрушки и мечты озвучиваются и проигр
   }] });
   const css = readFileSync("src/modules/hub/room.css", "utf8");
   const { container } = render(<><style>{css}</style><Hub /></>);
+  const room = container.querySelector<HTMLElement>(".room")!;
+  expect(room.classList.contains("overflow-hidden")).toBe(true);
+  const floorItems = ["tree", "dream_bike", "dream_rocket", "need_umbrella", "room-cabinet", "play-row"];
+  for (const floor of [39, 50]) {
+    room.style.setProperty("--floor", `${floor}%`);
+    for (const item of floorItems) {
+      const element = room.querySelector(`:scope > .${item}`)!;
+      const bottom = getComputedStyle(element).bottom;
+      expect(bottom, item).toMatch(/^\d+%$/);
+      expect(parseFloat(bottom), item).toBeGreaterThan(0);
+      expect(parseFloat(bottom), item).toBeLessThan(floor - 2.5);
+    }
+    expect(getComputedStyle(room.querySelector(".tree")!).bottom).toBe(`${floor - 6}%`);
+  }
+  room.style.removeProperty("--floor");
+  expect(room.querySelectorAll(".play-row > button")).toHaveLength(3);
+  expect(room.querySelector(".room-shelf > .want_helicopter")).toBeTruthy();
   for (const selector of [".garland", ".interior", ".decoration", ".play-row", ".room-window", ".room-cabinet", ".room-shelf", ".room svg"]) {
     const elements = container.querySelectorAll(selector);
     expect(elements.length, selector).toBeGreaterThan(0);

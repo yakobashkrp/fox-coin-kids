@@ -1,7 +1,23 @@
 .room {
   --toy: clamp(64px, 6.4vw, 110px);
-  --wood: min(18vw, 31dvh);
+  --wood: min(15vw, 31dvh);
+  --floor: 39%;
+  --base: calc(var(--floor) - 6%);
+  --front: calc(var(--floor) - 34%);
+  --tree-width: min(23vw, 36dvh);
+  --dream-size: min(17vw, 23dvh);
 }
+.room::before { inset: auto 0 0; height: var(--floor); }
+.room .hud-button {
+  width: clamp(68px, 9vmin, 80px);
+  aspect-ratio: 1;
+  flex: none;
+  background: #fff9df;
+  border: 4px solid white;
+  border-radius: 30%;
+  box-shadow: 0 5px #ad582f40;
+}
+.room .parent-lock { border-radius: 50%; padding: 4px; color: #794128; touch-action: none; }
 .room header, .room nav, .room .tim, .bonus-chest { z-index: 3; }
 .room header, .room nav, .room-window, .room-shelf, .room-cabinet,
 .repair-art, .decoration, .interior, .play-row, .garland, .room svg {
@@ -10,10 +26,13 @@
 .room header button, .room nav button, .room .dream-spot { pointer-events: auto; }
 .room .tim {
   overflow: visible;
-  width: 29%;
-  left: 35.5%;
-  top: max(18%, 92px);
-  height: calc(68% - max(18%, 92px));
+  width: min(25%, 44dvh);
+  left: 60%;
+  translate: -50%;
+  top: auto;
+  bottom: calc(var(--base) - 2%);
+  height: auto;
+  aspect-ratio: 360/340;
 }
 .room-window, .room-cabinet, .room-shelf, .interior, .decoration,
 .garland, .play-row, .dream-spot, .bonus-chest {
@@ -27,28 +46,36 @@
   filter: drop-shadow(0 5px 2px #923e2929);
 }
 .room-window {
-  left: .5%;
-  width: 33%;
+  left: calc(var(--tree-width) + 2vw);
+  width: max(224px, 22vw);
   top: max(16%, 81px);
-  height: min(35%, 29vw, 47% - max(16%, 81px));
+  height: calc(44% - max(16%, 81px));
 }
 .room-shelf, .room-cabinet {
   width: var(--wood);
-  right: calc(10.5% - var(--wood) / 2);
+  right: 1%;
 }
-.room-shelf { top: max(16%, 100px); aspect-ratio: 240/104; }
-.room-cabinet { bottom: 32%; aspect-ratio: 240/190; }
+.room-shelf { top: max(16%, 116px); aspect-ratio: 240/104; }
+.room-cabinet { bottom: var(--base); aspect-ratio: 240/190; }
 .decor_flower, .decor_lamp { width: 38%; height: 44%; bottom: 55%; left: 7%; }
 .decor_lamp { left: 56%; }
-.want_helicopter { left: 0; width: 46%; bottom: 10%; height: 95%; }
+.want_helicopter {
+  left: 23%;
+  translate: -50%;
+  width: var(--toy);
+  height: var(--toy);
+  bottom: 20%;
+  display: grid;
+  place-items: end center;
+}
+.want_helicopter > svg { width: 85%; height: 85%; translate: 0 14%; }
 .decor_picture { right: 5%; width: 41%; height: 86%; bottom: 14%; }
 .decor_rug { inset: 55% 24% 22%; }
 .need_umbrella {
-  width: min(9vw, 15dvh);
+  width: min(10vw, 21dvh);
   aspect-ratio: 1;
-  left: 72%;
-  translate: -50%;
-  bottom: 32%;
+  right: calc(1% + var(--wood));
+  bottom: var(--base);
 }
 .need_umbrella::after {
   content: "";
@@ -74,8 +101,8 @@
   z-index: 1;
   filter: drop-shadow(0 4px 3px #682b5226);
 }
-.room button.dream-spot:focus { outline: none; }
-.room .dream-spot:focus-visible { filter: drop-shadow(0 0 6px white); }
+.room button:focus:not(:focus-visible) { outline: none; }
+main.room button:focus-visible { outline: 3px solid #82451f; outline-offset: 2px; }
 .panorama {
   position: absolute;
   width: max(79%, 224px);
@@ -90,13 +117,16 @@
 .dream_treehouse { grid-column: 1; }
 .dream_castle { grid-column: 2; bottom: min(4dvh, 3vw); }
 .dream_swing { grid-column: 3; }
-.dream-spot.tree { bottom: 27%; left: 1%; width: 14%; height: 23%; }
-.dream_bike { bottom: 27%; left: 17%; width: 16%; height: 23%; }
+/* Пропорции кнопок совпадают с viewBox, без пустых полей под рисунками. */
+.dream-spot.tree { bottom: var(--base); left: 1%; width: var(--tree-width); aspect-ratio: 300/320; }
+.dream_bike, .dream_rocket { width: var(--dream-size); aspect-ratio: 1; }
+.dream_bike { bottom: calc(var(--base) - 4%); left: calc(var(--tree-width) + 4vw); }
+.dream_rocket { bottom: var(--front); right: calc(1% + var(--toy) + 16px); }
 .tree .fir { overflow: visible; }
 .dream_rocket > svg { overflow: visible; }
-.play-row, .bonus-chest { bottom: 5%; }
+.play-row, .bonus-chest { bottom: var(--front); }
 .play-row {
-  left: 4%;
+  left: 2%;
   display: flex;
   align-items: end;
   gap: 16px;
@@ -107,8 +137,6 @@
   filter: drop-shadow(0 1px 0 #71354e) drop-shadow(0 4px 3px #682b5238);
 }
 .want_ball { padding: calc(var(--toy) * .07); }
-.right-toys { left: auto; right: calc(1% + var(--toy) + 16px); }
-.play-row .dream_rocket { width: max(var(--toy), 9vw); height: max(var(--toy), min(10vw, 21dvh)); }
 .bonus-chest { right: 1%; }
 .bonus-chest svg { filter: drop-shadow(0 0 9px #fffc95); }
 @media (orientation: landscape) {
@@ -119,19 +147,26 @@
   .room nav .tile { width: clamp(76px, min(10vw, 20dvh), 92px); }
 }
 @media (orientation: portrait) {
-  .room { --wood: 30vw; --toy: clamp(64px, 15vw, 90px); }
-  .room .tim { left: 27%; width: 46%; top: 37%; height: 27%; }
-  .room-window { top: 15%; width: 64%; height: 21%; }
-  .room-shelf { top: 15%; right: 3%; }
-  .room-cabinet { right: 2%; bottom: 37%; width: 23%; }
+  .room {
+    --wood: 30vw;
+    --toy: clamp(64px, 15vw, 90px);
+    --floor: 50%;
+    --base: calc(var(--floor) - 5%);
+    --tree-width: min(35vw, 22dvh);
+    --dream-size: min(26vw, 13dvh);
+    --front: calc(var(--floor) - 32%);
+    --middle: calc(var(--floor) - 21%);
+  }
+  .room .tim { left: 57.5%; width: min(34%, 18dvh); bottom: calc(var(--base) - 3%); }
+  .room-window { top: 17%; left: auto; right: 1%; width: 64%; height: 22.5%; }
+  .room-shelf { top: 21%; left: 2%; }
+  .room-cabinet { width: min(23vw, 15dvh); }
   .garland { inset: max(10%, 82px) 4% auto; height: 5%; }
-  .dream-spot.tree { bottom: 51%; left: 1%; width: 21%; height: 10%; }
-  .dream_bike { bottom: 37%; left: 1%; width: 21%; height: 11%; }
-  .need_umbrella { left: 86%; bottom: 26%; }
+  .dream_bike { bottom: var(--middle); left: 3%; }
+  .dream_rocket { bottom: var(--middle); left: 50%; translate: -50%; right: auto; }
+  .need_umbrella { bottom: var(--middle); right: 4%; width: min(22vw, 12dvh); }
   .decor_rug { inset: 54% 10% 29%; }
-  .play-row, .bonus-chest { bottom: 16%; }
   .room nav { bottom: 4%; }
-  .play-row:not(.right-toys) { left: 0; }
 }
 .fireworks, .joy-star { position: absolute; }
 .fireworks { width: 100%; left: 0; bottom: 55%; overflow: visible; }

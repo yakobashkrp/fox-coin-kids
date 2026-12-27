@@ -270,11 +270,9 @@ export function Room({
       <div className="play-row">
         {dream("dream_scooter")}
         {toy("want_ball")}
-      </div>
-      <div className="play-row right-toys">
         {toy("want_car")}
-        {dream("dream_rocket")}
       </div>
+      {dream("dream_rocket")}
     </>
   );
 }
