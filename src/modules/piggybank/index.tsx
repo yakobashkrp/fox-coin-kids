@@ -194,7 +194,7 @@ export default function PiggyBank({ home, idle, earn }: Props) {
   }
 
   return (
-    <main className="piggy relative h-dvh overflow-hidden select-none touch-none">
+    <main className="piggy relative h-dvh overflow-hidden select-none">
       <header>
         <button
           className="home"

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { ItemIcon } from "../ui/ItemIcon";
+import { ItemArt } from "../ui/ItemIcon";
 import type { Extra } from "../../core/data/catalog";
 import type { ChildProfile } from "../../core/data/types";
 
@@ -197,10 +197,10 @@ export function Mascot({ avatarId, mood, equipped = [] }: {
   mood: Mood;
   equipped?: Extra[];
 }) {
-  function wear(id: Extra, transform: string) {
+  function wear(id: Extract<Extra, `wear_${string}`>, transform: string) {
     return equipped.includes(id) && (
       <g transform={transform}>
-        <svg width="120" height="110"><ItemIcon id={id} /></svg>
+        <ItemArt id={id} />
       </g>
     );
   }
@@ -215,7 +215,7 @@ export function Mascot({ avatarId, mood, equipped = [] }: {
   return (
     <svg
       viewBox="0 0 360 340"
-      className="h-full w-full"
+      className="h-full w-full overflow-visible"
       aria-hidden
       data-avatar={animal}
       data-mood={mood}
@@ -336,23 +336,27 @@ export function Mascot({ avatarId, mood, equipped = [] }: {
               </>
             )}
             <Face animal={animal} mood={mood} />
-            {wear("wear_glasses", "translate(25 8) scale(2.23)")}
-            {wear("wear_cap", "translate(65 -19) scale(1.52 1.19)")}
-            {wear("wear_crown", "translate(89 -3) scale(1.17 .95)")}
-            {wear("wear_bow", "translate(12 3) rotate(-18 44 44) scale(.78)")}
+            {/* Центры линз совпадают с глазами (92, 130) и (226, 130). */}
+            {wear("wear_glasses", "translate(159 130) scale(2.233 1.85) translate(-60 -55)")}
+            {wear("wear_cap", "translate(63 -19) scale(1.75 1.16)")}
+            {wear("wear_crown", "translate(77 -16) scale(1.37 1.02)")}
+            {wear("wear_bow", "translate(50 49) rotate(-18) scale(.88 .8) translate(-60 -52)")}
           </g>
         </g>
-        <path
-          d="M94 220Q161 247 224 220L216 242 156 263 102 242Z"
-          fill={coat.scarf}
-        />
-        <path
-          d="M102 235L158 252 216 235"
-          fill="none"
-          stroke="#fff6b9"
-          strokeWidth="5"
-        />
-        {wear("wear_scarf", "translate(75 201) scale(1.4 .9)")}
+        {wear("wear_scarf", "translate(66 195) scale(1.55 1.04)") || (
+          <g>
+            <path
+              d="M94 220Q161 247 224 220L216 242 156 263 102 242Z"
+              fill={coat.scarf}
+            />
+            <path
+              d="M102 235L158 252 216 235"
+              fill="none"
+              stroke="#fff6b9"
+              strokeWidth="5"
+            />
+          </g>
+        )}
       </g>
     </svg>
   );

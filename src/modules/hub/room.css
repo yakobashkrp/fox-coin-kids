@@ -2,27 +2,32 @@
   --toy: clamp(64px, min(9vw, 16dvh), 146px);
   --edge: 2vw;
 }
-.room header {
+.room header, .room nav {
+  z-index: 2;
+}
+.room header, .room nav, .room-window, .room-shelf, .room-cabinet,
+.repair-art, .need_umbrella::before {
   pointer-events: none;
 }
-.room header button {
+.room header button, .room nav button, .room .decoration {
   pointer-events: auto;
 }
 .room .tim {
+  overflow: visible;
   width: 34%;
   left: 33%;
   top: max(17%, 92px);
-  height: calc(71% - max(17%, 92px));
+  height: calc(68% - max(17%, 92px));
 }
 .room-window,
 .room-cabinet,
 .room-shelf {
   position: absolute;
-  filter: drop-shadow(0 5px 1px #923e2929);
 }
 .room-window > svg,
-.room-cabinet svg,
+.room-cabinet > svg,
 .room-shelf > svg {
+  filter: drop-shadow(0 5px 1px #923e2929);
   width: 100%;
   height: 100%;
 }
@@ -30,7 +35,7 @@
   left: 1.5%;
   width: 30%;
   top: max(15%, 82px);
-  height: min(40%, 36vw);
+  height: min(55% - max(15%, 82px), 36vw);
 }
 .room-cabinet {
   right: 2%;
@@ -273,16 +278,15 @@
   pointer-events: none;
   filter: drop-shadow(0 3px 1px #71381c38);
 }
-.rug[data-new="true"] { background: #f799ca; border-color: #9d58c9; }
-.decor_rug { inset: 58% 18% 18%; }
-.decor_rug svg { transform: scaleX(2); }
-.decor_flags { top: 1%; left: 60%; width: 16%; height: 14%; }
-.decor_flags svg { transform: scaleX(1.45); }
-.decor_lamp { bottom: 28%; left: 21%; width: 10%; height: 18%; }
-.decor_picture { top: 20%; left: 67%; width: 10%; height: 22%; }
-.decor_flower { bottom: 39%; right: 14%; width: 9%; height: 18%; }
+/* Видимая часть ковра (19..91 из 110) заканчивается выше навигации. */
+.decor_rug { inset: 56% 23% 23%; }
+.interior:not(.decor_rug) { z-index: 1; }
+.decor_flags { top: 0; left: 59%; width: 16%; height: 17%; }
+.decor_lamp { bottom: 29%; left: 20%; width: 11%; height: 16%; }
+.decor_picture { top: max(19%, 82px); left: 67%; width: 10%; height: 22%; }
+.decor_flower { bottom: 46%; right: 13%; width: 10%; height: 17%; }
 .trophies {
-  top: max(16%, 84px);
+  top: max(16%, 88px);
   left: 3%;
   width: 27%;
   display: flex;
@@ -291,7 +295,7 @@
   z-index: 1;
 }
 .trophies span, .sticker-toast span {
-  width: 8vmin;
+  width: min(8vw, 10dvh);
   aspect-ratio: 1;
   background: #fff9bf;
   border-radius: 50%;
@@ -355,8 +359,8 @@
   .decor_flags { left: 30%; top: 31%; width: 38%; height: 8%; }
   .decor_lamp { top: 50%; left: 3%; width: 16%; height: 10%; }
   .decor_picture { top: 51%; left: 78%; width: 18%; height: 10%; }
-  .decor_flower { bottom: 69%; right: 22%; width: 14%; height: 9%; }
-  .decor_rug { inset: 53% 20% 21%; }
+  .decor_flower { bottom: 71%; right: 21%; width: 14%; height: 9%; }
+  .decor_rug { inset: 54% 10% 29%; }
   .album { flex-direction: column; }
   .album .home { margin: 0 0 0 5vw; }
   .album section {

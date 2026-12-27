@@ -71,7 +71,7 @@ export function Room({
   }
   return (
     <>
-      <div className="rug absolute rounded-[100%]" data-new={equipped.includes("decor_rug")} />
+      {!equipped.includes("decor_rug") && <div className="rug absolute rounded-[100%]" />}
       <div className="trophies">
         {dreamIds.filter(id => completedDreams.includes(id)).map(id =>
           <span key={id} role="img" aria-label={dreamNames[id]}><DreamIcon id={id} /></span>
@@ -156,14 +156,14 @@ export function Room({
               <circle cx={x + 47} cy="133" r="7" fill="#ffda88" />
             </g>
           ))}
-          <g transform="translate(6 -5) scale(.88 .8)">
+          {!equipped.includes("decor_flower") && <g transform="translate(6 -5) scale(.88 .8)">
             <path
               fill="#399775"
               d="M61 82Q-20 22 19 24Q49 23 55 58Q41 -5 68 9Q88 15 70 59Q102 5 112 29Q120 49 61 82"
             />
             <path fill="#ee7151" d="M26 65H98L88 105Q64 116 36 105Z" />
             <path stroke="#ffd187" strokeWidth="8" d="M30 77H95" />
-          </g>
+          </g>}
           <rect x="131" y="30" width="21" height="54" rx="4" fill="#e96755" />
           <rect x="152" y="17" width="22" height="67" rx="4" fill="#439baf" />
           <rect
@@ -204,7 +204,7 @@ export function Room({
       </div>
       {equipped.filter(id => id.startsWith("decor_")).map(id =>
         <span className={`interior ${id}`} role="img" aria-label={itemNames[id]} key={id}>
-          <ItemIcon id={id} />
+          <ItemIcon id={id} stretch={id === "decor_rug" || id === "decor_flags"} />
         </span>
       )}
       {place("want_lights")}

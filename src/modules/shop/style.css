@@ -16,6 +16,8 @@
   inset: 72% 0 0;
 }
 .shop header {
+  z-index: 2;
+  pointer-events: none;
   position: relative;
   width: 100%;
   height: clamp(90px, 18dvh, 170px);
@@ -24,6 +26,9 @@
   padding: 0 var(--edge);
   align-items: center;
   gap: 18px;
+}
+.shop header button {
+  pointer-events: auto;
 }
 .shop .home {
   flex: none;
@@ -42,6 +47,9 @@
 .shop .pill,
 .shop .price-tag {
   font-family: "Trebuchet MS", Arial, sans-serif;
+}
+.shop-tim, .awning {
+  pointer-events: none;
 }
 .shop-tim {
   position: absolute;
@@ -447,7 +455,7 @@
   box-shadow: 0 5px #177c70;
 }
 .shop-display.extras {
-  width: min(94vw, 1280px);
+  width: min(94%, 1280px);
   grid-template-columns: repeat(5, minmax(0,1fr));
   grid-template-rows: minmax(0,1fr);
   gap: 16px;

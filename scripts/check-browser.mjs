@@ -2,7 +2,7 @@ import { preview } from "vite";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
-import { voiceScript } from "./src/core/data/script.ts";
+import { voiceScript } from "../src/core/data/script.ts";
 const server = await preview({
   preview: { host: "127.0.0.1", port: 4193, strictPort: true },
 });

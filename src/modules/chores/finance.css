@@ -70,8 +70,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
-  padding-bottom: calc(38px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 38px;
   position: relative;
+}
+.round-dots, .tray-total, .beam, .fulcrum, .balance-light, .stall::before,
+.customer, .tender, .order {
+  pointer-events: none;
 }
 .round-dots {
   position: absolute;
@@ -97,7 +101,7 @@
 }
 .balance,
 .register-board {
-  width: min(96vw, 1120px);
+  width: min(96%, 1120px);
   display: flex;
   align-items: center;
   justify-content: space-between;

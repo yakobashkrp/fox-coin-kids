@@ -180,8 +180,8 @@ export function Checkout({
     if (total(change))
       audio.enqueue({ key: "shop_change", value: total(change) });
     audio.enqueue({
-      key: id.startsWith("wear_") ? "bought_wear"
-        : id.startsWith("decor_") ? "bought_decor"
+      key: id.startsWith("wear_") ? "dressed"
+        : id.startsWith("decor_") ? "placed"
         : isFood(id) ? "shop_bought_need" : "shop_bought_want",
     });
     if (!isFood(id) && !child.satiety) audio.enqueue({ key: "hungry_hint" });

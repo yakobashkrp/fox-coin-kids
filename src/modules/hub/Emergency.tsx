@@ -133,7 +133,7 @@ export function Emergency({
     timer.current = window.setTimeout(close, 600);
   }
   return (
-    <main className="relative h-dvh overflow-hidden select-none touch-none">
+    <main className="relative h-dvh overflow-hidden select-none">
       <div
         className="repair-scene"
         role="dialog"

@@ -1,8 +1,8 @@
 import { dilemmas } from "../data/dilemmas";
-import { collect, restoreCollection, toggle } from "./collection";
+import { collect, equip, restoreCollection, toggle } from "./collection";
 import { isBigDream, isExtra, type Extra } from "../data/catalog";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import {
   catalog,
   dreamPrice,
@@ -345,6 +345,7 @@ export const useGame = create<Game>()(
           update((p) => ({
             wallet,
             ownedItems: isFood(id) ? p.ownedItems : [...p.ownedItems, id],
+            ...(isExtra(id) && { equipped: equip(p.equipped, id) }),
             ...(isFood(id) && {
               satiety: Math.min(3, p.satiety + catalog[id][2]) as ChildProfile["satiety"],
             }),
@@ -357,6 +358,28 @@ export const useGame = create<Game>()(
     },
     {
       name: "fox-coin-kids",
+      storage: createJSONStorage(() => {
+        // Если запись запрещена, не восстанавливаем старый профиль поверх текущей игры.
+        const session = new Map<string, string | null>();
+        return {
+          getItem(key) {
+            if (session.has(key)) return session.get(key) ?? null;
+            try { return localStorage.getItem(key); } catch { return null; }
+          },
+          setItem(key, value) {
+            try {
+              localStorage.setItem(key, value);
+              session.delete(key);
+            } catch { session.set(key, value); }
+          },
+          removeItem(key) {
+            try {
+              localStorage.removeItem(key);
+              session.delete(key);
+            } catch { session.set(key, null); }
+          },
+        };
+      }),
       version: 2,
       migrate: (saved, version) => {
         const old = saved as Partial<Game>;

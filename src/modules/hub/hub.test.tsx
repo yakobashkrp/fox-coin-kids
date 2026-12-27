@@ -11,6 +11,17 @@ import { audio } from "../../core/audio";
 import { AUDIO_SCRIPT } from "../../core/data/script";
 import { nextStory, useGame } from "../../core/store";
 import { Hub } from "./index";
+import { readFileSync } from "node:fs";
+import { installTapFallback } from "../../components/ui/tap";
+import { Capacitor } from "@capacitor/core";
+import { App } from "@capacitor/app";
+import { avatars } from "../../components/mascot/Mascot";
+import { dreams, dreamNames, extras, isFood, shopItems } from "../../core/data/catalog";
+import type { DreamId } from "../../core/data/catalog";
+
+vi.mock("@capacitor/app", () => ({
+  App: { addListener: vi.fn(), minimizeApp: vi.fn() },
+}));
 
 beforeEach(() => {
   useGame.setState(useGame.getInitialState(), true);
@@ -21,6 +32,140 @@ afterEach(() => {
   vi.useRealTimers();
   audio.stop();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+it("декор пропускает касания, кнопки комнаты доступны", () => {
+  const css = ["src/styles/main.css", "src/modules/hub/room.css"]
+    .map(path => readFileSync(path, "utf8")).join("\n");
+  const { container } = render(<><style>{css}</style><Hub /></>);
+  for (const selector of [".rug", ".room-window", ".room-shelf", ".room-cabinet", ".trophies", ".tim svg"]) {
+    expect(getComputedStyle(container.querySelector(selector)!).pointerEvents, selector).toBe("none");
+  }
+  for (const button of container.querySelectorAll(".room button")) {
+    expect(getComputedStyle(button).pointerEvents).toBe("auto");
+  }
+});
+
+it("при переходе из комнаты в мастерскую тень не дублируется на вложенных SVG", () => {
+  const css = readFileSync("src/styles/main.css", "utf8");
+  useGame.getState().configure({ voiceEnabled: false });
+  const { container } = render(<><style>{css}</style><Hub /></>);
+  fireEvent.click(screen.getByLabelText("Дела"));
+  const nested = container.querySelector(".cards .tile > svg svg")!;
+  expect(getComputedStyle(nested.closest(".tile")!.querySelector("svg")!).filter).toContain("drop-shadow");
+  expect(getComputedStyle(nested).filter).not.toContain("drop-shadow");
+  fireEvent.click(screen.getByLabelText("Домой"));
+  expect(screen.getByLabelText("Лисёнок")).toBeTruthy();
+});
+
+it("комната остаётся доступной при отказе записи профиля и нативного моста", async () => {
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("Нет места", "QuotaExceededError");
+  });
+  vi.spyOn(Capacitor, "isNativePlatform").mockImplementation(() => {
+    throw new Error("Мост недоступен");
+  });
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  useGame.getState().configure({ voiceEnabled: false });
+  const { container } = render(<Hub />);
+  fireEvent.click(screen.getByLabelText("Лисёнок"));
+  expect(container.querySelector(".tim [data-mood=happy]")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Магазин"));
+  expect(container.querySelector(".shop")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Домой"));
+  fireEvent.click(screen.getByLabelText("Альбом"));
+  expect(await screen.findByRole("dialog", { name: "Альбом" })).toBeTruthy();
+});
+
+it("тап без click открывает магазин, штатный click и перетаскивание не дублируются", ({ onTestFinished }) => {
+  vi.useFakeTimers();
+  useGame.getState().configure({ voiceEnabled: false });
+  const { container } = render(<Hub />);
+  installTapFallback(container);
+  let button = container.querySelector<HTMLButtonElement>(".tim")!;
+  const greet = vi.spyOn(button, "click");
+  const touch = { pointerType: "touch", isPrimary: true, pointerId: 1, bubbles: true };
+  const send = (type: string, clientX = 0) =>
+    fireEvent(button, new PointerEvent(type, { ...touch, clientX }));
+  const hitTest = Object.getOwnPropertyDescriptor(document, "elementFromPoint");
+  onTestFinished(() => {
+    if (hitTest) Object.defineProperty(document, "elementFromPoint", hitTest);
+    else Reflect.deleteProperty(document, "elementFromPoint");
+  });
+  Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => button });
+  send("pointerdown");
+  send("pointerup");
+  fireEvent.click(button);
+  act(() => vi.advanceTimersByTime(500));
+  expect(greet).not.toHaveBeenCalled();
+  button = screen.getByLabelText("Магазин");
+  const activate = vi.spyOn(button, "click");
+  send("pointerdown");
+  send("pointermove", 25);
+  send("pointerup");
+  act(() => vi.advanceTimersByTime(500));
+  expect(activate).not.toHaveBeenCalled();
+  send("pointerdown");
+  send("pointerup");
+  act(() => vi.advanceTimersByTime(500));
+  expect(container.querySelector(".shop")).toBeTruthy();
+  expect(activate).toHaveBeenCalledOnce();
+});
+
+it("кнопка Android возвращает из игровых зон и не прерывает сон", async () => {
+  vi.spyOn(Capacitor, "isNativePlatform").mockReturnValue(true);
+  vi.spyOn(Capacitor, "getPlatform").mockReturnValue("android");
+  const remove = vi.fn();
+  let back!: () => void;
+  vi.mocked(App.addListener).mockImplementationOnce(async (event, handler) => {
+    expect(event).toBe("backButton");
+    back = () => (handler as () => void)();
+    return { remove };
+  });
+  useGame.getState().configure({ voiceEnabled: false });
+  const view = render(<Hub />);
+  await vi.dynamicImportSettled();
+  for (const name of ["Дела", "Магазин", "Копилка"]) {
+    fireEvent.click(screen.getByLabelText(name));
+    expect(view.container.querySelector("main.room")).toBeNull();
+    act(back);
+    expect(view.container.querySelector("main.room")).toBeTruthy();
+  }
+  act(() => useGame.setState({ sleepUntil: Date.now() + 60000 }));
+  act(back);
+  expect(screen.getByLabelText("До пробуждения")).toBeTruthy();
+  expect(App.minimizeApp).not.toHaveBeenCalled();
+  view.unmount();
+  await Promise.resolve();
+  expect(remove).toHaveBeenCalledOnce();
+});
+
+it.each(Object.keys(avatars))("в комнате %s видны все постоянные покупки и трофеи", avatarId => {
+  const profile = useGame.getState().profiles[0];
+  const completedDreams = Object.keys(dreams) as DreamId[];
+  const ownedItems = [...extras, ...shopItems.filter(id => !isFood(id))];
+  useGame.setState({ profiles: [{
+    ...profile, avatarId, ownedItems, completedDreams,
+    equipped: extras.filter(id => id !== "wear_crown"),
+  }] });
+  const { container } = render(<Hub />);
+  const art = (id: string) => {
+    const parent = id.startsWith("wear_") ? `.tim [data-avatar="${avatarId}"]`
+      : id.startsWith("decor_") ? `.interior.${id}` : `.decoration.${id}`;
+    return container.querySelector(`${parent} [data-item="${id}"] :is(path, ellipse, circle, rect)`);
+  };
+  for (const id of ownedItems) {
+    if (id !== "wear_crown") expect(art(id), id).toBeTruthy();
+  }
+  for (const id of completedDreams) {
+    expect(screen.getByLabelText(dreamNames[id]).querySelector("svg path"), id).toBeTruthy();
+  }
+  act(() => useGame.getState().toggleItem("wear_crown"));
+  expect(art("wear_cap")).toBeNull();
+  expect(art("wear_crown")).toBeTruthy();
+  expect(art("wear_glasses")).toBeTruthy();
+  expect(art("wear_scarf")).toBeTruthy();
 });
 
 it("смена профиля меняет зверька и доступность подарка в комнате", () => {

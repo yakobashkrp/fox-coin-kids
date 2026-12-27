@@ -9,6 +9,7 @@ import {
 } from "../data/script";
 import { Howler } from "howler";
 import { audio } from "./index";
+import { installAudioUnlock } from "./unlock";
 
 class Clip {
   static clips: Clip[] = [];
@@ -31,7 +32,7 @@ class Clip {
   }
 }
 vi.mock("howler", () => ({
-  Howler: { codecs: () => true },
+  Howler: { codecs: () => true, volume: vi.fn() },
   get Howl() {
     return Clip;
   },
@@ -42,6 +43,20 @@ afterEach(() => {
   audio.stop();
   Clip.clips = [];
   vi.unstubAllGlobals();
+});
+
+it("разблокировка звука не отменяет касания", () => {
+  const listen = vi.spyOn(window, "addEventListener");
+  installAudioUnlock();
+  for (const type of ["pointerdown", "touchstart", "touchend"]) {
+    expect(listen).toHaveBeenCalledWith(type, expect.any(Function), { capture: true, passive: true });
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    const prevent = vi.spyOn(event, "preventDefault");
+    document.body.dispatchEvent(event);
+    expect(prevent).not.toHaveBeenCalled();
+  }
+  expect(Clip.clips[0].play).toHaveBeenCalledOnce();
+  Clip.clips[0].events.get("end")!();
 });
 
 it("заранее загружает сдачу, но ждёт окончания счёта", async () => {

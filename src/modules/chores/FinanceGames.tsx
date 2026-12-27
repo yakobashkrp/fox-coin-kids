@@ -93,23 +93,7 @@ function AnswerTray({
   idle: boolean;
   sum: number;
 }) {
-  const { setNodeRef, isOver, node } = useDroppable({ id: "answer", disabled });
-  useEffect(() => {
-    const tray = node.current!;
-    // После быстрого броска Chrome может пропустить click следующего тапа.
-    // Обрабатываем отпускание на самой монете и отменяем дублирующий click.
-    function returnCoin(event: TouchEvent) {
-      if (!event.cancelable || event.changedTouches.length !== 1) return;
-      const button = (event.target as Element).closest("button");
-      const { clientX, clientY } = event.changedTouches[0];
-      if (!button?.contains(document.elementFromPoint(clientX, clientY)))
-        return;
-      event.preventDefault();
-      button.click();
-    }
-    tray.addEventListener("touchend", returnCoin, { passive: false });
-    return () => tray.removeEventListener("touchend", returnCoin);
-  }, [node]);
+  const { setNodeRef, isOver } = useDroppable({ id: "answer", disabled });
   return (
     <div
       className="dish answer-dish"

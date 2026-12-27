@@ -39,6 +39,9 @@
   background: #aa6ed9;
   box-shadow: 0 5px #75499c;
 }
+.dream-guide, .dream-won, .saving-scale {
+  pointer-events: none;
+}
 .dream-guide {
   position: absolute;
   left: 50%;

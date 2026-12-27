@@ -60,7 +60,7 @@ export function Album({ unlocked, idle, close }: {
 }) {
   return (
     <div role="dialog" aria-modal="true" aria-label="Альбом"
-      className="album fixed inset-0 z-30 overflow-hidden select-none touch-none"
+      className="album fixed inset-0 z-30 overflow-hidden select-none"
       onKeyDown={event => { if (event.key === "Escape") close(); }}>
       <button autoFocus className="home" aria-label="Домой" onClick={close}>
         <svg viewBox="0 0 80 80" aria-hidden className={idle && !unlocked.length ? "pulse" : ""}>

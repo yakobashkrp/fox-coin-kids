@@ -5,6 +5,9 @@
   gap: 5vmin;
   background: radial-gradient(ellipse at bottom, #565597, #151e50 85%);
 }
+.night::after, .night time, .bed {
+  pointer-events: none;
+}
 .night::before {
   inset: 0;
   border: none;

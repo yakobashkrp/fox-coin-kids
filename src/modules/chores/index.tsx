@@ -76,7 +76,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
   }
   return (
     <main
-      className="workshop relative h-dvh overflow-hidden select-none touch-none"
+      className="workshop relative h-dvh overflow-hidden select-none"
       data-game={task ?? "menu"}
     >
       <header>

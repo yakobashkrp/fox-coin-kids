@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it } from "vitest";
 import { coins } from "../economy";
+import { extras, priceFor } from "../data/catalog";
 import { stickers } from "./collection";
 import { useGame } from "./index";
 
@@ -43,18 +44,49 @@ it("вещи покупаются один раз, переключаются б
   for (const [id, price] of [["wear_cap", 4], ["decor_rug", 5], ["wear_crown", 10]] as const) {
     expect(game().buy(id, coins(price))).toEqual(coins());
     expect(game().buy(id, coins(price))).toBeNull();
-    game().toggleItem(id);
+    expect(child().equipped).toContain(id);
   }
   await useGame.persist.rehydrate();
   expect(child().equipped).toEqual(["decor_rug", "wear_crown"]);
   game().toggleItem("decor_rug");
   game().toggleItem("wear_crown");
+  await useGame.persist.rehydrate();
   expect(child().equipped).toEqual([]);
   expect(child().wallet).toEqual(coins(1));
   expect(child().stickers).toEqual(["sticker_buy", "sticker_wear", "sticker_decor"]);
   game().addProfile("Лиса", "senior", "🦊");
   expect(child().stickers).toEqual([]);
   expect(child().ownedItems).toEqual([]);
+});
+
+it("каждая покупка сразу активна, замена головного убора сохраняет остальные вещи", async () => {
+  useGame.setState({ profiles: [{ ...child(), wallet: coins(100) }] });
+  for (const id of extras) {
+    game().buy(id, coins(priceFor(id, child().ageMode)));
+    expect(child().equipped).toContain(id);
+  }
+  expect(child().equipped).toEqual(extras.filter(id => id !== "wear_cap"));
+  game().toggleItem("wear_cap");
+  game().toggleItem("decor_lamp");
+  const saved = localStorage.getItem("fox-coin-kids")!;
+  useGame.setState(useGame.getInitialState(), true);
+  localStorage.setItem("fox-coin-kids", saved);
+  await useGame.persist.rehydrate();
+  expect([...child().equipped].sort()).toEqual(
+    extras.filter(id => id !== "wear_crown" && id !== "decor_lamp").sort(),
+  );
+  expect(child().ownedItems).toEqual(extras);
+});
+
+it("профиль без equipped активирует покупки по порядку и пропускает неизвестные ID", async () => {
+  const { equipped, ...old } = child();
+  const ownedItems = ["wear_crown", "decor_flags", "wear_cap", "wear_old", "want_ball"];
+  localStorage.setItem("fox-coin-kids", JSON.stringify({
+    version: 1, state: { profiles: [{ ...old, ownedItems }] },
+  }));
+  await useGame.persist.rehydrate();
+  expect(child().equipped).toEqual(["decor_flags", "wear_cap"]);
+  expect(child().ownedItems).toEqual(ownedItems);
 });
 
 it.each([["dream_bike", 20], ["dream_rocket", 30], ["dream_castle", 40]] as const)(

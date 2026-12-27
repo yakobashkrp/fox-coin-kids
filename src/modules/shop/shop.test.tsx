@@ -161,6 +161,26 @@ it("через восемь секунд подсказывает следующ
   expect(button("Оплатить").querySelector(".pulse")).toBeTruthy();
 });
 
+it("кепка сразу видна дома, её можно снять и надеть бесплатно", () => {
+  useGame.setState({ profiles: [{ ...child(), wallet: coins(4) }] });
+  render(<Hub />);
+  tap("Магазин");
+  tap("Одежда");
+  tap("Кепка");
+  for (let i = 0; i < 4; i++) tap("Положить монету 1");
+  tap("Оплатить");
+  advance(600);
+  tap("Домой");
+  expect(document.querySelector('.tim [data-item="wear_cap"]')).toBeTruthy();
+  tap("Магазин");
+  tap("Одежда");
+  tap("Кепка, снять");
+  tap("Кепка, надеть");
+  tap("Домой");
+  expect(document.querySelector('.tim [data-item="wear_cap"]')).toBeTruthy();
+  expect(child().wallet).toEqual(coins());
+});
+
 it("гирлянда за 12 монет оплачивается стопками, появляется в комнате и открывает наклейки", () => {
   useGame.setState({ profiles: [{ ...child(), wallet: coins(12) }] });
   render(<Hub />);
@@ -173,10 +193,14 @@ it("гирлянда за 12 монет оплачивается стопкам�
   tap("Оплатить");
   expect(screen.getByLabelText("Новые наклейки").children).toHaveLength(2);
   advance(600);
-  tap("Гирлянда, поставить");
   expect(button("Гирлянда, убрать").getAttribute("aria-pressed")).toBe("true");
   tap("Домой");
   expect(screen.getByLabelText("Гирлянда")).toBeTruthy();
+  tap("Магазин");
+  tap("Комната");
+  tap("Гирлянда, убрать");
+  tap("Гирлянда, поставить");
+  tap("Домой");
   tap("Альбом");
   expect(screen.getByRole("dialog", { name: "Альбом" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Магазин" })).toBeNull();

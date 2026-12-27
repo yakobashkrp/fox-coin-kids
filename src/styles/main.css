@@ -1,10 +1,39 @@
 @import "tailwindcss";
+@source not "../../android";
+html, body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  background: #ffedc5;
+}
+body {
+  height: 100dvh;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+#root, #root > .h-dvh {
+  touch-action: manipulation;
+  height: 100%;
+  overflow: hidden;
+}
+#root .album {
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
 main {
   background:
     radial-gradient(ellipse at top, #fff3ceaa, transparent 80%),
     radial-gradient(#f5ba76 2px, transparent 3px) 0 0/32px 32px,
     #ffdb9f;
   color: #72371d;
+}
+/* Цель касания остаётся кнопкой, даже когда картинка внутри движется. */
+button > *, main::before, .rug, .pill, .subtitle {
+  pointer-events: none;
 }
 main:before {
   content: "";
@@ -99,7 +128,8 @@ nav {
 .tile:last-child {
   background: linear-gradient(#e7caff, #ae79ec);
 }
-.tile svg {
+/* Одна тень на всю иконку. Вложенные SVG в корзине зависают в Chromium при повторной фильтрации. */
+.tile > svg {
   filter: drop-shadow(0 4px 0 #0002);
 }
 .overlay {

@@ -58,6 +58,7 @@ export function Money({
       {...(inTray ? attributes : {})}
       {...listeners}
       className="money"
+      data-draggable={inTray}
       data-value={value}
       aria-label={`${inTray ? "Положить" : "Вернуть"} монету ${value}`}
       disabled={disabled}

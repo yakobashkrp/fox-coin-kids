@@ -30,10 +30,10 @@ export function restoreCollection(child: ChildProfile): ChildProfile {
   const ownedItems = Array.isArray(child.ownedItems)
     ? child.ownedItems.filter(id => typeof id === "string") : [];
   let equipped: Extra[] = [];
-  if (Array.isArray(child.equipped)) {
-    for (const id of new Set(child.equipped)) {
-      if (isExtra(id) && ownedItems.includes(id)) equipped = toggle(equipped, id);
-    }
+  // В старых профилях списка нет. Пустой список означает, что всё сняли.
+  const active = Array.isArray(child.equipped) ? child.equipped : ownedItems;
+  for (const id of active) {
+    if (isExtra(id) && ownedItems.includes(id)) equipped = equip(equipped, id);
   }
   return collect({
     ...child,
@@ -44,8 +44,14 @@ export function restoreCollection(child: ChildProfile): ChildProfile {
   });
 }
 
+function slot(id: Extra) {
+  return id === "wear_cap" || id === "wear_crown" ? "head" : id;
+}
+
+export function equip(items: Extra[], id: Extra) {
+  return [...items.filter(item => slot(item) !== slot(id)), id];
+}
+
 export function toggle(items: Extra[], id: Extra) {
-  if (items.includes(id)) return items.filter(item => item !== id);
-  const hats = ["wear_cap", "wear_crown"];
-  return [...items.filter(item => !hats.includes(id) || !hats.includes(item)), id];
+  return items.includes(id) ? items.filter(item => item !== id) : equip(items, id);
 }

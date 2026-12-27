@@ -127,8 +127,9 @@ export function ParentPanel({
       onCancel={(event) => event.preventDefault()}
     >
       <div className="parent-heading">
-        <h2 id="parent-title">Родительский уголок</h2>
+        {/* После удержания замка справа браузер может отправить клик в ту же точку. */}
         <button onClick={close}>Закрыть</button>
+        <h2 id="parent-title">Родительский уголок</h2>
       </div>
       <div className="parent-content">
         <section className="sleep-settings">

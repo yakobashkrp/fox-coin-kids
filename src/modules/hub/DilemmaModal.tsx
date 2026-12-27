@@ -38,7 +38,7 @@ export function DilemmaModal({ index, idle, close }: {
   }
 
   return (
-    <main className="relative h-dvh overflow-hidden select-none touch-none">
+    <main className="relative h-dvh overflow-hidden select-none">
       <div className="repair-scene" role="dialog" aria-modal="true" aria-label={phrase({ key: question })}>
         <section className="repair-card dilemma">
           <button className="story-repeat" aria-label="Повторить вопрос"

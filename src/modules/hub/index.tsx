@@ -1,7 +1,8 @@
 import { ParentalGate } from "../../components/parent/ParentalGate";
 import { useSessionClock } from "../../core/store/session";
 import "./sleep.css";
-import { lazy, Suspense, useEffect, useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useEffectEvent, useState, useRef } from "react";
+import { Capacitor } from "@capacitor/core";
 import { motion } from "framer-motion";
 import { Room } from "./Room";
 import { Album, StickerToast } from "./Album";
@@ -44,6 +45,32 @@ function GameScreen() {
   const wallet = useRef<HTMLDivElement>(null);
   const countdown = useSessionClock(parents);
   const sleeping = countdown !== null;
+  const back = useEffectEvent((minimize: () => void) => {
+    if (sleeping) return;
+    if (parents) unlock(false);
+    else if (album) showAlbum(false);
+    else if (zone) {
+      audio.stop();
+      open(null);
+    } else if (story === null && !repair) minimize();
+  });
+  useEffect(() => {
+    let disposed = false;
+    const listener = (async () => {
+      if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") return;
+      const { App } = await import("@capacitor/app");
+      if (disposed) return;
+      return App.addListener("backButton", () => {
+        if (!disposed) back(() => {
+          void App.minimizeApp().catch(() => console.warn("Не удалось свернуть игру"));
+        });
+      });
+    })().catch(() => console.warn("Кнопка «Назад» недоступна"));
+    return () => {
+      disposed = true;
+      void listener.then(handle => handle?.remove()).catch(() => {});
+    };
+  }, []);
   useEffect(() => {
     if (!sleeping) return;
     open(null);
@@ -73,7 +100,7 @@ function GameScreen() {
       caption = window.setTimeout(() => show(""), 3500);
     }
     reset();
-    window.addEventListener("pointerdown", reset);
+    window.addEventListener("pointerdown", reset, { passive: true });
     window.addEventListener("keydown", reset);
     window.addEventListener("subtitle", display);
     return () => {
@@ -129,13 +156,13 @@ function GameScreen() {
   );
   if (sleeping)
     return (
-      <main className="night relative h-dvh overflow-hidden select-none touch-none">
+      <main className="night relative h-dvh overflow-hidden select-none">
         <div
           className="bed"
           role="img"
           aria-label={avatarName(child.avatarId) + " спит"}
         >
-          <Mascot avatarId={child.avatarId} mood="sleeping" />
+          <Mascot avatarId={child.avatarId} equipped={child.equipped} mood="sleeping" />
         </div>
         <time aria-label="До пробуждения">{countdown}</time>
         <ParentalGate night unlock={() => unlock(true)} />
@@ -184,7 +211,7 @@ function GameScreen() {
   }
   return (
     <>
-    <main inert={album} aria-hidden={album} className="room relative h-dvh overflow-hidden select-none touch-none">
+    <main inert={album} aria-hidden={album} className="room relative h-dvh overflow-hidden select-none">
       <Room
         ownedItems={child.ownedItems}
         equipped={child.equipped}
@@ -212,9 +239,9 @@ function GameScreen() {
           {total(child.wallet)}
         </div>
         <button ref={albumButton} className="size-16 shrink-0 rounded-xl" aria-label="Альбом" aria-haspopup="dialog" onClick={() => {
+          showAlbum(true);
           playSfx("tap");
           audio.speak("album");
-          showAlbum(true);
         }}>
           <Icon id="Альбом" />
         </button>
@@ -265,8 +292,8 @@ function GameScreen() {
       {panel || <BonusChest wallet={wallet} idle={idle} />}
     </main>
     {album && <Album unlocked={child.stickers} idle={idle} close={() => {
-      audio.stop();
       showAlbum(false);
+      audio.stop();
       requestAnimationFrame(() => albumButton.current?.focus({ preventScroll: true }));
     }} />}
     {caption}

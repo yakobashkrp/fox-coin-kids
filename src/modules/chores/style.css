@@ -4,11 +4,19 @@
   --size: clamp(68px, min(13vw, 21dvh), 142px);
 }
 .workshop header {
+  z-index: 2;
+  pointer-events: none;
   position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 10px 4vw 0;
+}
+.workshop header button {
+  pointer-events: auto;
+}
+.guide, .recipe, .prize, .empty {
+  pointer-events: none;
 }
 .choices,
 .board {
@@ -69,7 +77,6 @@
   border-radius: 32%;
   background: #fff9e4;
   box-shadow: 0 6px #98563438;
-  touch-action: none;
 }
 .empty {
   opacity: 0.25;
@@ -80,6 +87,9 @@
   display: block;
   height: 100%;
   width: 100%;
+}
+.piece:enabled {
+  touch-action: none;
 }
 .piece {
   padding: 5px;

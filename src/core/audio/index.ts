@@ -25,6 +25,14 @@ function preload(line: Line) {
   }
 }
 
+function releaseClip(clip: ReturnType<typeof preload>) {
+  try {
+    clip?.sound.off().unload();
+  } catch {
+    // Закрытый аудиоконтекст не должен блокировать следующую реплику.
+  }
+}
+
 export class AudioService {
   private sequence = 0;
   private queue: { key: Cue; line: Line; clip: ReturnType<typeof preload> }[] = [];
@@ -39,7 +47,7 @@ export class AudioService {
   }
   stop() {
     ++this.sequence;
-    for (const { clip } of this.queue) clip?.sound.off().unload();
+    for (const { clip } of this.queue) releaseClip(clip);
     this.queue = [];
     clearTimeout(this.timer);
     if (!this.speaking) return;
@@ -75,7 +83,7 @@ export class AudioService {
       ++this.sequence;
       this.speaking = false;
       clearTimeout(this.timer);
-      current.clip?.sound.off().unload();
+      releaseClip(current.clip);
       this.queue.shift();
       this.playNext();
     };
@@ -115,7 +123,7 @@ export class AudioService {
       if (seq !== this.sequence || !current.clip) return;
       clearTimeout(this.timer);
       current.clip = undefined;
-      clip.sound.off().unload();
+      releaseClip(clip);
       synth();
     };
     this.timer = window.setTimeout(fallback, 5000);

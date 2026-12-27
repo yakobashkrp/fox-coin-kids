@@ -44,7 +44,7 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
 
   return (
     <main
-      className="shop relative h-dvh overflow-hidden select-none touch-none"
+      className="shop relative h-dvh overflow-hidden select-none"
       data-checkout={!!item}
     >
       <header>

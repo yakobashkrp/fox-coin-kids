@@ -319,17 +319,24 @@ const pictures = {
   ),
 };
 
-export function ItemIcon({ id }: { id: ItemId }) {
+export function ItemArt({ id }: { id: ItemId }) {
+  return (
+    <g data-item={id} strokeLinecap="round" strokeLinejoin="round">
+      {pictures[id]}
+    </g>
+  );
+}
+
+export function ItemIcon({ id, stretch = false }: { id: ItemId; stretch?: boolean }) {
   return (
     <svg
       aria-hidden
       viewBox="0 0 120 110"
       width="100%"
       height="100%"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      preserveAspectRatio={stretch ? "none" : undefined}
     >
-      {pictures[id]}
+      <ItemArt id={id} />
     </svg>
   );
 }
