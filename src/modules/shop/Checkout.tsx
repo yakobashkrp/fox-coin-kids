@@ -33,6 +33,7 @@ import {
   total,
 } from "../../core/economy";
 import { useGame } from "../../core/store";
+import { completesList } from "../../core/economy/shopping";
 import { Checkmark, Price } from "./Display";
 
 type Position = Pick<DOMRect, "left" | "top">;
@@ -100,7 +101,7 @@ export function Checkout({
   id: ItemId;
   idle: boolean;
   wallet: RefObject<HTMLDivElement | null>;
-  purchased: () => void;
+  purchased: (finished: boolean) => void;
 }) {
   const child = useGame((s) => s.profiles[s.active]);
   const [paid, setPaid] = useState(coins());
@@ -179,13 +180,14 @@ export function Checkout({
     playSfx("success");
     if (total(change))
       audio.enqueue({ key: "shop_change", value: total(change) });
+    const finished = completesList(child.shoppingList, id);
     audio.enqueue({
-      key: id.startsWith("wear_") ? "dressed"
+      key: finished ? "list_done" : id.startsWith("wear_") ? "dressed"
         : id.startsWith("decor_") ? "placed"
         : isFood(id) ? "shop_bought_need" : "shop_bought_want",
     });
     if (!isFood(id) && !child.satiety) audio.enqueue({ key: "hungry_hint" });
-    purchased();
+    purchased(finished);
   }
 
   return (

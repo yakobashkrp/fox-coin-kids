@@ -109,6 +109,16 @@ export default function PiggyBank({ home, idle, earn }: Props) {
     completedDreams,
   } = child;
   const [choosing, setChoosing] = useState(!id);
+  const [growth, showGrowth] = useState(child.growthNotice);
+  useEffect(() => {
+    if (!growth) return;
+    const start = window.setTimeout(() => {
+      audio.speak("piggy_growth");
+      useGame.getState().dismissGrowth();
+    }, 0);
+    const end = window.setTimeout(() => showGrowth(false), 3200);
+    return () => { clearTimeout(start); clearTimeout(end); };
+  }, [growth]);
   const [preview, setPreview] = useState(false);
   useEffect(() => {
     if (!preview) return;
@@ -251,6 +261,10 @@ export default function PiggyBank({ home, idle, earn }: Props) {
           {balance}
         </div>
       </header>
+      {growth && <motion.div className="pill growth" role="status" aria-label="В копилке ещё одна монетка"
+        initial={{ scale: 0 }} animate={{ scale: 1, y: [10, -5, 0] }}>
+        <div><Icon id="coin" /></div>+1
+      </motion.div>}
       {refund && <WalletFlight flight={refund} />}
       {won ? (
         <Celebration id={won} />

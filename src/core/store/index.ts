@@ -1,5 +1,6 @@
 import { dilemmas } from "../data/dilemmas";
 import { prices } from "../economy/tree";
+import { checkPurchase, newList, restoreList } from "../economy/shopping";
 import type { TreeDecoration } from "../data/types";
 import { collect, equip, restoreCollection, toggle } from "./collection";
 import { isBigDream, isExtra, type Extra } from "../data/catalog";
@@ -73,6 +74,9 @@ function profile(
     wallet: initialWallet(ageMode),
     pendingBonus: coins(),
     piggyBank: coins(),
+    shoppingList: newList(ageMode, []),
+    withdrewSinceSleep: false,
+    growthNotice: false,
     selectedDreamId: null,
     completedDreams: [],
     treeLevel: 0,
@@ -96,6 +100,7 @@ interface Game {
   advanceSession: (seconds: number, busy?: boolean) => void;
   sleepNow: () => void;
   wake: () => void;
+  dismissGrowth: () => void;
   addProfile: (name: string, mode: AgeMode, avatar: string) => void;
   select: (index: number) => void;
   removeProfile: (id: string) => void;
@@ -153,6 +158,8 @@ export const useGame = create<Game>()(
           ),
         }));
       function applyChanges(child: ChildProfile, patch: Partial<ChildProfile>) {
+        if (patch.piggyBank && total(patch.piggyBank) < total(child.piggyBank))
+          patch.withdrewSinceSleep = true;
         return collect({ ...child, ...patch }, patch.satiety === 3);
       }
       return {
@@ -169,12 +176,24 @@ export const useGame = create<Game>()(
         sleepUntil: null,
         sleepNow: () => {
           const { settings, sleepUntil } = get();
-          if (sleepUntil === null)
+          if (sleepUntil === null && settings.sleepDurationMinutes > 0)
             set({
               sleepUntil: Date.now() + settings.sleepDurationMinutes * 60_000,
             });
         },
-        wake: () => set(s => switchProfile(s.profiles, s.active)),
+        dismissGrowth: () => update(() => ({ growthNotice: false })),
+        wake: () => set(s => {
+          const next = switchProfile(s.profiles, s.active);
+          const until = s.sleepUntil;
+          if (!until || !Number.isFinite(until) || until < 0 || Date.now() < until) return next;
+          const child = next.profiles[s.active];
+          const grow = !child.withdrewSinceSleep && total(child.piggyBank) > 0;
+          next.profiles[s.active] = {
+            ...child, withdrewSinceSleep: false,
+            ...(grow && { piggyBank: credit(child.piggyBank, coins(1)), growthNotice: true }),
+          };
+          return next;
+        }),
         advanceSession: (seconds, busy = false) => {
           const state = get();
           if (state.sleepUntil !== null) {
@@ -209,6 +228,7 @@ export const useGame = create<Game>()(
             const profiles = [...s.profiles];
             profiles[s.active] = {
               ...child, ageMode,
+              shoppingList: newList(ageMode, child.ownedItems),
               wallet: exchange(child.wallet),
               piggyBank: exchange(child.piggyBank),
               pendingBonus: exchange(child.pendingBonus ?? coins()),
@@ -385,9 +405,10 @@ export const useGame = create<Game>()(
             priceFor(id, child.ageMode),
           );
           const stat = isWant(id) ? "wantsBought" : "needsBought";
+          const ownedItems = isFood(id) ? child.ownedItems : [...child.ownedItems, id];
           update((p) => ({
-            wallet,
-            ownedItems: isFood(id) ? p.ownedItems : [...p.ownedItems, id],
+            ...checkPurchase(p, id, ownedItems, wallet),
+            ownedItems,
             ...(isExtra(id) && { equipped: equip(p.equipped, id) }),
             ...(isFood(id) && {
               satiety: Math.min(3, p.satiety + catalog[id][2]) as ChildProfile["satiety"],
@@ -423,7 +444,11 @@ export const useGame = create<Game>()(
           },
         };
       }),
-      version: 4,
+      version: 5,
+      // После чтения записываем начисление и сброс таймера одной транзакцией.
+      onRehydrateStorage: () => state => {
+        if (state?.sleepUntil != null && state.sleepUntil <= Date.now()) state.wake();
+      },
       migrate: (saved, version) => {
         const old = saved as Partial<Game>;
         if (version >= 1 || !old.settings) return old;
@@ -441,19 +466,24 @@ export const useGame = create<Game>()(
         const old = saved as Partial<Game> | undefined;
         if (!old) return current;
         const profiles = Array.isArray(old.profiles) && old.profiles.length
-          ? old.profiles.map(child => restoreCollection({
-              ...child,
-              ...restoreTree(child),
-              stats: { ...initialStats, ...child.stats },
-            }))
+          ? old.profiles.map(child => {
+              const restored = restoreCollection({
+                ...child,
+                ...restoreTree(child),
+                withdrewSinceSleep: child.withdrewSinceSleep === true,
+                growthNotice: child.growthNotice === true,
+                stats: { ...initialStats, ...child.stats },
+              });
+              return { ...restored, shoppingList: restoreList(restored) };
+            })
           : current.profiles;
         const requested = old.active ?? current.active;
         const active = profiles[requested] ? requested : 0;
-        const expired = old.sleepUntil != null &&
-          (!Number.isFinite(old.sleepUntil) || old.sleepUntil <= Date.now());
+        const invalidSleep = old.sleepUntil != null &&
+          (!Number.isFinite(old.sleepUntil) || old.sleepUntil <= 0 || requested !== active);
         return {
           ...current, ...old, profiles, active,
-          ...(expired && switchProfile(profiles, active)),
+          ...(invalidSleep && switchProfile(profiles, active)),
           settings: { ...current.settings, ...old.settings },
         };
       },

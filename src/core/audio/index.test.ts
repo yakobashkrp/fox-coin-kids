@@ -132,6 +132,12 @@ it("выбирает разные реплики и освобождает оч�
   expect(audio.busy).toBe(false);
 });
 
+it("ударение в пицце получает только генератор записи", () => {
+  const text = phrase({ key: "pizza_intro" });
+  expect(text).toContain("На тесто");
+  expect(voiceScript()["pizza_intro.mp3"]).toBe(text.replace("тесто", "те\u0301сто"));
+});
+
 it("генератор покрывает все реплики, варианты, дилеммы и роли без коллизий", () => {
   const speakers: Record<string, Speaker> = {};
   const files = voiceScript(speakers);
@@ -140,7 +146,7 @@ it("генератор покрывает все реплики, вариант�
     const entry = AUDIO_SCRIPT[line.key];
     expect(expected.has(name), name).toBe(false);
     expected.add(name);
-    expect(files[name], name).toBe(phrase(line));
+    expect(files[name], name).toBe(typeof entry !== "string" && "ttsText" in entry ? entry.ttsText : phrase(line));
     expect(files[name]).not.toMatch(/[{}]|^\s*$/);
     expect(speakers[name], name).toBe(typeof entry === "string" ? "fox" : entry.speaker);
   }

@@ -5,10 +5,12 @@ import { Mascot } from "../../components/mascot/Mascot";
 import { Icon } from "../../components/ui/Icon";
 import { audio } from "../../core/audio";
 import { playSfx } from "../../core/audio/sfx";
-import { extras, priceFor, type ItemId } from "../../core/data/catalog";
+import { extras, itemNames, priceFor, type ItemId } from "../../core/data/catalog";
+import { ItemIcon } from "../../components/ui/ItemIcon";
+import type { ShoppingList } from "../../core/economy/shopping";
 import { canAfford, total } from "../../core/economy";
 import { useGame } from "../../core/store";
-import { Display, Tabs, type Tab } from "./Display";
+import { Checkmark, Display, Tabs, type Tab } from "./Display";
 import { Checkout } from "./Checkout";
 import "./style.css";
 
@@ -17,6 +19,11 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
   const [item, select] = useState<ItemId | null>(null);
   const [tab, setTab] = useState<Tab>("food");
   const [bought, celebrate] = useState(false);
+  const [completed, showCompleted] = useState<ShoppingList | null>(null);
+  const list = completed ?? child.shoppingList;
+  useEffect(() => {
+    audio.enqueue({ key: "list_intro" });
+  }, []);
   useDeferSleep(bought);
   const timer = useRef(0);
   const wallet = useRef<HTMLDivElement>(null);
@@ -34,12 +41,14 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
     select(id);
   }
 
-  function purchased() {
+  function purchased(finished: boolean) {
+    if (finished) showCompleted(child.shoppingList);
     celebrate(true);
     timer.current = window.setTimeout(() => {
       select(null);
+      showCompleted(null);
       celebrate(false);
-    }, 600);
+    }, finished ? 1400 : 600);
   }
 
   return (
@@ -87,6 +96,17 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
               />
             </svg>
           </button>
+        )}
+        {(!item || completed) && (
+          <div className="shopping-list" aria-label="Список от зверька" data-complete={!!completed}>
+            {list.items.map(id => (
+              <span key={id} aria-label={itemNames[id] + (completed || list.checked.includes(id) ? " куплено" : " в списке")}>
+                <ItemIcon id={id} />
+                {(completed || list.checked.includes(id)) && <i><Checkmark /></i>}
+              </span>
+            ))}
+            {completed && <b>+2</b>}
+          </div>
         )}
         {!item && <Tabs tab={tab} setTab={setTab} />}
         <motion.div

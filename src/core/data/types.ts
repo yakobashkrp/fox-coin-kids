@@ -1,6 +1,7 @@
 import type { DreamId, ExpenseId, Extra } from "./catalog";
 import type { Sticker } from "../store/collection";
 import type { Ornament } from "../economy/tree";
+import type { ShoppingList } from "../economy/shopping";
 
 export type TreeDecoration = Ornament | "branchStar";
 
@@ -22,6 +23,9 @@ export interface ChildProfile {
   wallet: WalletCoins;
   pendingBonus?: WalletCoins;
   piggyBank: WalletCoins;
+  shoppingList: ShoppingList;
+  withdrewSinceSleep: boolean;
+  growthNotice: boolean;
   selectedDreamId: DreamId | null;
   treeLevel: number;
   treeDecorations: TreeDecoration[];

@@ -35,6 +35,26 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("последняя покупка показывает галочки, даёт бонус один раз и обновляет список", () => {
+  useGame.getState().finish("memory");
+  render(<Hub />);
+  tap("Магазин");
+  tap("Хрустящее яблоко");
+  tap("Положить монету 1");
+  tap("Оплатить");
+  advance(600);
+  expect(screen.getByLabelText("Хрустящее яблоко куплено")).toBeTruthy();
+  tap("Тёплый супчик");
+  tap("Положить монету 1");
+  tap("Положить монету 1");
+  tap("Оплатить");
+  tap("Оплатить");
+  expect(screen.getByLabelText("Тёплый супчик куплено")).toBeTruthy();
+  expect(child().wallet).toEqual(coins(3));
+  advance(1400);
+  expect(screen.getByLabelText("Ягодный пирог в списке")).toBeTruthy();
+});
+
 it("junior может вернуть монету, отменить выбор и заплатить ровно один раз", () => {
   render(<Hub />);
   tap("Магазин");

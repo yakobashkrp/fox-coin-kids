@@ -5,19 +5,7 @@
   outline: 4px solid #374fa3;
   outline-offset: 3px;
 }
-.choices[data-senior="true"] .guide {
-  display: none;
-}
-.choices[data-senior="true"] .cards {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  gap: clamp(24px, 4vmin, 42px);
-  padding-bottom: 32px;
-}
 .choices[data-senior="true"] .tile {
-  position: relative;
-  width: min(26vw, calc(50dvh - 84px), 270px);
-  padding: 10%;
   background: linear-gradient(#bcf57c, #68bc49);
 }
 .choices[data-senior="true"] .tile:nth-child(2) {
@@ -394,12 +382,6 @@
 }
 
 @media (orientation: portrait) {
-  .choices[data-senior="true"] .cards {
-    grid-template-columns: repeat(2, auto);
-  }
-  .choices[data-senior="true"] .tile {
-    width: min(40vw, calc(33dvh - 66px));
-  }
   .register-board {
     flex-direction: column;
     gap: 32px;

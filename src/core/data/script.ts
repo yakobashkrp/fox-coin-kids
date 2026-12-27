@@ -1,5 +1,5 @@
 export type Speaker = "fox" | "shopkeeper" | "customer";
-type Speech = { text: string; speaker?: Speaker };
+type Speech = { text: string; ttsText?: string; speaker?: Speaker };
 
 export const AUDIO_SCRIPT = {
   goat_hello: "Ме-е-е! Привет! Попрыгаем вместе?",
@@ -21,7 +21,24 @@ export const AUDIO_SCRIPT = {
   tidy_intro: "Наведём порядок! Разложи вещи по коробкам.",
   cake_intro: "Сделаем тортик! Возьми корж, добавь варенье и укрась клубникой.",
   salad_intro: "Соберём фруктовый салат! Сначала яблоко, потом груша и виноград.",
-  pizza_intro: "Готовим пиццу! На тесто положи помидор, а сверху сыр.",
+  pizza_intro: {
+    speaker: "fox",
+    text: "Готовим пиццу! На тесто положи помидор, а сверху сыр.",
+    ttsText: "Готовим пиццу! На те́сто положи помидор, а сверху сыр.",
+  },
+  balance_intro: "Сколько яблок добавить справа, чтобы весы выровнялись?",
+  balance_sum: "Выбери гирьку, чтобы на обеих чашах получилось поровну.",
+  memory_intro: "Открывай по две карточки. Найди одинаковые картинки!",
+  memory_sum: "Найди для каждого товара монетки ровно по цене!",
+  packing_intro: "Идём гулять зимой! Что нужно — в сердечко, что хочется — в звёздочку.",
+  packing_rain: "Идём на пикник в дождь! В сердечко — нужное, в звёздочку — то, что хочется.",
+  packing_food: "На пикнике проголодаемся. Еду положим к сердечку!",
+  packing_cover: "Зонтик укроет нас от дождя. Он нам нужен!",
+  packing_fun: "Поиграть весело! Игрушки положим к звёздочке.",
+  packing_sun: "Солнышко спряталось. Без тёмных очков обойдёмся!",
+  list_intro: "Поможешь собрать всё по картинкам? Получишь две монетки!",
+  list_done: "Всё по списку! Две монетки тебе в подарок!",
+  piggy_growth: "Пока зверёк спал, в копилке выросла ещё одна монетка!",
   chores_senior: "Выбери дело! Под звёздочками тебя ждут игры с монетками.",
   chore_start_cashier: "Ты кассир! Отложи сдачу и нажми на галочку.",
   cashier_retry: "Из денег покупателя вычти цену. Сколько вернуть?",
@@ -225,7 +242,7 @@ export function voiceScript(speakers: Record<string, Speaker> = {}) {
       }
       // У шаблонов файл с именем ключа содержит пример для одной монеты.
       files[key + ".mp3"] = phrase({ key, value: 1 });
-    } else files[voiceFile({ key })] = phrase({ key });
+    } else files[voiceFile({ key })] = typeof entry === "string" ? entry : entry.ttsText ?? entry.text;
   }
   return files;
 }

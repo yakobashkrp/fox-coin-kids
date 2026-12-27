@@ -2,7 +2,7 @@ import { useDeferSleep } from "../../core/store/session";
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Icon } from "../../components/ui/Icon";
-import { Mascot } from "../../components/mascot/Mascot";
+import { BalanceGame, BalanceArt, CardBack, MemoryGame, PackingGame, BasketArt } from "./LearningGames";
 import { audio } from "../../core/audio";
 import { playSfx } from "../../core/audio/sfx";
 import { useGame } from "../../core/store";
@@ -44,6 +44,9 @@ const games = {
     Game: BestDealGame,
     image: <Icon id="Магазин" />,
   },
+  balance: { label: "Весы", Game: BalanceGame, image: <BalanceArt /> },
+  memory: { label: "Кладовая памяти", Game: MemoryGame, image: <CardBack /> },
+  packing: { label: "Нужно или Хочу?", Game: PackingGame, image: <BasketArt /> },
 };
 type Task = keyof typeof games;
 export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
@@ -105,12 +108,9 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
         </div>
       </header>
       {Game ? (
-        <Game senior={child.ageMode === "senior"} idle={idle} win={win} />
+        <Game key={child.id + child.ageMode} senior={senior} idle={idle} win={win} />
       ) : (
         <section className="choices" data-senior={senior}>
-          <div className="guide">
-            <Mascot avatarId={child.avatarId} mood="happy" />
-          </div>
           <div className="cards">
             {(Object.keys(games) as Task[])
               .filter((key) => senior || !isAdvanced(key))
@@ -124,6 +124,9 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
                     select(key);
                     playSfx("tap");
                     if (key === "tree" && senior) audio.speak("tree_budget");
+                    else if (key === "balance" && senior) audio.speak("balance_sum");
+                    else if (key === "memory" && senior) audio.speak("memory_sum");
+                    else if (key === "packing" && senior) audio.speak("packing_rain");
                     else if (key !== "kitchen")
                       audio.speak(isAdvanced(key) ? `chore_start_${key}` : `${key}_intro`);
                   }}

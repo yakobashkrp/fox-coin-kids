@@ -432,6 +432,44 @@
   }
 }
 .shop[data-checkout="false"] .shop-tim { display: none; }
+.shopping-list {
+  pointer-events: none;
+  display: flex;
+  gap: 5px;
+  background: #fffbea;
+  padding: 6px;
+  border: 3px solid white;
+  border-radius: 18px;
+  box-shadow: 0 5px #bc793c66;
+}
+.shopping-list span { position: relative; width: clamp(32px, 5vw, 60px); aspect-ratio: 1; }
+.shopping-list i {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 60%;
+  background: #139e68;
+  border: 2px solid white;
+  border-radius: 50%;
+}
+.shopping-list[data-complete="true"] {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  z-index: 3;
+  align-items: center;
+  background: #daffbb;
+  font: bold 28px system-ui;
+}
+@media (max-width: 650px) {
+  .shopping-list[data-complete="true"] { top: 95px; }
+}
+.shop[data-checkout="false"] .shop-tabs { position: static; translate: none; margin-inline: auto; }
+.shop[data-checkout="false"] .shop-wallet { margin-left: 0; }
+@media (max-width: 740px) {
+  .shop[data-checkout="false"] .shop-tabs { position: absolute; translate: -50%; bottom: 18px; }
+  .shop[data-checkout="false"] header { height: 184px; padding-bottom: 88px; justify-content: space-between; gap: 8px; }
+}
 .shop-tabs {
   position: absolute;
   bottom: auto;

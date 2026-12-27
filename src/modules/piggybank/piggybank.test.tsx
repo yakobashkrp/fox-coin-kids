@@ -37,6 +37,24 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("после сна копилка показывает и произносит прибавку один раз", () => {
+  const game = useGame.getState();
+  game.move(coins(1), "deposit");
+  game.sleepNow();
+  advance(900000);
+  game.wake();
+  const speak = vi.spyOn(audio, "speak");
+  const bank = <PiggyBank home={vi.fn()} earn={vi.fn()} idle={false}/>;
+  const view = render(bank);
+  advance(1);
+  expect(screen.getByRole("status").textContent).toBe("+1");
+  view.unmount();
+  render(bank);
+  advance(1);
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(speak).toHaveBeenCalledExactlyOnceWith("piggy_growth");
+});
+
 it("вход в копилку и подсказка ровно через восемь секунд", async () => {
   const speak = vi.spyOn(audio, "speak");
   render(<Hub />);
