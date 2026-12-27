@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { ItemIcon } from "../ui/ItemIcon";
+import type { Extra } from "../../core/data/catalog";
 import type { ChildProfile } from "../../core/data/types";
 
 export const avatars = {
@@ -190,7 +192,18 @@ function Face({ animal, mood }: { animal: Animal; mood: Mood }) {
   );
 }
 
-export function Mascot({ avatarId, mood }: { avatarId: string; mood: Mood }) {
+export function Mascot({ avatarId, mood, equipped = [] }: {
+  avatarId: string;
+  mood: Mood;
+  equipped?: Extra[];
+}) {
+  function wear(id: Extra, transform: string) {
+    return equipped.includes(id) && (
+      <g transform={transform}>
+        <svg width="120" height="110"><ItemIcon id={id} /></svg>
+      </g>
+    );
+  }
   const animal = animalFor(avatarId);
   const coat = coats[animal];
   const gradient = useId();
@@ -323,6 +336,10 @@ export function Mascot({ avatarId, mood }: { avatarId: string; mood: Mood }) {
               </>
             )}
             <Face animal={animal} mood={mood} />
+            {wear("wear_glasses", "translate(25 8) scale(2.23)")}
+            {wear("wear_cap", "translate(65 -19) scale(1.52 1.19)")}
+            {wear("wear_crown", "translate(89 -3) scale(1.17 .95)")}
+            {wear("wear_bow", "translate(12 3) rotate(-18 44 44) scale(.78)")}
           </g>
         </g>
         <path
@@ -335,6 +352,7 @@ export function Mascot({ avatarId, mood }: { avatarId: string; mood: Mood }) {
           stroke="#fff6b9"
           strokeWidth="5"
         />
+        {wear("wear_scarf", "translate(75 201) scale(1.4 .9)")}
       </g>
     </svg>
   );

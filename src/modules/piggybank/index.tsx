@@ -128,7 +128,7 @@ export default function PiggyBank({ home, idle, earn }: Props) {
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (!idle || locked) return;
-    if (choosing && target) audio.speak("piggy_choose");
+    if (choosing && target) audio.speak("big_dream");
     else if (!choosing && ready) audio.speak("piggy_ready");
     else if (!choosing && !balance) audio.speak("piggy_earn");
   }, [idle, locked, choosing, target, ready, balance]);
@@ -297,7 +297,7 @@ export default function PiggyBank({ home, idle, earn }: Props) {
               onClick={() => {
                 playSfx("tap");
                 setChoosing(true);
-                if (target) audio.speak("piggy_choose");
+                if (target) audio.speak("big_dream");
               }}
             >
               {id ? <DreamIcon id={id} /> : <Icon id="Копилка" />}
@@ -343,7 +343,7 @@ export default function PiggyBank({ home, idle, earn }: Props) {
               {ready ? (
                 <button
                   className="claim"
-                  aria-label="Получить мечту"
+                  aria-label="Исполнить мечту!"
                   disabled={locked}
                   onClick={claim}
                 >

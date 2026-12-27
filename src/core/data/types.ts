@@ -1,4 +1,5 @@
-import type { DreamId, ExpenseId } from "./catalog";
+import type { DreamId, ExpenseId, Extra } from "./catalog";
+import type { Sticker } from "../store/collection";
 
 export type AgeMode = "junior" | "senior";
 export type CoinDenomination = 1 | 2 | 5;
@@ -25,6 +26,8 @@ export interface ChildProfile {
   emergency?: ExpenseId | null;
   lastEmergencyDay?: number;
   ownedItems: string[];
+  equipped: Extra[];
+  stickers: Sticker[];
   satiety: 0 | 1 | 2 | 3;
   mood: "happy" | "neutral" | "hungry" | "sleepy" | "sleeping";
   dayCount: number;

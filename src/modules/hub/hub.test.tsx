@@ -103,7 +103,8 @@ it("пропускает дорогую историю, учитывает вк�
   expect(nextStory(child())).toBeNull();
 });
 
-it("тап по зверьку не обрывает совет", () => {
+it("тап по зверьку сменяет приветствие, но не обрывает совет", () => {
+  audio.speak("welcome");
   const speak = vi.spyOn(audio, "speak");
   render(<Hub />);
   const fox = screen.getByLabelText("Лисёнок");

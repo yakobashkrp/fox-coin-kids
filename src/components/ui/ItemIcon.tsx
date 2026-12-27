@@ -15,6 +15,70 @@ export function Star() {
 }
 
 const pictures = {
+  wear_cap: <>
+    <path fill="#3185db" d="M9 72Q9 19 53 19T99 72Z"/>
+    <path fill="#68cfff" d="M19 64Q22 24 53 22Q37 32 39 64Z"/>
+    <path fill="#224999" d="M9 66H97Q132 87 103 88L53 77H9Z"/>
+    <circle cx="55" cy="18" r="6" fill="#ff6654"/>
+    <path fill="#ffe463" d="M69 32l5 9 11 2-8 8 2 10-10-5-10 5 2-10-8-8 11-2Z"/>
+  </>,
+  wear_glasses: <g stroke="#493593" strokeWidth="6">
+    <path d="M49 54Q60 45 71 54M5 48H12M108 48H115" fill="none"/>
+    {[30,90].map(x => <g key={x}>
+      <circle cx={x} cy="55" r="20" fill="#7ceaff" fillOpacity=".23"/>
+      <path d={`M${x-13} 51q2-7 9-9`} stroke="white" strokeWidth="4"/>
+    </g>)}
+  </g>,
+  wear_bow: <>
+    <path fill="#ce295e" d="M47 58L23 96 45 90 51 102 60 65 73 102 80 89 98 95 71 54Z"/>
+    <path fill="#ff5286" d="M60 48Q4 -9 7 44T60 60Q115 99 113 44T60 48"/>
+    <path fill="#e32c67" d="M60 56L22 42 30 61ZM60 56L98 42 90 61Z"/>
+    <circle cx="60" cy="52" r="15" fill="#ffcb35"/>
+  </>,
+  wear_scarf: <>
+    <path fill="#b32a51" d="M76 42L114 86 85 103 58 54"/>
+    <path fill="#ff4852" d="M8 18Q60 44 112 18L110 57Q60 85 10 57Z"/>
+    <path fill="none" stroke="#ffde82" strokeWidth="8" d="M11 40Q60 66 109 40M82 88L102 76"/>
+  </>,
+  wear_crown: <>
+    <path fill="#ffcc28" stroke="#ed8719" strokeWidth="5" d="M20 89L8 32 39 54 60 14 81 54 112 32 100 89Z"/>
+    <path stroke="#fff597" strokeWidth="6" d="M25 79H95"/>
+    <path fill="#fb4966" d="M60 43L71 57 60 71 49 57Z"/>
+    <g fill="#ffa424"><circle cx="8" cy="31" r="7"/><circle cx="112" cy="31" r="7"/><circle cx="60" cy="14" r="8"/></g>
+  </>,
+  decor_rug: <>
+    <ellipse cx="60" cy="55" rx="57" ry="36" fill="#9d58c9"/>
+    <ellipse cx="60" cy="55" rx="47" ry="26" fill="#f799ca" stroke="#ffed96" strokeWidth="5"/>
+    <path fill="#fff3ac" d="M27 55L60 36 93 55 60 74Z"/>
+  </>,
+  decor_lamp: <>
+    <circle cx="60" cy="48" r="48" fill="#fff796" opacity=".62"/>
+    <path stroke="#7349a5" strokeWidth="11" d="M60 43V94M36 96H84"/>
+    <path fill="#ff922c" d="M39 10H81L104 63H16Z"/>
+    <path fill="#ffe35c" d="M48 10H70L81 63H33Z"/>
+    <path stroke="#de5250" strokeWidth="7" d="M15 62H105"/>
+  </>,
+  decor_picture: <>
+    <rect x="7" y="12" width="106" height="86" rx="9" fill="#ffdd87" stroke="#a6583f" strokeWidth="7"/>
+    <path fill="#76d9f6" d="M18 22H102V88H18Z"/>
+    <circle cx="78" cy="40" r="12" fill="#fff07b"/>
+    <path fill="#5768b1" d="M18 79L49 35 86 88H18Z"/>
+    <path fill="white" d="M36 54L49 35 63 55 47 49Z"/>
+    <path fill="#43be83" d="M18 71Q42 92 102 57V88H18Z"/>
+  </>,
+  decor_flags: <>
+    <path d="M4 22Q60 81 116 22" fill="none" stroke="#82488a" strokeWidth="5"/>
+    {["#fe4764","#ffad24","#14bbac","#9158da","#fa617a"].map((fill,i) =>
+      <path key={fill} fill={fill} transform={`translate(${12+i*24} ${52-5*i**2+20*i-20}) rotate(${40-i*20})`} d="M-12 0H12L0 41Z"/>)}
+  </>,
+  decor_flower: <>
+    <path fill="#289977" d="M60 86Q18 83 16 51Q49 48 60 82Q67 48 105 52Q93 82 60 86"/>
+    <path stroke="#25936a" strokeWidth="7" d="M60 37V89"/>
+    {[0,60,120,180,240,300].map(a => <circle key={a} transform={`rotate(${a} 60 35)`} cx="60" cy="15" r="13" fill="#fb5784"/>)}
+    <circle cx="60" cy="35" r="15" fill="#ffe260"/>
+    <path fill="#5957bc" d="M31 77H89L81 105H39Z"/>
+    <path stroke="#a793ff" strokeWidth="10" d="M31 79H89"/>
+  </>,
   food_apple: (
     <>
       <path

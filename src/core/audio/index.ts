@@ -6,9 +6,14 @@ declare const __AUDIO_FILES__: string[];
 // Готовим очередь заранее, не удерживая все декодированные записи в памяти.
 function preload(line: Line) {
   const file = voiceFile(line);
-  if (!__AUDIO_FILES__.includes(file) || !Howler.codecs("mp3")) return;
+  // В dev записи могут появиться уже после запуска Vite.
+  if (import.meta.env.PROD && !__AUDIO_FILES__.includes(file)) return;
   try {
-    const sound = new Howl({ src: ["/audio/voice/" + file], preload: true });
+    if (!Howler.codecs("mp3")) return;
+    const sound = new Howl({
+      src: [import.meta.env.BASE_URL + "audio/voice/" + file],
+      preload: true,
+    });
     const ready = new Promise<boolean>((resolve) => {
       if (sound.state() === "loaded") return resolve(true);
       sound.once("load", () => resolve(true));
@@ -22,18 +27,21 @@ function preload(line: Line) {
 
 export class AudioService {
   private sequence = 0;
-  private queue: { line: Line; clip: ReturnType<typeof preload> }[] = [];
-  private captionTimer = 0;
+  private queue: { key: Cue; line: Line; clip: ReturnType<typeof preload> }[] = [];
+  private timer = 0;
   private speaking = false;
 
   get busy() {
     return this.queue.length > 0;
   }
+  get playingTip() {
+    return this.queue[0]?.key === "tip";
+  }
   stop() {
     ++this.sequence;
     for (const { clip } of this.queue) clip?.sound.off().unload();
     this.queue = [];
-    clearTimeout(this.captionTimer);
+    clearTimeout(this.timer);
     if (!this.speaking) return;
     this.speaking = false;
     try {
@@ -47,24 +55,27 @@ export class AudioService {
   // Быстрые нажатия не должны обрывать счёт, сдачу и благодарность.
   enqueue(line: Line) {
     if (!useGame.getState().settings.voiceEnabled) return;
+    const key = line.key;
     if (!("value" in line) && Object.hasOwn(variants, line.key)) {
       const options = variants[line.key as keyof typeof variants];
       line = { key: options[Math.floor(Math.random() * options.length)] };
     }
-    this.queue.push({ line, clip: preload(line) });
+    this.queue.push({ key, line, clip: preload(line) });
     if (this.queue.length === 1) this.playNext();
   }
   private playNext() {
     if (!this.queue.length) return;
     if (!useGame.getState().settings.voiceEnabled) return this.stop();
-    const { line: entry, clip } = this.queue[0];
+    const current = this.queue[0];
+    const { line: entry, clip } = current;
     const seq = ++this.sequence;
     const text = phrase(entry);
     const finish = () => {
       if (seq !== this.sequence) return;
       ++this.sequence;
       this.speaking = false;
-      clip?.sound.off().unload();
+      clearTimeout(this.timer);
+      current.clip?.sound.off().unload();
       this.queue.shift();
       this.playNext();
     };
@@ -72,7 +83,7 @@ export class AudioService {
       if (seq !== this.sequence) return;
       if (import.meta.env.DEV) {
         window.dispatchEvent(new CustomEvent("subtitle", { detail: text }));
-        this.captionTimer = window.setTimeout(
+        this.timer = window.setTimeout(
           finish,
           entry.key === "shop_count" ? 450 : 2000,
         );
@@ -99,15 +110,29 @@ export class AudioService {
       }
     };
     if (!clip) return synth();
+    // При зависании загрузки или запуска освобождаем очередь для локального голоса.
+    const fallback = () => {
+      if (seq !== this.sequence || !current.clip) return;
+      clearTimeout(this.timer);
+      current.clip = undefined;
+      clip.sound.off().unload();
+      synth();
+    };
+    this.timer = window.setTimeout(fallback, 5000);
     clip.ready.then((loaded) => {
-      if (seq !== this.sequence) return;
-      if (!loaded) return synth();
-      // Запрет воспроизведения браузером не повод включать другой голос.
+      if (seq !== this.sequence || !current.clip) return;
+      if (!loaded) return fallback();
       try {
-        clip.sound.once("end", finish).once("playerror", silent);
-        clip.sound.play();
+        clip.sound.once("play", () => {
+          if (seq === this.sequence && current.clip) clearTimeout(this.timer);
+        });
+        clip.sound.once("end", () => {
+          if (current.clip) finish();
+        });
+        clip.sound.once("playerror", fallback);
+        if (clip.sound.play() === null) fallback();
       } catch {
-        silent();
+        fallback();
       }
     });
   }

@@ -1,4 +1,6 @@
 import { dilemmas } from "../data/dilemmas";
+import { collect, restoreCollection, toggle } from "./collection";
+import { isBigDream, isExtra, type Extra } from "../data/catalog";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
@@ -51,6 +53,8 @@ function profile(
     selectedDreamId: null,
     completedDreams: [],
     ownedItems: [],
+    stickers: [],
+    equipped: [],
     satiety: 3,
     mood: "happy",
     dayCount: 1,
@@ -88,6 +92,7 @@ interface Game {
   resolveStory: (index: number, choice: number) => boolean;
   finish: (task: Parameters<typeof reward>[1]) => void;
   nextDay: () => void;
+  toggleItem: (id: Extra) => void;
   buy: (id: ItemId, c: WalletCoins) => WalletCoins | null;
 }
 const hunger = (p: ChildProfile) => {
@@ -110,9 +115,12 @@ export const useGame = create<Game>()(
       const update = (fn: (p: ChildProfile) => Partial<ChildProfile>) =>
         set((s) => ({
           profiles: s.profiles.map((p, i) =>
-            i === s.active ? { ...p, ...fn(p) } : p,
+            i === s.active ? applyChanges(p, fn(p)) : p,
           ),
         }));
+      function applyChanges(child: ChildProfile, patch: Partial<ChildProfile>) {
+        return collect({ ...child, ...patch }, patch.satiety === 3);
+      }
       return {
         profiles: [profile("1", "Тим", "junior", "🦊")],
         active: 0,
@@ -225,15 +233,15 @@ export const useGame = create<Game>()(
           const child = profiles[active];
           const id = child.selectedDreamId;
           if (!id || child.completedDreams.includes(id)) return false;
-          const payment = payDream(
-            child.ageMode,
-            child.wallet,
-            child.piggyBank,
-            dreamPrice(id, child.ageMode),
-          );
-          if (!payment) return false;
+          const price = dreamPrice(id, child.ageMode);
+          const payment = isBigDream(id)
+            ? { piggyBank: spend(child.ageMode, child.piggyBank, price) }
+            : payDream(child.ageMode, child.wallet, child.piggyBank, price);
+          if (!payment?.piggyBank) return false;
+          const piggyBank = payment.piggyBank;
           update((p) => ({
             ...payment,
+            piggyBank,
             selectedDreamId: null,
             completedDreams: [...p.completedDreams, id],
             mood: "happy",
@@ -317,6 +325,11 @@ export const useGame = create<Game>()(
             dayCount: p.dayCount + 1,
             actionsToday: 0,
           })),
+        toggleItem: (id) => {
+          const { profiles, active } = get();
+          if (!isExtra(id) || !profiles[active].ownedItems.includes(id)) return;
+          update(p => ({ equipped: toggle(p.equipped, id) }));
+        },
         buy: (id, c) => {
           const { profiles, active } = get();
           const child = profiles[active];
@@ -331,10 +344,9 @@ export const useGame = create<Game>()(
           update((p) => ({
             wallet,
             ownedItems: isFood(id) ? p.ownedItems : [...p.ownedItems, id],
-            satiety: Math.min(
-              3,
-              p.satiety + catalog[id][2],
-            ) as ChildProfile["satiety"],
+            ...(isFood(id) && {
+              satiety: Math.min(3, p.satiety + catalog[id][2]) as ChildProfile["satiety"],
+            }),
             mood: "happy",
             stats: { ...p.stats, [stat]: p.stats[stat] + 1 },
           }));
@@ -344,12 +356,13 @@ export const useGame = create<Game>()(
     },
     {
       name: "fox-coin-kids",
-      version: 1,
-      migrate: (saved) => {
+      version: 2,
+      migrate: (saved, version) => {
         const old = saved as Game;
         return {
           ...old,
-          settings: {
+          ...(old.profiles && { profiles: old.profiles.map(restoreCollection) }),
+          settings: version >= 1 ? old.settings : {
             ...old.settings,
             sessionLimitMinutes: old.settings.sessionLimitMinutes || 15,
             sleepDurationMinutes: 15,

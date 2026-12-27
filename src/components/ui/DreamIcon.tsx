@@ -173,6 +173,31 @@ function Treehouse() {
 }
 
 const pictures = {
+  dream_bike: () => <g fill="none" strokeWidth="8">
+    {[37,123].map(x => <circle key={x} cx={x} cy="110" r="30" stroke="#33456d" fill="#fff" fillOpacity=".55"/>)}
+    <path stroke="#ed4553" d="M37 110L58 68H109L76 110H37M76 110L51 51M123 110L101 39"/>
+    <path stroke="#354163" d="M39 50H63M98 39H117M76 110L85 122H94"/>
+    <circle cx="76" cy="110" r="10" fill="#ffc633"/>
+  </g>,
+  dream_rocket: () => <g transform="rotate(24 80 80)">
+    <path fill="#ff882c" d="M61 102Q51 127 80 156Q107 126 99 102Z"/>
+    <path fill="#fff452" d="M69 103L80 140 91 103Z"/>
+    <path fill="#ea3f53" d="M80 50Q25 72 30 128L80 97 130 128Q135 72 80 50"/>
+    <path fill="#fff9e2" stroke="#5464ac" strokeWidth="5" d="M59 109Q37 47 80 6Q123 47 101 109Z"/>
+    <path fill="#f84451" d="M58 39Q65 21 80 7Q94 20 102 39Z"/>
+    <circle cx="80" cy="65" r="16" fill="#5dddfc" stroke="#4663aa" strokeWidth="6"/>
+    <path stroke="white" strokeWidth="5" d="M72 64L78 58"/>
+  </g>,
+  dream_castle: () => <>
+    <path fill="#ff5076" d="M78 8H119L108 17 119 26H82V45H78Z"/>
+    {[80,33,127].map(x => <g key={x} transform={`translate(${x} ${x===80?30:57})`}>
+      <path fill="#ffcc80" stroke="#c06842" strokeWidth="4" d="M-20 35H20V85H-20Z"/>
+      <path fill="#8854cf" d="M-29 38L0 -3 29 38Z"/>
+      <rect x="-6" y="46" width="12" height="21" rx="6" fill="#804878"/>
+    </g>)}
+    <path fill="#ff9964" d="M46 142V91H60V101H73V91H87V101H100V91H114V142Z"/>
+    <path fill="#894771" d="M65 142V124A15 15 0 0 1 95 124V142Z"/>
+  </>,
   dream_scooter: Scooter,
   dream_swing: Swing,
   dream_treehouse: Treehouse,

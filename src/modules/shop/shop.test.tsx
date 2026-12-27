@@ -160,3 +160,27 @@ it("через восемь секунд подсказывает следующ
   advance(8000);
   expect(button("Оплатить").querySelector(".pulse")).toBeTruthy();
 });
+
+it("гирлянда за 12 монет оплачивается стопками, появляется в комнате и открывает наклейки", () => {
+  useGame.setState({ profiles: [{ ...child(), wallet: coins(12) }] });
+  render(<Hub />);
+  tap("Магазин");
+  tap("Комната");
+  tap("Гирлянда");
+  expect(document.querySelectorAll(".counter .coin-slot")).toHaveLength(5);
+  for (let i = 0; i < 12; i++) tap("Положить монету 1");
+  expect(screen.getByLabelText("Внесено").textContent).toBe("12");
+  tap("Оплатить");
+  expect(screen.getByLabelText("Новые наклейки").children).toHaveLength(2);
+  advance(600);
+  tap("Гирлянда, поставить");
+  expect(button("Гирлянда, убрать").getAttribute("aria-pressed")).toBe("true");
+  tap("Домой");
+  expect(screen.getByLabelText("Гирлянда")).toBeTruthy();
+  tap("Альбом");
+  expect(screen.getAllByLabelText("Закрытая наклейка")).toHaveLength(8);
+  tap(AUDIO_SCRIPT.sticker_decor);
+  expect(screen.getByText(AUDIO_SCRIPT.sticker_decor)).toBeTruthy();
+  advance(1200);
+  expect(screen.queryByLabelText("Новые наклейки")).toBeNull();
+});

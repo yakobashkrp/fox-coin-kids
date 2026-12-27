@@ -44,8 +44,8 @@ it("вход в копилку и подсказка ровно через во�
   advance(7999);
   expect(document.querySelector(".pulse")).toBeNull();
   advance(1);
-  expect(button("Самокат").querySelector(".pulse")).toBeTruthy();
-  tap("Самокат");
+  expect(button("Велосипед").querySelector(".pulse")).toBeTruthy();
+  tap("Велосипед");
   expect(document.querySelector(".pulse")).toBeNull();
   advance(8000);
   expect(button("Положить монету 1").querySelector(".pulse")).toBeTruthy();
@@ -53,32 +53,31 @@ it("вход в копилку и подсказка ровно через во�
 
 it("защита перевода и выдачи награды, смена мечты при накопленном запасе", () => {
   const speak = vi.spyOn(audio, "speak");
-  useGame.setState({ profiles: [{ ...child(), piggyBank: coins(5) }] });
+  useGame.setState({ profiles: [{ ...child(), piggyBank: coins(19) }] });
   render(<PiggyBank home={vi.fn()} idle={false} earn={vi.fn()} />);
-  tap("Качели во двор");
+  tap("Ракета");
   tap("Положить монету 1");
   expect(speak).toHaveBeenCalledWith("piggy_drop");
   advance(499);
   tap("Положить монету 1");
-  expect(child().piggyBank).toEqual(coins(6));
+  expect(child().piggyBank).toEqual(coins(20));
   advance(1);
   tap("Сменить мечту");
-  tap("Самокат");
-  tap("Получить мечту");
+  tap("Велосипед");
+  tap("Исполнить мечту!");
   expect(speak).toHaveBeenCalledWith("piggy_goal_reached");
-  expect(screen.queryByLabelText("Получить мечту")).toBeNull();
+  expect(screen.queryByLabelText("Исполнить мечту!")).toBeNull();
   expect(child().wallet).toEqual(coins(1));
   advance(2000);
-  expect(button("Самокат, уже в комнате").disabled).toBe(true);
+  expect(button("Велосипед, уже в комнате").disabled).toBe(true);
 });
 
 it("сдача летит в кошелёк и озвучивается до поздравления", async () => {
   const enqueue = vi.spyOn(audio, "enqueue");
-  useGame.setState({ profiles: [{ ...child(), piggyBank: coins(7) }] });
+  useGame.setState({ profiles: [{ ...child(), selectedDreamId: "dream_scooter", piggyBank: coins(7) }] });
   render(<Hub />);
   await act(async () => tap("Копилка"));
-  tap("Самокат");
-  tap("Получить мечту");
+  tap("Исполнить мечту!");
   expect(screen.getByLabelText("Кошелёк").textContent).toBe("3");
   expect(
     document.querySelector(".wallet-flight")?.getAttribute("data-value"),

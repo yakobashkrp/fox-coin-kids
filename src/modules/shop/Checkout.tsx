@@ -180,7 +180,9 @@ export function Checkout({
     if (total(change))
       audio.enqueue({ key: "shop_change", value: total(change) });
     audio.enqueue({
-      key: isFood(id) ? "shop_bought_need" : "shop_bought_want",
+      key: id.startsWith("wear_") ? "bought_wear"
+        : id.startsWith("decor_") ? "bought_decor"
+        : isFood(id) ? "shop_bought_need" : "shop_bought_want",
     });
     if (!isFood(id) && !child.satiety) audio.enqueue({ key: "hungry_hint" });
     purchased();
@@ -211,12 +213,12 @@ export function Checkout({
         <div className="pay-pad">
           <Counter
             paid={receipt ? coins() : paid}
-            slots={receipt ? 0 : child.ageMode === "junior" ? price : 1}
+            slots={receipt ? 0 : child.ageMode === "junior" ? Math.min(price, 5) : 1}
             hint={overpaid}
             disabled={!!receipt}
             move={move}
           />
-          {(child.ageMode === "senior" || overpaid) &&
+          {(child.ageMode === "senior" || price > 5 || overpaid) &&
             !receipt &&
             paidAmount > 0 && (
               <span

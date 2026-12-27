@@ -1,4 +1,14 @@
 const icons = {
+  Альбом: (
+    <g transform="rotate(-9 50 50)">
+      <rect x="14" y="9" width="74" height="86" rx="12" fill="#75439e"/>
+      <rect x="20" y="19" width="65" height="70" rx="8" fill="#fff4cd"/>
+      <rect x="14" y="5" width="74" height="78" rx="10" fill="#b673e6"/>
+      <path d="M27 6V83" stroke="#9053c3" strokeWidth="6"/>
+      <path fill="#ffd64c" stroke="white" strokeWidth="4" strokeLinejoin="round"
+        d="M56 18L63 35 81 37 67 50 71 68 56 59 40 68 44 50 31 37 49 35Z"/>
+    </g>
+  ),
   Дела: (
     <>
       <path

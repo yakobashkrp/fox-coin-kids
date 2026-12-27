@@ -242,6 +242,11 @@
   padding: 1.8dvh 0 4dvh;
   min-height: 0;
 }
+.purchase .price-tag {
+  --tag: clamp(32px, 4vw, 50px);
+  font-size: calc(var(--tag) * .75);
+  padding-inline: 6px;
+}
 .purchase {
   border-radius: 3vmin;
   background: linear-gradient(#fffde9, #ffedba);
@@ -417,4 +422,76 @@
   .shop[data-checkout="true"] .shop-tim {
     display: none;
   }
+}
+.shop[data-checkout="false"] .shop-tim { display: none; }
+.shop-tabs {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  gap: 16px;
+}
+.shop-tabs button {
+  width: clamp(64px, 10vmin, 100px);
+  aspect-ratio: 1;
+  padding: 4px;
+  background: #fff5d5;
+  border: 4px solid white;
+  border-radius: 32%;
+  box-shadow: 0 5px #cd8949;
+}
+.shop-tabs [aria-pressed="true"] {
+  background: #8ce9ce;
+  border-color: #219c89;
+  box-shadow: 0 5px #177c70;
+}
+.shop-display.extras {
+  width: min(94vw, 1280px);
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  grid-template-rows: minmax(0,1fr);
+  gap: 16px;
+  align-items: center;
+  --tag: clamp(32px, 4vw, 50px);
+}
+.extras button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: min(100%, 29vw);
+  padding: 2vmin 0;
+  gap: 2vmin;
+  background: linear-gradient(#fffbee, #ffe59b);
+  border: 4px solid white;
+  border-radius: 4vmin;
+  box-shadow: 0 7px #c17b49;
+}
+.extras button[aria-pressed="true"] { background: #b0f2ce; }
+.extras .price-tag { padding: 0 5px; font-size: calc(var(--tag) * .68); }
+.switch-item {
+  width: calc(var(--tag) * 2);
+  padding: 3px;
+  background: #ab9b96;
+  border-radius: 99px;
+}
+.switch-item span {
+  display: block;
+  width: var(--tag);
+  height: var(--tag);
+  background: white;
+  border-radius: 50%;
+}
+[aria-pressed="true"] .switch-item { background: #20996c; }
+[aria-pressed="true"] .switch-item span { margin-left: auto; background: #43c677; }
+@media (max-width: 980px) {
+  .shop[data-checkout="false"] .shop-satiety { display: none; }
+}
+@media (max-width: 650px) {
+  .shop[data-checkout="false"] header { height: 184px; padding-bottom: 88px; }
+  .shop-tabs { bottom: 18px; }
+  .shop-display.extras {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    grid-template-rows: repeat(3,minmax(0,1fr));
+  }
+  .extras button { height: 100%; }
+  .extras button:last-child { grid-column: 1/-1; width: 48%; justify-self: center; }
 }

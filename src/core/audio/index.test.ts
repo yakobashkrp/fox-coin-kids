@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { AUDIO_SCRIPT, voiceScript, type Speaker } from "../data/script";
+import { dilemmas } from "../data/dilemmas";
+import {
+  AUDIO_SCRIPT, phrase, variants, voiceFile, voiceScript,
+  type Cue, type Line, type Speaker,
+} from "../data/script";
 import { Howler } from "howler";
 import { audio } from "./index";
 
@@ -12,7 +16,9 @@ class Clip {
   constructor(public options: { src: string[]; preload: boolean }) {
     Clip.clips.push(this);
   }
-  state = () => "loading";
+  state() {
+    return "loading";
+  }
   once(event: string, handler: () => void) {
     this.events.set(event, handler);
     return this;
@@ -109,10 +115,74 @@ it("выбирает разные реплики и освобождает оч�
   expect(audio.busy).toBe(false);
 });
 
-it("размечает роли для записей и всех сумм сдачи", () => {
+it("генератор покрывает все реплики, варианты, дилеммы и роли без коллизий", () => {
   const speakers: Record<string, Speaker> = {};
   const files = voiceScript(speakers);
-  expect(speakers["customer_thanks.mp3"]).toBe("customer");
-  expect(speakers["shop_change_2.mp3"]).toBe("shopkeeper");
-  expect(files["shop_welcome.mp3"]).toBe(AUDIO_SCRIPT.shop_welcome.text);
+  const expected = new Set<string>();
+  function check(name: string, line: Line) {
+    const entry = AUDIO_SCRIPT[line.key];
+    expect(expected.has(name), name).toBe(false);
+    expected.add(name);
+    expect(files[name], name).toBe(phrase(line));
+    expect(files[name]).not.toMatch(/[{}]|^\s*$/);
+    expect(speakers[name], name).toBe(typeof entry === "string" ? "fox" : entry.speaker);
+  }
+  for (const key of Object.keys(AUDIO_SCRIPT) as Cue[]) {
+    if (key === "shop_count" || key === "shop_change") {
+      check(key + ".mp3", { key, value: 1 });
+      for (let value = 1; value <= 20; value++) {
+        const line = { key, value };
+        check(voiceFile(line), line);
+      }
+    } else check(voiceFile({ key }), { key });
+  }
+  expect(new Set(Object.keys(files))).toEqual(expected);
+  expect(new Set(variants.tip).size).toBe(8);
+  expect(dilemmas).toHaveLength(10);
+  const storyKeys = dilemmas.flatMap(({ question, choices }) => [
+    question, ...choices.map(choice => choice.reply),
+  ]);
+  for (const key of [...Object.values(variants).flat(), ...storyKeys]) {
+    expect(files[voiceFile({ key })], key).toBeTruthy();
+  }
+});
+
+it("повтор из кэша не прерывается запоздалым событием прошлой записи", async () => {
+  audio.speak("tip_free");
+  const first = Clip.clips[0];
+  first.events.get("load")!();
+  await Promise.resolve();
+  const lateEnd = first.events.get("end")!;
+  vi.spyOn(Clip.prototype, "state").mockReturnValue("loaded");
+  audio.speak("tip_free");
+  const second = Clip.clips[1];
+  await Promise.resolve();
+  lateEnd();
+  expect(second.options.src).toEqual(["/audio/voice/tip_free.mp3"]);
+  expect(second.play).toHaveBeenCalledOnce();
+  expect(second.unload).not.toHaveBeenCalled();
+  second.events.get("end")!();
+  expect(audio.busy).toBe(false);
+});
+
+it("после ошибки запуска MP3 произносит текст один раз и продолжает очередь", async () => {
+  const speak = vi.fn();
+  vi.stubGlobal("speechSynthesis", {
+    speak, cancel: vi.fn(),
+    getVoices: () => [{ localService: true, lang: "ru-RU" }],
+  });
+  vi.stubGlobal("SpeechSynthesisUtterance", class {
+    constructor(public text: string) {}
+  });
+  audio.speak("dressed");
+  audio.enqueue({ key: "placed" });
+  const [first, next] = Clip.clips;
+  first.events.get("load")!();
+  next.events.get("load")!();
+  await Promise.resolve();
+  first.events.get("playerror")!();
+  expect(speak).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ text: AUDIO_SCRIPT.dressed }));
+  speak.mock.calls[0][0].onend();
+  await Promise.resolve();
+  expect(next.play).toHaveBeenCalledOnce();
 });

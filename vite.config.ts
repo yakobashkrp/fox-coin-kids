@@ -12,6 +12,15 @@ export default defineConfig({
         : [],
     ),
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules")) return "vendor";
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     tailwind(),

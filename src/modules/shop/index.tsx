@@ -5,16 +5,17 @@ import { Mascot } from "../../components/mascot/Mascot";
 import { Icon } from "../../components/ui/Icon";
 import { audio } from "../../core/audio";
 import { playSfx } from "../../core/audio/sfx";
-import { priceFor, type ItemId } from "../../core/data/catalog";
+import { extras, priceFor, type ItemId } from "../../core/data/catalog";
 import { canAfford, total } from "../../core/economy";
 import { useGame } from "../../core/store";
-import { Display } from "./Display";
+import { Display, Tabs, type Tab } from "./Display";
 import { Checkout } from "./Checkout";
 import "./style.css";
 
 export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
   const child = useGame((s) => s.profiles[s.active]);
   const [item, select] = useState<ItemId | null>(null);
+  const [tab, setTab] = useState<Tab>("food");
   const [bought, celebrate] = useState(false);
   useDeferSleep(bought);
   const timer = useRef(0);
@@ -22,7 +23,9 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
   useEffect(() => () => clearTimeout(timer.current), []);
   const hasMoney = (id: ItemId) =>
     canAfford(child.wallet, priceFor(id, child.ageMode));
-  const hintHome = idle && !hasMoney("food_apple");
+  const hintHome = idle && (item || tab === "food"
+    ? !hasMoney("food_apple")
+    : !extras.some(id => id.startsWith(tab) && (child.ownedItems.includes(id) || hasMoney(id))));
 
   function choose(id: ItemId | null) {
     playSfx("tap");
@@ -85,12 +88,14 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
             </svg>
           </button>
         )}
+        {!item && <Tabs tab={tab} setTab={setTab} />}
         <motion.div
           className="shop-tim"
           animate={{ y: bought ? [0, -12, 0] : 0 }}
         >
           <Mascot
             avatarId={child.avatarId}
+            equipped={child.equipped}
             mood={!child.satiety ? "hungry" : bought ? "happy" : "neutral"}
           />
         </motion.div>
@@ -118,7 +123,7 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
       {item ? (
         <Checkout id={item} idle={idle} wallet={wallet} purchased={purchased} />
       ) : (
-        <Display child={child} idle={idle} choose={choose} />
+        <Display tab={tab} child={child} idle={idle} choose={choose} />
       )}
     </main>
   );

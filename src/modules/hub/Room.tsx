@@ -4,6 +4,8 @@ import { DreamIcon } from "../../components/ui/DreamIcon";
 import { playSfx } from "../../core/audio/sfx";
 import {
   itemNames,
+  dreamIds,
+  type Extra,
   dreamNames,
   type DreamId,
   type ItemId,
@@ -53,9 +55,11 @@ function Decoration({ id }: { id: keyof typeof reactions }) {
 
 export function Room({
   ownedItems,
+  equipped,
   completedDreams,
 }: {
   ownedItems: string[];
+  equipped: Extra[];
   completedDreams: DreamId[];
 }) {
   function place(id: keyof typeof reactions) {
@@ -67,7 +71,12 @@ export function Room({
   }
   return (
     <>
-      <div className="rug absolute rounded-[100%]" />
+      <div className="rug absolute rounded-[100%]" data-new={equipped.includes("decor_rug")} />
+      <div className="trophies">
+        {dreamIds.filter(id => completedDreams.includes(id)).map(id =>
+          <span key={id} role="img" aria-label={dreamNames[id]}><DreamIcon id={id} /></span>
+        )}
+      </div>
       <div className="room-window">
         <svg viewBox="0 0 320 270" preserveAspectRatio="none" aria-hidden>
           <defs>
@@ -193,6 +202,11 @@ export function Room({
         </svg>
         {place("want_helicopter")}
       </div>
+      {equipped.filter(id => id.startsWith("decor_")).map(id =>
+        <span className={`interior ${id}`} role="img" aria-label={itemNames[id]} key={id}>
+          <ItemIcon id={id} />
+        </span>
+      )}
       {place("want_lights")}
       {place("need_umbrella")}
       {place("dream_scooter")}

@@ -1,6 +1,7 @@
 import { ItemIcon, Star } from "../../components/ui/ItemIcon";
 import { Icon } from "../../components/ui/Icon";
 import {
+  extras,
   isFood,
   isWant,
   itemNames,
@@ -10,6 +11,33 @@ import {
 } from "../../core/data/catalog";
 import type { ChildProfile } from "../../core/data/types";
 import { canAfford } from "../../core/economy";
+import { useGame } from "../../core/store";
+import { audio } from "../../core/audio";
+import { playSfx } from "../../core/audio/sfx";
+
+const tabs = [
+  ["food", "Еда", "food_apple", "shop_welcome"],
+  ["wear", "Одежда", "wear_cap", "shop_wear"],
+  ["decor", "Комната", "decor_lamp", "shop_decor"],
+] as const;
+export type Tab = typeof tabs[number][0];
+
+export function Tabs({ tab, setTab }: { tab: Tab; setTab: (tab: Tab) => void }) {
+  return (
+    <nav className="shop-tabs">
+      {tabs.map(([key, name, icon, cue]) => (
+        <button key={key} aria-label={name} aria-pressed={key === tab}
+          onClick={() => {
+            playSfx("tap");
+            setTab(key);
+            audio.speak(cue);
+          }}>
+          <ItemIcon id={icon} />
+        </button>
+      ))}
+    </nav>
+  );
+}
 
 export function Checkmark() {
   return (
@@ -49,14 +77,50 @@ export function Price({ price, paid }: { price: number; paid?: number }) {
 }
 
 export function Display({
+  tab,
   child,
   idle,
   choose,
 }: {
+  tab: Tab;
   child: ChildProfile;
   idle: boolean;
   choose: (id: ItemId) => void;
 }) {
+  if (tab !== "food") {
+    const items = extras.filter(id => id.startsWith(tab));
+    const wear = tab === "wear";
+    const target = items.find(id => child.ownedItems.includes(id) ||
+      canAfford(child.wallet, priceFor(id, child.ageMode)));
+    return (
+      <section className="shop-display extras">
+        {items.map(id => {
+          const owned = child.ownedItems.includes(id);
+          const active = child.equipped.includes(id);
+          const action = wear ? (active ? "Снять" : "Надеть") : (active ? "Убрать" : "Поставить");
+          return (
+            <button key={id} aria-pressed={owned ? active : undefined}
+              aria-label={owned ? itemNames[id] + ", " + action.toLowerCase() : itemNames[id]}
+              onClick={() => {
+                if (!owned) return choose(id);
+                playSfx("tap");
+                useGame.getState().toggleItem(id);
+                audio.speak(active ? "put_away" : wear ? "dressed" : "placed");
+              }}>
+              <span className={idle && id === target ? "product pulse" : "product"}>
+                <ItemIcon id={id} />
+              </span>
+              {owned ? (
+                <span className="switch-item">
+                  <span>{active && <Checkmark />}</span>
+                </span>
+              ) : <Price price={priceFor(id, child.ageMode)} />}
+            </button>
+          );
+        })}
+      </section>
+    );
+  }
   const target = shopItems.find(
     (id) => isFood(id) && canAfford(child.wallet, priceFor(id, child.ageMode)),
   );

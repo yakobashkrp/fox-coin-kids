@@ -4,6 +4,7 @@ import "./sleep.css";
 import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { Room } from "./Room";
+import { Album, StickerToast } from "./Album";
 import { Workshop } from "../chores";
 import { Shop } from "../shop";
 import { DilemmaModal } from "./DilemmaModal";
@@ -26,9 +27,14 @@ const cues = {
 } as const;
 type Zone = keyof typeof cues;
 export function Hub() {
+  return <><GameScreen /><StickerToast /></>;
+}
+
+function GameScreen() {
   const child = useGame((s) => s.profiles[s.active]);
   const [zone, open] = useState<Zone | null>(null);
   const [parents, unlock] = useState(false);
+  const [album, showAlbum] = useState(false);
   const [story, showStory] = useState<number | null>(null);
   const [repair, showRepair] = useState<ExpenseId | null>(null);
   const [happy, smile] = useState(false);
@@ -40,6 +46,7 @@ export function Hub() {
   useEffect(() => {
     if (!sleeping) return;
     open(null);
+    showAlbum(false);
     showStory(null);
     showRepair(null);
     audio.enqueue({ key: "sleep_time" });
@@ -104,7 +111,7 @@ export function Hub() {
     );
   }
   function greet(tapped = false) {
-    if (tapped && audio.busy) return;
+    if (tapped && audio.playingTip) return;
     if (tapped) playSfx("tap");
     smile(true);
     clearTimeout(reaction.current);
@@ -154,6 +161,15 @@ export function Hub() {
         {caption}
       </>
     );
+  if (album) return (
+    <>
+      <Album unlocked={child.stickers} idle={idle} close={() => {
+        audio.stop();
+        showAlbum(false);
+      }} />
+      {caption}
+    </>
+  );
   if (zone) {
     const Screen =
       zone === "Дела" ? Workshop : zone === "Копилка" ? PiggyBank : Shop;
@@ -178,6 +194,7 @@ export function Hub() {
     <main className="room relative h-dvh overflow-hidden select-none touch-none">
       <Room
         ownedItems={child.ownedItems}
+        equipped={child.equipped}
         completedDreams={child.completedDreams}
       />
       <header className="absolute flex items-center gap-4 inset-x-[4%] top-[2%]">
@@ -201,10 +218,17 @@ export function Hub() {
           </div>
           {total(child.wallet)}
         </div>
+        <button className="size-16 shrink-0" aria-label="Альбом" onClick={() => {
+          playSfx("tap");
+          audio.speak("album");
+          showAlbum(true);
+        }}>
+          <Icon id="Альбом" />
+        </button>
         <ParentalGate unlock={() => unlock(true)} />
       </header>
       <motion.button
-        className="tim absolute"
+        className="tim absolute rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-700 focus-visible:ring-offset-4"
         aria-label={avatarName(child.avatarId)}
         onClick={() => greet(true)}
         animate={{ y: happy ? [0, -16, 0] : [0, -4, 0] }}
@@ -215,6 +239,7 @@ export function Hub() {
       >
         <Mascot
           avatarId={child.avatarId}
+          equipped={child.equipped}
           mood={
             happy
               ? "happy"
