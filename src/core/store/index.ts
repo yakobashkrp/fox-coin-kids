@@ -59,6 +59,7 @@ function profile(
     piggyBank: coins(),
     selectedDreamId: null,
     completedDreams: [],
+    treeLevel: 0,
     ownedItems: [],
     stickers: [],
     equipped: [],
@@ -110,6 +111,20 @@ export function nextStory(p: ChildProfile) {
   }
   return null;
 }
+const freshSession = { sleepUntil: null, sessionElapsedSec: 0 };
+
+function awake(child: ChildProfile): ChildProfile {
+  return child.mood === "sleepy" || child.mood === "sleeping"
+    ? { ...child, mood: "happy" } : child;
+}
+
+function switchProfile(profiles: ChildProfile[], active: number) {
+  return {
+    ...freshSession, active,
+    profiles: profiles.map((child, i) => i === active ? awake(child) : child),
+  };
+}
+
 export const useGame = create<Game>()(
   persist(
     (set, get) => {
@@ -141,7 +156,7 @@ export const useGame = create<Game>()(
               sleepUntil: Date.now() + settings.sleepDurationMinutes * 60_000,
             });
         },
-        wake: () => set({ sleepUntil: null, sessionElapsedSec: 0 }),
+        wake: () => set(s => switchProfile(s.profiles, s.active)),
         advanceSession: (seconds, busy = false) => {
           const state = get();
           if (state.sleepUntil !== null) {
@@ -160,25 +175,27 @@ export const useGame = create<Game>()(
             settings: { ...s.settings, ...patch },
             ...(patch.sessionLimitMinutes === 0 && { sessionElapsedSec: 0 }),
           })),
-        select: (active) => set((s) => (s.profiles[active] ? { active } : s)),
+        select: (active) => set((s) => (s.profiles[active] && active !== s.active ? switchProfile(s.profiles, active) : s)),
         removeProfile: (id) =>
           set((s) => {
             if (s.profiles.length === 1) return s;
             const profiles = s.profiles.filter((p) => p.id !== id);
             const active = Math.max(0, profiles.indexOf(s.profiles[s.active]));
-            return { profiles, active };
+            return s.profiles[s.active].id === id ? switchProfile(profiles, active) : { profiles, active };
           }),
         setAgeMode: (ageMode) =>
-          update((p) => {
-            if (ageMode === p.ageMode) return {};
-            const exchange = (funds: WalletCoins) =>
-              coinsFor(ageMode, total(funds));
-            return {
-              ageMode,
-              wallet: exchange(p.wallet),
-              piggyBank: exchange(p.piggyBank),
-              pendingBonus: exchange(p.pendingBonus ?? coins()),
+          set(s => {
+            const child = s.profiles[s.active];
+            if (ageMode === child.ageMode) return s;
+            const exchange = (funds: WalletCoins) => coinsFor(ageMode, total(funds));
+            const profiles = [...s.profiles];
+            profiles[s.active] = {
+              ...child, ageMode,
+              wallet: exchange(child.wallet),
+              piggyBank: exchange(child.piggyBank),
+              pendingBonus: exchange(child.pendingBonus ?? coins()),
             };
+            return switchProfile(profiles, s.active);
           }),
         addBonus: (value) =>
           update((p) => ({
@@ -202,6 +219,7 @@ export const useGame = create<Game>()(
             s.profiles.length >= 4 || !name.trim()
               ? s
               : {
+                  ...freshSession,
                   active: s.profiles.length,
                   profiles: [
                     ...s.profiles,
@@ -312,6 +330,7 @@ export const useGame = create<Game>()(
           const { profiles, active } = get();
           if (profiles[active].ageMode === "junior" && isAdvanced(task)) return;
           update((p) => ({
+            ...(task === "tree" && { treeLevel: Math.min(3, p.treeLevel + 1) }),
             wallet: credit(p.wallet, reward(p.ageMode, task)),
             actionsToday: p.actionsToday + 1,
             stats: { ...p.stats, choresCompleted: p.stats.choresCompleted + 1 },
@@ -380,7 +399,7 @@ export const useGame = create<Game>()(
           },
         };
       }),
-      version: 2,
+      version: 3,
       migrate: (saved, version) => {
         const old = saved as Partial<Game>;
         if (version >= 1 || !old.settings) return old;
@@ -400,13 +419,17 @@ export const useGame = create<Game>()(
         const profiles = Array.isArray(old.profiles) && old.profiles.length
           ? old.profiles.map(child => restoreCollection({
               ...child,
+              treeLevel: Number.isInteger(child.treeLevel) ? Math.min(3, Math.max(0, child.treeLevel)) : 0,
               stats: { ...initialStats, ...child.stats },
             }))
           : current.profiles;
-        const active = old.active ?? current.active;
+        const requested = old.active ?? current.active;
+        const active = profiles[requested] ? requested : 0;
+        const expired = old.sleepUntil != null &&
+          (!Number.isFinite(old.sleepUntil) || old.sleepUntil <= Date.now());
         return {
-          ...current, ...old, profiles,
-          active: profiles[active] ? active : 0,
+          ...current, ...old, profiles, active,
+          ...(expired && switchProfile(profiles, active)),
           settings: { ...current.settings, ...old.settings },
         };
       },

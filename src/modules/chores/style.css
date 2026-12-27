@@ -205,3 +205,16 @@
     --size: clamp(66px, 19dvh, 85px);
   }
 }
+.choices[data-senior="false"] .tile { width: min(20vw, 34dvh, 238px); }
+.choices .cards .tile:nth-child(4) { background: linear-gradient(#c6ffff, #62b9e5); }
+@media (orientation: landscape) {
+  .workshop .choices[data-senior="true"] .cards { grid-template-columns: repeat(4, auto); }
+  .workshop .choices[data-senior="true"] .tile {
+    width: min(19vw, calc(50dvh - 90px), 240px);
+  }
+}
+@media (orientation: portrait) {
+  .workshop .choices .cards { display: grid; grid-template-columns: repeat(2, auto); }
+  .workshop .choices[data-senior="false"] .tile { width: min(39vw, 31dvh); }
+  .workshop .choices[data-senior="true"] .tile { width: min(36vw, calc(25dvh - 58px)); }
+}

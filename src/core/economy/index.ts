@@ -7,7 +7,7 @@ export const coins = (ones = 0, twos = 0, fives = 0): WalletCoins => ({
 export const initialWallet = (mode: AgeMode) =>
   coins(2, mode === "senior" ? 1 : 0);
 export type AdvancedTask = "cashier" | "exchange" | "deal";
-export type Task = "harvest" | "tidy" | "kitchen" | AdvancedTask;
+export type Task = "harvest" | "tidy" | "kitchen" | "tree" | AdvancedTask;
 export function isAdvanced(task: Task): task is AdvancedTask {
   return task === "cashier" || task === "exchange" || task === "deal";
 }
@@ -16,7 +16,7 @@ export function reward(mode: AgeMode, task: Task) {
     return mode === "junior" ? coins() : coins(task === "cashier" ? 1 : 0, 2);
   return mode === "junior"
     ? coins(task === "kitchen" ? 3 : 2)
-    : { harvest: coins(1, 1), tidy: coins(0, 2), kitchen: coins(0, 0, 1) }[
+    : { tree: coins(0, 2), harvest: coins(1, 1), tidy: coins(0, 2), kitchen: coins(0, 0, 1) }[
         task
       ];
 }

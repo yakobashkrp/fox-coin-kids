@@ -76,7 +76,8 @@
 .room button.dream-spot:focus { outline: none; }
 .room .dream-spot:focus-visible { filter: drop-shadow(0 0 6px white); }
 .dream_castle { inset: auto 17% 24%; height: 70%; }
-.dream_bike { bottom: 27%; left: 13%; width: 18%; height: 23%; }
+.dream-spot.tree { bottom: 27%; left: 1%; width: 11%; height: 23%; }
+.dream_bike { bottom: 27%; left: 14%; width: 17%; height: 23%; }
 .dream_rocket { bottom: 29%; left: 68.2%; width: 12%; height: 30%; }
 .dream_rocket > svg { overflow: visible; }
 .play-row, .bonus-chest { bottom: 5%; }
@@ -107,7 +108,8 @@
   .room-cabinet { right: 3%; bottom: 63%; }
   .garland { inset: max(10%, 82px) 4% auto; height: 5%; }
   .dream_bike, .dream_rocket { bottom: 39%; height: 17%; width: 22%; }
-  .dream_bike { left: 1%; }
+  .dream-spot.tree { bottom: 53%; left: 1%; width: 21%; height: 10%; }
+  .dream_bike { left: 1%; height: 11%; }
   .dream_rocket { left: 77%; }
   .need_umbrella { left: 86%; top: 37%; width: min(14vw, 7dvh); }
   .decor_rug { inset: 54% 10% 29%; }

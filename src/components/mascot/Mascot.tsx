@@ -8,6 +8,7 @@ export const avatars = {
   "🐰": "Зайчонок",
   "🐻": "Медвежонок",
   "🐼": "Панда",
+  "🐐": "Козочка",
 };
 type Animal = keyof typeof avatars;
 type Mood = ChildProfile["mood"];
@@ -16,6 +17,13 @@ const animalFor = (id: string): Animal =>
 export const avatarName = (id: string) => avatars[animalFor(id)];
 
 const coats = {
+  "🐐": {
+    light: "#fffdf0",
+    dark: "#f1ca94",
+    paw: "#815148",
+    belly: "#fff7df",
+    scarf: "#2ab5ab",
+  },
   "🦊": {
     light: "#ffad3d",
     dark: "#f56320",
@@ -47,6 +55,14 @@ const coats = {
 };
 
 function Ear({ animal, fur }: { animal: Animal; fur: string }) {
+  if (animal === "🐐") return (
+    <g strokeLinecap="round">
+      <path fill="#c28253" stroke="#925439" strokeWidth="4" d="M68 61Q51 43 58 8Q61 0 67 10Q78 30 100 45L93 70Z" />
+      <path stroke="#ffe0a1" strokeWidth="5" d="M62 29L72 24M67 44L82 37" />
+      <path fill={fur} stroke="#d99866" strokeWidth="3" d="M64 74Q28 51 0 61Q-16 114 24 120Q46 122 64 74" />
+      <path fill="#f79487" d="M45 83Q11 65 7 76Q7 120 31 106Z" />
+    </g>
+  );
   if (animal === "🦊")
     return (
       <>
@@ -102,6 +118,11 @@ function Face({ animal, mood }: { animal: Animal; mood: Mood }) {
   const ink = "#42242a";
   return (
     <>
+      {animal === "🐐" && <>
+        <ellipse cx="159" cy="175" rx="60" ry="43" fill="#fff6df" />
+        <path fill="#fffef3" d="M93 52Q106 18 145 38Q185 9 202 41Q232 40 221 75Q188 78 182 60Q170 91 136 81L139 68Q103 90 93 52" />
+        <path fill="#e7b780" d="M145 155Q159 163 173 155L159 172Z" />
+      </>}
       {[92, 226].map((x, i) => (
         <g key={x} strokeLinecap="round">
           {panda && (
@@ -162,7 +183,7 @@ function Face({ animal, mood }: { animal: Animal; mood: Mood }) {
         d="M141 155C141 142 177 142 177 155Q159 181 141 155"
       />
       <ellipse cx="153" cy="152" rx="6" ry="3" fill="white" opacity=".4" />
-      {tired ? (
+      {tired || mood === "surprised" ? (
         <ellipse cx="159" cy="188" rx="12" ry="16" fill={ink} />
       ) : (
         <path
@@ -197,9 +218,16 @@ export function Mascot({ avatarId, mood, equipped = [] }: {
   mood: Mood;
   equipped?: Extra[];
 }) {
+  const goatFit = {
+    wear_cap: "translate(98 2) scale(1.04 .84)",
+    wear_crown: "translate(103 1) scale(.93 .79)",
+    wear_bow: "translate(29 78) rotate(-18) scale(.62) translate(-60 -52)",
+    wear_glasses: "translate(159 130) scale(2.233 1.68) translate(-60 -55)",
+    wear_scarf: "translate(69 201) scale(1.5 .93)",
+  };
   function wear(id: Extract<Extra, `wear_${string}`>, transform: string) {
     return equipped.includes(id) && (
-      <g transform={transform}>
+      <g transform={avatarId === "🐐" ? goatFit[id] : transform}>
         <ItemArt id={id} />
       </g>
     );

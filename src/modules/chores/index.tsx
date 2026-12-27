@@ -12,6 +12,8 @@ import { CashierGame, CoinExchangeGame, BestDealGame } from "./FinanceGames";
 import { Register, Scales } from "./FinanceArt";
 import { HarvestGame, TidyGame, KitchenGame } from "./Games";
 import { Bin, Pie } from "./Art";
+import { Fir } from "../../components/ui/Fir";
+import { TreeGame } from "./TreeGame";
 import "./style.css";
 
 const games = {
@@ -30,6 +32,7 @@ const games = {
     Game: KitchenGame,
     image: <Pie step={3} />,
   },
+  tree: { label: "Наряди ёлку", Game: TreeGame, image: <Fir level={3} /> },
   cashier: { label: "Я — кассир!", Game: CashierGame, image: <Register /> },
   exchange: {
     label: "Размен монет",
@@ -66,7 +69,8 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
     celebrate(true);
     useGame.getState().finish(task);
     playSfx("victory");
-    if (isAdvanced(task)) audio.enqueue({ key: "chore_done" });
+    if (task === "tree") audio.speak("tree_won");
+    else if (isAdvanced(task)) audio.enqueue({ key: "chore_done" });
     else audio.speak("chore_done");
     timer.current = window.setTimeout(() => {
       select(null);
@@ -113,13 +117,14 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
               .map((key) => (
                 <motion.button
                   key={key}
-                  className={`tile ${idle && key === "harvest" ? "pulse" : ""}`}
+                  className={`tile focus:outline-none ${idle && key === "harvest" ? "pulse" : ""}`}
                   whileTap={{ scale: 0.95 }}
                   aria-label={games[key].label}
                   onClick={() => {
                     select(key);
                     playSfx("tap");
-                    if (key !== "kitchen")
+                    if (key === "tree" && senior) audio.speak("tree_budget");
+                    else if (key !== "kitchen")
                       audio.speak(isAdvanced(key) ? `chore_start_${key}` : `${key}_intro`);
                   }}
                 >

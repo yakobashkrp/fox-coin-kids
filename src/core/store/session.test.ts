@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { App } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
 import { useGame } from "./index";
 import { useSessionClock, useDeferSleep } from "./session";
+
+vi.mock("@capacitor/app", () => ({ App: { addListener: vi.fn() } }));
 
 const state = useGame.getState;
 const advance = (ms: number) =>
@@ -17,6 +21,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 it("по умолчанию через 15 минут игры начинается 15 минут сна", () => {
@@ -103,4 +108,62 @@ it("старый нулевой лимит заменяется на 15, явн�
   state().advanceSession(5000);
   expect(state().sleepUntil).toBeNull();
   expect(state().settings.sessionLimitMinutes).toBe(0);
+});
+
+it("просроченный сон сбрасывается при загрузке без запуска часов", async () => {
+  state().advanceSession(42);
+  state().sleepNow();
+  vi.setSystemTime(Date.now() + 901000);
+  await useGame.persist.rehydrate();
+  expect(state()).toMatchObject({ sleepUntil: null, sessionElapsedSec: 0 });
+});
+
+it("возврат из фона без промежуточных тиков пересчитывает остаток и будит", () => {
+  state().sleepNow();
+  const clock = renderHook(() => useSessionClock(false));
+  vi.setSystemTime(Date.now() + 870100);
+  act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+  expect(clock.result.current).toBe("00:30");
+  vi.setSystemTime(Date.now() + 30000);
+  act(() => { window.dispatchEvent(new Event("focus")); });
+  expect(clock.result.current).toBeNull();
+  expect(state().sessionElapsedSec).toBe(0);
+});
+
+it("нативное возобновление будит и отписывает слушателя", async () => {
+  vi.spyOn(Capacitor, "isNativePlatform").mockReturnValue(true);
+  const remove = vi.fn();
+  let resume!: () => void;
+  vi.mocked(App.addListener).mockImplementationOnce(async (_, listener) => {
+    resume = () => (listener as unknown as (s: { isActive: boolean }) => void)({ isActive: true });
+    return { remove };
+  });
+  state().sleepNow();
+  const clock = renderHook(() => useSessionClock(true));
+  await vi.dynamicImportSettled();
+  vi.setSystemTime(Date.now() + 901000);
+  act(resume);
+  await Promise.resolve();
+  expect(clock.result.current).toBeNull();
+  expect(remove).toHaveBeenCalledOnce();
+});
+
+it("смена профиля и возраста обнуляет сон и долю предыдущей сессии", () => {
+  const clock = renderHook(() => useSessionClock(false));
+  for (const change of [
+    () => state().addProfile("Зоя", "junior", "🐐"),
+    () => state().setAgeMode("senior"),
+    () => state().select(0),
+    () => state().removeProfile("1"),
+  ]) {
+    advance(2500);
+    act(() => state().sleepNow());
+    expect(clock.result.current).not.toBeNull();
+    act(change);
+    expect(clock.result.current).toBeNull();
+    expect(state()).toMatchObject({ sessionElapsedSec: 0, sleepUntil: null });
+  }
+  advance(2500);
+  act(() => state().setAgeMode("junior"));
+  expect(state().sessionElapsedSec).toBe(0);
 });

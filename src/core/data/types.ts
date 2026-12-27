@@ -20,6 +20,7 @@ export interface ChildProfile {
   pendingBonus?: WalletCoins;
   piggyBank: WalletCoins;
   selectedDreamId: DreamId | null;
+  treeLevel: number;
   completedDreams: DreamId[];
   pendingStories?: number;
   lastStory?: number;
@@ -29,7 +30,7 @@ export interface ChildProfile {
   equipped: Extra[];
   stickers: Sticker[];
   satiety: 0 | 1 | 2 | 3;
-  mood: "happy" | "neutral" | "hungry" | "sleepy" | "sleeping";
+  mood: "happy" | "neutral" | "hungry" | "sleepy" | "sleeping" | "surprised";
   dayCount: number;
   actionsToday: number;
   stats: {

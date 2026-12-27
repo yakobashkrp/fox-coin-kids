@@ -161,3 +161,27 @@ nav {
     bottom: 10%;
   }
 }
+
+.fir, .fir-snow, .fir-snow * { pointer-events: none; }
+.fir-crown { filter: drop-shadow(0 0 9px #fff777); }
+[data-playing=true] .fir-light { animation: twinkle .48s ease-in-out 3; }
+[data-playing=true] .fir-light:nth-child(2n) { animation-delay: .17s; }
+@keyframes twinkle {
+  50% { fill: white; filter: drop-shadow(0 0 9px #fff75c); r: 11px; }
+}
+.fir-snow { position: absolute; inset: 0; overflow: hidden; }
+.fir-snow i {
+  position: absolute;
+  top: -12px;
+  width: clamp(5px, 1vmin, 10px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 6px #b2faff;
+  animation: snowfall 1.05s ease-in both;
+}
+@keyframes snowfall {
+  45% { transform: translateX(9px); }
+  85% { opacity: 1; }
+  to { top: 100%; opacity: 0; transform: translateX(-8px); }
+}

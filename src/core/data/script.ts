@@ -2,6 +2,17 @@ export type Speaker = "fox" | "shopkeeper" | "customer";
 type Speech = { text: string; speaker?: Speaker };
 
 export const AUDIO_SCRIPT = {
+  goat_hello: "Ме-е-е! Привет! Попрыгаем вместе?",
+  goat_horns: "Смотри, какие у меня рожки! Как два месяца!",
+  goat_grass: "Ме-е-е! А ты любишь щекотать нос травинкой?",
+  goat_jump: "С кочки на кочку! Прыг-скок!",
+  tree_play: "Ёлочка, зажгись! Смотри, снежинки!",
+  tree_intro: "Посмотри, как чередуются игрушки. Какой не хватает?",
+  tree_budget: "У нас десять монеток. Выбери три украшения. Оставь четыре монетки на звезду!",
+  tree_retry: "Посмотри на ряд ещё раз. Что дальше?",
+  tree_cheaper: "Давай выберем подешевле, чтобы хватило на всё!",
+  tree_top: "А теперь поставь звезду на макушку!",
+  tree_won: "Ура! Ёлка наряжена! Загляни в комнату!",
   workshop_intro: "Выбери дело! Соберём урожай, наведём порядок или приготовим что-нибудь вкусное?",
   welcome: "Привет! Я Лисёнок Тим. Давай поиграем и обустроим мой домик!",
   friend_welcome: "Привет! Давай поиграем и обустроим мой домик!",
@@ -138,6 +149,7 @@ export const variants = {
   retry: ["retry", "retry_slow", "retry_help"],
   shop_bought_need: ["shop_bought_need", "yummy", "full"],
   cashier_right: ["cashier_right", "customer_thanks", "customer_count"],
+  goat_hello: ["goat_hello", "goat_horns", "goat_grass", "goat_jump"],
   tip: ["tip", "tip_pair", "tip_dream", "tip_price", "tip_free", "tip_change", "tip_wait", "tip_save"],
 } as const satisfies Partial<Record<Cue, Cue[]>>;
 

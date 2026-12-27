@@ -40,6 +40,7 @@ function GameScreen() {
   const [story, showStory] = useState<number | null>(null);
   const [repair, showRepair] = useState<ExpenseId | null>(null);
   const [happy, smile] = useState(false);
+  const [surprised, surprise] = useState(false);
   const [idle, hint] = useState(false);
   const [subtitle, show] = useState("");
   const wallet = useRef<HTMLDivElement>(null);
@@ -139,12 +140,14 @@ function GameScreen() {
     );
   }
   function greet(tapped = false) {
-    if (tapped && audio.playingTip) return;
+    const goat = tapped && child.avatarId === "🐐";
+    if (tapped && (audio.playingTip || (goat && happy))) return;
+    surprise(goat && Math.random() < .4);
     if (tapped) playSfx("tap");
     smile(true);
     clearTimeout(reaction.current);
     reaction.current = window.setTimeout(() => smile(false), 1300);
-    audio.speak(tapped ? "tip" : child.avatarId === "🦊" ? "welcome" : "friend_welcome");
+    audio.speak(goat ? "goat_hello" : tapped ? "tip" : child.avatarId === "🦊" ? "welcome" : "friend_welcome");
   }
   const caption = import.meta.env.DEV && subtitle && (
     <output className="subtitle fixed inset-x-0 z-50 px-3 py-1 text-center text-xs bg-white/90 pointer-events-none">
@@ -213,6 +216,8 @@ function GameScreen() {
     <>
     <main inert={album} aria-hidden={album} className="room relative h-dvh overflow-hidden select-none">
       <Room
+        key={child.id}
+        treeLevel={child.treeLevel}
         ownedItems={child.ownedItems}
         equipped={child.equipped}
         completedDreams={child.completedDreams}
@@ -262,7 +267,7 @@ function GameScreen() {
           equipped={child.equipped}
           mood={
             happy
-              ? "happy"
+              ? surprised && child.avatarId === "🐐" ? "surprised" : "happy"
               : child.mood === "sleepy" || child.mood === "sleeping"
                 ? child.mood
                 : !child.satiety

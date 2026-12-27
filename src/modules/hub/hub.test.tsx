@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { audio } from "../../core/audio";
-import { AUDIO_SCRIPT } from "../../core/data/script";
+import { AUDIO_SCRIPT, variants, voiceScript } from "../../core/data/script";
 import { nextStory, useGame } from "../../core/store";
 import { Hub } from "./index";
 import { readFileSync } from "node:fs";
@@ -290,4 +290,30 @@ it("тап по зверьку сменяет приветствие, но не 
   fireEvent.click(fox);
   expect(speak).toHaveBeenCalledExactlyOnceWith("tip");
   speak.mockRestore();
+});
+
+it("Козочка и ёлка реагируют отдельно, все фразы есть в сценарии", () => {
+  vi.useFakeTimers();
+  const files = voiceScript();
+  expect(variants.goat_hello).toHaveLength(4);
+  for (const key of [...variants.goat_hello, "tree_play", "tree_intro", "tree_budget", "tree_top",
+      "tree_retry", "tree_cheaper", "tree_won"] as const) {
+    expect(files[key + ".mp3"]).toBe(AUDIO_SCRIPT[key]);
+  }
+  const speak = vi.spyOn(audio, "speak");
+  useGame.getState().addProfile("Зоя", "junior", "🐐");
+  render(<Hub />);
+  const tree = screen.getByRole("button", { name: "Новогодняя ёлка" });
+  fireEvent.click(tree);
+  fireEvent.click(tree);
+  expect(tree.querySelector(".fir-snow")).toBeTruthy();
+  expect(speak).toHaveBeenCalledExactlyOnceWith("tree_play");
+  fireEvent.click(screen.getByRole("button", { name: "Козочка" }));
+  expect(speak).toHaveBeenCalledWith("goat_hello");
+  act(() => vi.advanceTimersByTime(1500));
+  expect(tree.querySelector(".fir-snow")).toBeNull();
+  act(() => useGame.getState().sleepNow());
+  expect(screen.getByLabelText("Козочка спит")).toBeTruthy();
+  act(() => useGame.getState().setAgeMode("senior"));
+  expect(screen.getByLabelText("Козочка")).toBeTruthy();
 });

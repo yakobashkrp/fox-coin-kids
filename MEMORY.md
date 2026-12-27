@@ -4,12 +4,17 @@
 
 - Для PWA публикуется содержимое `dist/` по HTTPS. Пути и область действия service worker относительные. GitHub Pages использует `.github/workflows/deploy-pages.yml` для веток master и main. В нативном приложении регистрация service worker отключена.
 - `npm run icons` создаёт PNG из `public/fox.svg`. `npm run android:sync` пересобирает веб-часть и обновляет Android. `npm run android:apk` дополнительно запускает assembleDebug и копирует файл в `release/fox-coin-kids.apk`.
-- Для Capacitor 7 проверены JDK 21 из Android Studio, SDK 35 и Gradle 8.9. Записи в APK лежат в `assets/public/audio/voice/`. В сценарии 154 MP3, из них две пары используют общий результат синтеза.
+- Для Capacitor 7 проверены JDK 21 из Android Studio, SDK 35 и Gradle 8.9. Записи в APK лежат в `assets/public/audio/voice/`. Для добавления новых реплик без замены существующих файлов используется `npm run voice:missing`. После синтеза нужна новая веб-сборка для обновления списка записей.
 
 ## Озвучка ElevenLabs
 
 - `npm run voice:all -- --dry-run` считает уникальные запросы с учётом голоса и текста без обращения к API. Для выборочной замены добавить `--only welcome,shop_welcome,cashier_right` или `--speaker fox`. Без `--dry-run` команда voice:all расходует кредиты. Стоимость каждого запроса берётся из заголовка character-cost.
 - В текущей сборке после синтеза отдельно применён FFmpeg к исходным MP3 один раз. Цепочка `asetrate=42336,aresample=44100,treble=g=-4.5:f=8000,volume=-2.5dB`, выход libmp3lame 128 кбит/с. Для customer частота 41454, для customer_count 40572. Для customer_count и customer_thanks фильтр `treble=g=-9:f=6800`. Генератор сам эту обработку не применяет. Не перекодировать повторно уже обработанные файлы.
+
+## Ёлка и Козочка
+
+- Сохранение версии 3 добавляет каждому профилю `treeLevel` (0–3). Победа в задании `tree` меняет уровень и кошелёк вместе через `finish`. Бюджет старшего режима отдельный, рассчитывается в `src/core/economy/tree.ts`.
+- Ключ Козочки — 🐐. Варианты `goat_hello` выбирает AudioService. В `public/audio/sfx/` лежат tree.mp3, castle.mp3 и rocket.mp3, при ошибке Howler используется синтезированный эффект.
 
 ## Магазин и комната
 
@@ -40,5 +45,5 @@
 ## Сон зверька
 
 - В версии 1 сохранения общий для всех профилей лимит игры и длительность сна по умолчанию составляют по 15 минут. При миграции прежний неиспользованный ноль заменяется на 15, после миграции ноль отключает автоматический сон.
-- `useSessionClock` в `Hub` учитывает время через `performance.now()`, при открытом родительском уголке игровое время не идёт. `sessionElapsedSec` и абсолютный срок `sleepUntil` сохраняются в Zustand persist. Для новых анимаций оплаты и наград использовать `useDeferSleep(busy)`. Пробуждение сбрасывает игровой счётчик.
+- `useSessionClock` в `Hub` учитывает время через `performance.now()`, при открытом родительском уголке игровое время не идёт. `sessionElapsedSec` и абсолютный срок `sleepUntil` сохраняются в Zustand persist. Для новых анимаций оплаты и наград использовать `useDeferSleep(busy)`. Срок сна проверяется при загрузке, по visibilitychange, focus и нативному appStateChange. Пробуждение, смена активного профиля и изменение возраста сбрасывают оба счётчика.
 - Проверка таймеров — `npm run test -- src/core/store/session.test.ts`.

@@ -55,7 +55,7 @@ export default defineConfig({
   test: {
     exclude: [...configDefaults.exclude, "android/**"],
     coverage: {
-      include: ["src/core/economy/index.ts", "src/core/economy/rounds.ts"],
+      include: ["src/core/economy/index.ts", "src/core/economy/rounds.ts", "src/core/economy/tree.ts"],
       thresholds: { 100: true },
     },
   },

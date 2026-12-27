@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { ItemIcon, Star } from "../../components/ui/ItemIcon";
 import { DreamIcon } from "../../components/ui/DreamIcon";
 import { audio } from "../../core/audio";
-import { playSfx } from "../../core/audio/sfx";
+import { Fir, Snow } from "../../components/ui/Fir";
+import { playFestive, playSfx } from "../../core/audio/sfx";
 import {
   itemNames, dreamNames, type DreamId, type Extra, type ItemId,
 } from "../../core/data/catalog";
 import "./room.css";
 
-function DreamSpot({ id }: { id: DreamId }) {
+function DreamSpot({ id, level }: { id: DreamId | "tree"; level?: number }) {
   const [playing, setPlaying] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -19,14 +20,21 @@ function DreamSpot({ id }: { id: DreamId }) {
       setPlaying(false);
       timer.current = 0;
     }, 1500);
-    if (id === "dream_bike" || id === "dream_rocket" || id === "dream_castle") {
-      playSfx(id === "dream_bike" ? "bell" : id === "dream_rocket" ? "launch" : "victory");
+    if (id === "tree") {
+      playFestive("tree");
+      audio.speak("tree_play");
+    } else if (id === "dream_bike" || id === "dream_rocket" || id === "dream_castle") {
+      if (id === "dream_bike") playSfx("bell");
+      else playFestive(id === "dream_rocket" ? "rocket" : "castle");
       audio.speak(`${id}_play`);
     } else playSfx("tap");
   }
   return (
-    <button className={`dream-spot ${id}`} aria-label={dreamNames[id]} onClick={play} data-playing={playing}>
-      <DreamIcon id={id} />
+    <button className={`dream-spot focus:outline-none ${id}`} aria-label={id === "tree" ? "Новогодняя ёлка" : dreamNames[id]} onClick={play} data-playing={playing}>
+      {id === "tree" ? <>
+        <Fir level={level} lit={playing} />
+        {playing && <Snow />}
+      </> : <DreamIcon id={id} />}
       {playing && id === "dream_bike" && (
         <svg className="joy-star" viewBox="0 0 100 100" aria-hidden><Star /></svg>
       )}
@@ -76,10 +84,12 @@ function Garland({ lights, flags }: { lights: boolean; flags: boolean }) {
 }
 
 export function Room({
+  treeLevel,
   ownedItems,
   equipped,
   completedDreams,
 }: {
+  treeLevel: number;
   ownedItems: string[];
   equipped: Extra[];
   completedDreams: DreamId[];
@@ -238,6 +248,7 @@ export function Room({
         {place("decor_picture")}
       </div>
       {place("need_umbrella")}
+      <DreamSpot id="tree" level={treeLevel} />
       {dream("dream_bike")}
       {dream("dream_rocket")}
       <div className="play-row">

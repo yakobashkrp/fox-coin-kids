@@ -1,7 +1,35 @@
-import { Howler } from "howler";
+import { Howl, Howler } from "howler";
 import { useGame } from "../store";
 
 type Effect = "tap" | "pickup" | "drop" | "success" | "wrong" | "coin" | "victory" | "tilt" | "bell" | "launch";
+
+const fallback = { tree: "bell", castle: "victory", rocket: "launch" } as const;
+
+export function playFestive(effect: keyof typeof fallback) {
+  if (!useGame.getState().settings.sfxEnabled) return;
+  let clip: Howl | undefined;
+  let finished = false;
+  function finish(failed: boolean) {
+    if (finished) return;
+    finished = true;
+    clip?.unload();
+    if (failed) void playSfx(fallback[effect]);
+  }
+  try {
+    if (!Howler.codecs("mp3")) return finish(true);
+    clip = new Howl({
+      src: [import.meta.env.BASE_URL + "audio/sfx/" + effect + ".mp3"],
+      volume: 0.34,
+      preload: false,
+      onend: () => finish(false),
+      onloaderror: () => finish(true),
+      onplayerror: () => finish(true),
+    });
+    clip.play();
+  } catch {
+    finish(true);
+  }
+}
 
 export async function playSfx(effect: Effect) {
   if (!useGame.getState().settings.sfxEnabled) return;
