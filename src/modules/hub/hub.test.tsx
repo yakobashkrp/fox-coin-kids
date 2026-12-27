@@ -16,7 +16,7 @@ import { installTapFallback } from "../../components/ui/tap";
 import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { avatars } from "../../components/mascot/Mascot";
-import { dreams, dreamNames, extras, isFood, shopItems } from "../../core/data/catalog";
+import { dreamIds, dreams, dreamNames, extras, isFood, shopItems } from "../../core/data/catalog";
 import type { DreamId } from "../../core/data/catalog";
 
 vi.mock("@capacitor/app", () => ({
@@ -39,12 +39,45 @@ it("декор пропускает касания, кнопки комнаты 
   const css = ["src/styles/main.css", "src/modules/hub/room.css"]
     .map(path => readFileSync(path, "utf8")).join("\n");
   const { container } = render(<><style>{css}</style><Hub /></>);
-  for (const selector of [".rug", ".room-window", ".room-shelf", ".room-cabinet", ".trophies", ".tim svg"]) {
+  for (const selector of [".rug", ".room-window", ".room-shelf", ".room-cabinet", ".play-row", ".tim svg"]) {
     expect(getComputedStyle(container.querySelector(selector)!).pointerEvents, selector).toBe("none");
   }
   for (const button of container.querySelectorAll(".room button")) {
     expect(getComputedStyle(button).pointerEvents).toBe("auto");
   }
+});
+
+it("три мечты доступны вместе, декор пропускает касания, повторный тап ждёт конца анимации", () => {
+  vi.useFakeTimers();
+  const speak = vi.spyOn(audio, "speak");
+  useGame.setState({ profiles: [{
+    ...useGame.getState().profiles[0], ownedItems: [...extras, ...shopItems],
+    equipped: extras, completedDreams: [...dreamIds],
+  }] });
+  const css = readFileSync("src/modules/hub/room.css", "utf8");
+  const { container } = render(<><style>{css}</style><Hub /></>);
+  for (const selector of [".garland", ".interior", ".decoration", ".play-row", ".room-window", ".room-cabinet", ".room-shelf", ".room svg"]) {
+    const elements = container.querySelectorAll(selector);
+    expect(elements.length, selector).toBeGreaterThan(0);
+    for (const el of elements) expect(getComputedStyle(el).pointerEvents, selector).toBe("none");
+  }
+  expect(container.querySelector(".room-window .dream_castle")).toBeTruthy();
+  expect(container.querySelector(".decor_flower svg")?.getAttribute("preserveAspectRatio")).toBe("xMidYMid meet");
+  for (const id of dreamIds) {
+    const spot = screen.getByRole("button", { name: dreamNames[id] });
+    expect(getComputedStyle(spot).pointerEvents).toBe("auto");
+    speak.mockClear();
+    fireEvent.click(spot);
+    fireEvent.click(spot);
+    expect(spot.dataset.playing).toBe("true");
+    expect(speak).toHaveBeenCalledExactlyOnceWith(`${id}_play`);
+    act(() => vi.advanceTimersByTime(1500));
+    expect(spot.dataset.playing).toBe("false");
+    fireEvent.click(spot);
+    expect(speak).toHaveBeenCalledTimes(2);
+  }
+  fireEvent.click(screen.getByLabelText("Лисёнок"));
+  expect(speak).toHaveBeenCalledWith("tip");
 });
 
 it("при переходе из комнаты в мастерскую тень не дублируется на вложенных SVG", () => {

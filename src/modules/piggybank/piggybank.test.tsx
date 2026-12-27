@@ -8,11 +8,12 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { audio } from "../../core/audio";
-import { AUDIO_SCRIPT } from "../../core/data/script";
+import { dreamIds, dreamNames } from "../../core/data/catalog";
+import { AUDIO_SCRIPT, voiceScript } from "../../core/data/script";
 import { coins } from "../../core/economy";
 import { useGame } from "../../core/store";
 import { Hub } from "../hub";
-import PiggyBank from "./index";
+import PiggyBank, { dreamStage } from "./index";
 
 const child = () => useGame.getState().profiles[0];
 const button = (name: string) =>
@@ -56,7 +57,7 @@ it("защита перевода и выдачи награды, смена м�
   useGame.setState({ profiles: [{ ...child(), piggyBank: coins(19) }] });
   render(<PiggyBank home={vi.fn()} idle={false} earn={vi.fn()} />);
   tap("Ракета");
-  expect(speak).toHaveBeenCalledWith("dream_rocket");
+  expect(speak).toHaveBeenCalledWith("dream_rocket_preview");
   expect(screen.getByRole("progressbar").getAttribute("aria-valuemax")).toBe("30");
   tap("Положить монету 1");
   expect(speak).toHaveBeenCalledWith("piggy_drop");
@@ -152,4 +153,41 @@ it("при пустом кошельке старший может отложи�
     stats: { emergencyHandled: 2 },
     emergency: null,
   });
+});
+
+it.each([[0, 0], [4, 0], [5, 25], [9, 25], [10, 50], [14, 50], [15, 75], [19, 75], [20, 100], [21, 100]])(
+  "при %i из 20 показывается этап %i", (saved, stage) => {
+    expect(dreamStage(saved, 20)).toBe(stage);
+    useGame.setState({ profiles: [{ ...child(), selectedDreamId: "dream_bike", piggyBank: coins(saved) }] });
+    render(<PiggyBank home={vi.fn()} idle={false} earn={vi.fn()} />);
+    const model = screen.getByRole("progressbar");
+    expect(model.dataset.stage).toBe(String(stage));
+    expect(!!model.querySelector(".glint")).toBe(stage >= 50);
+    expect(!!screen.queryByLabelText("Исполнить мечту!")).toBe(stage === 100);
+  },
+);
+
+it.each(dreamIds)("превью %s и обе реплики для генератора", id => {
+  const files = voiceScript();
+  for (const key of [`${id}_preview`, `${id}_play`, "piggy_almost"] as const) {
+    expect(files[key + ".mp3"]).toBe(AUDIO_SCRIPT[key]);
+    expect(files[key + ".mp3"]).toMatch(/\S/);
+  }
+  const speak = vi.spyOn(audio, "speak");
+  render(<PiggyBank home={vi.fn()} idle={false} earn={vi.fn()} />);
+  tap(dreamNames[id]);
+  expect(speak).toHaveBeenCalledWith(`${id}_preview`);
+  expect(document.querySelector(".dream-preview")).toBeTruthy();
+  advance(1600);
+  expect(document.querySelector(".dream-preview")).toBeNull();
+  expect(screen.getByRole("progressbar").dataset.stage).toBe("0");
+});
+
+it("подсказка при переходе через три четверти цены ракеты", () => {
+  const speak = vi.spyOn(audio, "speak");
+  useGame.setState({ profiles: [{ ...child(), selectedDreamId: "dream_rocket", piggyBank: coins(22) }] });
+  render(<PiggyBank home={vi.fn()} idle={false} earn={vi.fn()} />);
+  tap("Положить монету 1");
+  expect(speak).toHaveBeenCalledWith("piggy_almost");
+  expect(screen.getByRole("progressbar").dataset.stage).toBe("75");
 });

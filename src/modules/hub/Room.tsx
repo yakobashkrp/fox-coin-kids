@@ -1,55 +1,77 @@
-import { motion, useAnimationControls } from "framer-motion";
-import { ItemIcon } from "../../components/ui/ItemIcon";
+import { useEffect, useRef, useState } from "react";
+import { ItemIcon, Star } from "../../components/ui/ItemIcon";
 import { DreamIcon } from "../../components/ui/DreamIcon";
+import { audio } from "../../core/audio";
 import { playSfx } from "../../core/audio/sfx";
 import {
-  itemNames,
-  dreamIds,
-  type Extra,
-  dreamNames,
-  type DreamId,
-  type ItemId,
+  itemNames, dreamNames, type DreamId, type Extra, type ItemId,
 } from "../../core/data/catalog";
 import "./room.css";
 
-const reactions = {
-  need_umbrella: { rotate: [0, -15, 10, -8, 0] },
-  want_ball: { y: [0, -38, 0, -18, 0], rotate: [0, 22, 0] },
-  want_car: { x: [0, -38, 16, 0] },
-  want_lights: {
-    scale: [1, 1.12, 1],
-    filter: ["brightness(1)", "brightness(1.4)", "brightness(1)"],
-  },
-  want_helicopter: {
-    x: [0, -35, 15, 0],
-    y: [0, -32, -12, 0],
-    rotate: [0, -10, 8, 0],
-  },
-  dream_scooter: { x: [0, -15, 8, 0], rotate: [0, -8, 4, 0] },
-  dream_swing: { rotate: [0, 15, -15, 10, 0] },
-  dream_treehouse: { scale: [1, 1.16, 1], y: [0, -8, 0] },
-} satisfies Partial<Record<ItemId | DreamId, object>>;
-
-function Decoration({ id }: { id: keyof typeof reactions }) {
-  const controls = useAnimationControls();
-  const dream =
-    id === "dream_scooter" || id === "dream_swing" || id === "dream_treehouse";
+function DreamSpot({ id }: { id: DreamId }) {
+  const [playing, setPlaying] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function play() {
+    if (timer.current) return;
+    setPlaying(true);
+    timer.current = window.setTimeout(() => {
+      setPlaying(false);
+      timer.current = 0;
+    }, 1500);
+    if (id === "dream_bike" || id === "dream_rocket" || id === "dream_castle") {
+      playSfx(id === "dream_bike" ? "bell" : id === "dream_rocket" ? "launch" : "victory");
+      audio.speak(`${id}_play`);
+    } else playSfx("tap");
+  }
   return (
-    <button
-      aria-label={dream ? dreamNames[id] : itemNames[id]}
-      className={`decoration ${id}`}
-      onClick={() => {
-        playSfx("tap");
-        void controls.start({
-          ...reactions[id],
-          transition: { duration: 0.85, ease: "easeInOut" },
-        });
-      }}
-    >
-      <motion.span animate={controls}>
-        {dream ? <DreamIcon id={id} /> : <ItemIcon id={id} />}
-      </motion.span>
+    <button className={`dream-spot ${id}`} aria-label={dreamNames[id]} onClick={play} data-playing={playing}>
+      <DreamIcon id={id} />
+      {playing && id === "dream_bike" && (
+        <svg className="joy-star" viewBox="0 0 100 100" aria-hidden><Star /></svg>
+      )}
+      {playing && id === "dream_castle" && (
+        <svg className="fireworks" viewBox="0 0 160 100" aria-hidden>
+          {[33, 80, 127].map((x, i) => (
+            <g key={x} transform={`translate(${x} ${i === 1 ? 32 : 55})`}>
+              <g className="burst" style={{ animationDelay: i * 0.19 + "s" }}>
+                {Array.from({ length: 12 }, (_, j) => (
+                  <path key={j} transform={`rotate(${30 * j})`} d="M0 11V23M0 30v1"
+                    stroke={["#ff3976", "#fff564", "#8352ff", "white"][(j+i)%4]} strokeWidth="4" strokeLinecap="round" />
+                ))}
+              </g>
+            </g>
+          ))}
+        </svg>
+      )}
     </button>
+  );
+}
+
+function Garland({ lights, flags }: { lights: boolean; flags: boolean }) {
+  if (!lights && !flags) return null;
+  return (
+    <div className="garland" role="img"
+      aria-label={flags ? itemNames.decor_flags : itemNames.want_lights}>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M0 0Q50 120 100 0" fill="none" stroke="#8c5274" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {Array.from({ length: 13 }, (_, i) => {
+        const t = (i + 1) / 14;
+        const star = lights && (!flags || i % 2 === 0);
+        const id = star ? "want_lights" : "decor_flags";
+        return (
+          <span key={i} className={star ? "decoration want_lights" : "interior decor_flags"}
+            style={{ left: t * 100 + "%", top: 240 * t * (1 - t) + "%" }}>
+            <svg viewBox="0 0 100 100">
+              <g data-item={id}>
+                {star ? <Star /> : <path fill={["#ff6074", "#21b9ad", "#8657db"][i%3]} d="M6 0H94L50 100Z" />}
+              </g>
+            </svg>
+          </span>
+        );
+      })}
+    </div>
   );
 }
 
@@ -62,21 +84,22 @@ export function Room({
   equipped: Extra[];
   completedDreams: DreamId[];
 }) {
-  function place(id: keyof typeof reactions) {
+  function place(id: ItemId) {
+    const extra = id.startsWith("decor_");
+    if (extra ? !equipped.some(item => item === id) : !ownedItems.includes(id)) return null;
     return (
-      (ownedItems.includes(id) || completedDreams.some((d) => d === id)) && (
-        <Decoration id={id} />
-      )
+      <span className={`${extra ? "interior" : "decoration"} ${id}`} role="img" aria-label={itemNames[id]}>
+        <ItemIcon id={id} stretch={id === "decor_rug"} />
+      </span>
     );
+  }
+  function dream(id: DreamId) {
+    return completedDreams.includes(id) && <DreamSpot id={id} />;
   }
   return (
     <>
-      {!equipped.includes("decor_rug") && <div className="rug absolute rounded-[100%]" />}
-      <div className="trophies">
-        {dreamIds.filter(id => completedDreams.includes(id)).map(id =>
-          <span key={id} role="img" aria-label={dreamNames[id]}><DreamIcon id={id} /></span>
-        )}
-      </div>
+      <Garland lights={ownedItems.includes("want_lights")} flags={equipped.includes("decor_flags")} />
+      {place("decor_rug") || <div className="rug absolute rounded-[100%]" />}
       <div className="room-window">
         <svg viewBox="0 0 320 270" preserveAspectRatio="none" aria-hidden>
           <defs>
@@ -102,7 +125,9 @@ export function Room({
           <path fill="#91d686" d="M28 193Q100 94 292 179V245H28Z" />
           <path fill="#5abc88" d="M28 214Q150 141 292 162V247H28Z" />
           <path fill="#a4de70" d="M28 212Q193 175 292 210V247H28Z" />
-          <path stroke="#fff4d2" strokeWidth="9" d="M160 23V244M30 61H290" />
+          {!completedDreams.includes("dream_castle") && (
+            <path stroke="#fff4d2" strokeWidth="9" d="M160 23V244M30 61H290" />
+          )}
           {[false, true].map((mirror) => (
             <g
               key={String(mirror)}
@@ -120,11 +145,10 @@ export function Room({
           <rect y="240" width="320" height="24" rx="10" fill="#d27c43" />
           <rect y="240" width="320" height="10" rx="5" fill="#ffc57b" />
         </svg>
-        {place("dream_treehouse")}
-        {place("dream_swing")}
+        {dream("dream_castle")}
       </div>
       <div className="room-cabinet">
-        <svg viewBox="0 0 240 190" preserveAspectRatio="none" aria-hidden>
+        <svg viewBox="0 0 240 190" preserveAspectRatio="xMidYMid meet" aria-hidden>
           <ellipse
             cx="120"
             cy="180"
@@ -156,7 +180,7 @@ export function Room({
               <circle cx={x + 47} cy="133" r="7" fill="#ffda88" />
             </g>
           ))}
-          {!equipped.includes("decor_flower") && <g transform="translate(6 -5) scale(.88 .8)">
+          {!equipped.includes("decor_flower") && <g transform="translate(10 -3) scale(.8)">
             <path
               fill="#399775"
               d="M61 82Q-20 22 19 24Q49 23 55 58Q41 -5 68 9Q88 15 70 59Q102 5 112 29Q120 49 61 82"
@@ -164,54 +188,67 @@ export function Room({
             <path fill="#ee7151" d="M26 65H98L88 105Q64 116 36 105Z" />
             <path stroke="#ffd187" strokeWidth="8" d="M30 77H95" />
           </g>}
-          <rect x="131" y="30" width="21" height="54" rx="4" fill="#e96755" />
-          <rect x="152" y="17" width="22" height="67" rx="4" fill="#439baf" />
-          <rect
-            x="176"
-            y="23"
-            width="20"
-            height="61"
-            rx="4"
-            fill="#fdb628"
-            transform="rotate(-14 176 23)"
-          />
-          <path
-            stroke="#fff6bf"
-            strokeWidth="5"
-            d="M134 40H149M155 30H171M155 69H171"
-          />
+          {!equipped.includes("decor_lamp") && (
+            <>
+              <rect x="131" y="30" width="21" height="54" rx="4" fill="#e96755" />
+              <rect x="152" y="17" width="22" height="67" rx="4" fill="#439baf" />
+              <rect
+                x="176"
+                y="23"
+                width="20"
+                height="61"
+                rx="4"
+                fill="#fdb628"
+                transform="rotate(-14 176 23)"
+              />
+              <path
+                stroke="#fff6bf"
+                strokeWidth="5"
+                d="M134 40H149M155 30H171M155 69H171"
+              />
+            </>
+          )}
         </svg>
+        {place("decor_flower")}
+        {place("decor_lamp")}
       </div>
       <div className="room-shelf">
         <svg viewBox="0 0 240 104" preserveAspectRatio="none" aria-hidden>
-          <rect
-            x="136"
-            y="6"
-            width="88"
-            height="78"
-            rx="9"
-            stroke="#b46b44"
-            strokeWidth="6"
-            fill="#fff5d5"
-          />
-          <circle cx="197" cy="29" r="12" fill="#ffbd45" />
-          <path fill="#69af91" d="M143 76L169 35 190 59 202 48 218 76Z" />
+          {!equipped.includes("decor_picture") && (
+            <>
+              <rect
+                x="136"
+                y="6"
+                width="88"
+                height="78"
+                rx="9"
+                stroke="#b46b44"
+                strokeWidth="6"
+                fill="#fff5d5"
+              />
+              <circle cx="197" cy="29" r="12" fill="#ffbd45" />
+              <path fill="#69af91" d="M143 76L169 35 190 59 202 48 218 76Z" />
+            </>
+          )}
           <path stroke="#965332" strokeWidth="14" d="M27 90V104M210 90V104" />
           <rect y="83" width="240" height="13" rx="6" fill="#b2633b" />
           <rect y="81" width="240" height="7" rx="4" fill="#ffc479" />
         </svg>
         {place("want_helicopter")}
+        {place("decor_picture")}
       </div>
-      {equipped.filter(id => id.startsWith("decor_")).map(id =>
-        <span className={`interior ${id}`} role="img" aria-label={itemNames[id]} key={id}>
-          <ItemIcon id={id} stretch={id === "decor_rug" || id === "decor_flags"} />
-        </span>
-      )}
-      {place("want_lights")}
       {place("need_umbrella")}
-      {place("dream_scooter")}
-      {place("want_ball")}
-      {place("want_car")}
+      {dream("dream_bike")}
+      {dream("dream_rocket")}
+      <div className="play-row">
+        {dream("dream_scooter")}
+        {place("want_ball")}
+        {place("want_car")}
+      </div>
+      <div className="play-row garden">
+        {dream("dream_treehouse")}
+        {dream("dream_swing")}
+      </div>
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { Howler } from "howler";
 import { useGame } from "../store";
 
-type Effect = "tap" | "pickup" | "drop" | "success" | "wrong" | "coin" | "victory" | "tilt";
+type Effect = "tap" | "pickup" | "drop" | "success" | "wrong" | "coin" | "victory" | "tilt" | "bell" | "launch";
 
 export async function playSfx(effect: Effect) {
   if (!useGame.getState().settings.sfxEnabled) return;
@@ -56,6 +56,16 @@ export async function playSfx(effect: Effect) {
         tone(1175, 0.15, 0.045);
         tone(1568, 0.34, 0.04, 0.055);
         tone(3150, 0.12, 0.008, 0.055);
+        break;
+      case "bell":
+        for (const delay of [0, 0.17]) {
+          tone(1140, 0.65, 0.048, delay);
+          tone(2830, 0.32, 0.009, delay);
+        }
+        break;
+      case "launch":
+        tone(180, 0.72, 0.06, 0, 920);
+        tone(420, 0.42, 0.035, 0.32, 1400);
         break;
       case "victory":
         [523, 659, 784, 1047].forEach((frequency, i) =>

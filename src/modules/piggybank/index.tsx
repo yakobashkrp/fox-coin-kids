@@ -36,6 +36,13 @@ import { useGame } from "../../core/store";
 import { Jar } from "./Jar";
 import "./style.css";
 
+export function dreamStage(saved: number, price: number) {
+  if (saved >= price) return 100;
+  if (saved * 4 >= price * 3) return 75;
+  if (saved * 2 >= price) return 50;
+  return saved * 4 >= price ? 25 : 0;
+}
+
 function Celebration({ id }: { id: DreamId }) {
   return (
     <div className="dream-won">
@@ -102,6 +109,12 @@ export default function PiggyBank({ home, idle, earn }: Props) {
     completedDreams,
   } = child;
   const [choosing, setChoosing] = useState(!id);
+  const [preview, setPreview] = useState(false);
+  useEffect(() => {
+    if (!preview) return;
+    const end = window.setTimeout(() => setPreview(false), 1600);
+    return () => clearTimeout(end);
+  }, [preview]);
   const [won, setWon] = useState<DreamId | null>(null);
   const [refund, setRefund] = useState<ReturnType<typeof walletFlight> | null>(
     null,
@@ -119,6 +132,7 @@ export default function PiggyBank({ home, idle, earn }: Props) {
   const price = id ? dreamPrice(id, ageMode) : null;
   const ready = price !== null && canAfford(piggyBank, price);
   const saved = total(piggyBank);
+  const stage = price ? dreamStage(saved, price) : 0;
   const balance = total(wallet);
   const senior = ageMode === "senior";
   const locked = !!flight || !!won;
@@ -130,8 +144,9 @@ export default function PiggyBank({ home, idle, earn }: Props) {
     if (!idle || locked) return;
     if (choosing && target) audio.speak("big_dream");
     else if (!choosing && ready) audio.speak("piggy_ready");
+    else if (!choosing && stage === 75 && balance) audio.speak("piggy_almost");
     else if (!choosing && !balance) audio.speak("piggy_earn");
-  }, [idle, locked, choosing, target, ready, balance]);
+  }, [idle, locked, choosing, target, ready, balance, stage]);
 
   const move: Move = (value, deposit, start) => {
     if (timer.current || !(deposit ? wallet : piggyBank)[value]) return;
@@ -159,7 +174,14 @@ export default function PiggyBank({ home, idle, earn }: Props) {
       ...(deposit ? { bank: piggyBank } : { tray: wallet }),
     });
     playSfx("coin");
-    audio.speak(deposit ? "piggy_drop" : "piggy_withdraw");
+    setPreview(false);
+    const state = useGame.getState();
+    const nextStage = price && deposit
+      ? dreamStage(total(state.profiles[state.active].piggyBank), price)
+      : null;
+    if (nextStage === 100 && !ready) audio.speak("piggy_ready");
+    else if (nextStage === 75 && stage < 75) audio.speak("piggy_almost");
+    else audio.speak(deposit ? "piggy_drop" : "piggy_withdraw");
     timer.current = window.setTimeout(() => {
       setFlight(null);
       timer.current = 0;
@@ -251,10 +273,12 @@ export default function PiggyBank({ home, idle, earn }: Props) {
                   onClick={() => {
                     playSfx("tap");
                     useGame.getState().chooseDream(d);
+                    setPreview(true);
                     setChoosing(false);
-                    if (canAfford(piggyBank, dreamPrice(d, ageMode)))
-                      audio.speak("piggy_ready");
-                    else audio.speak(d);
+                    audio.speak(`${d}_preview`);
+                    const progress = dreamStage(saved, dreamPrice(d, ageMode));
+                    if (progress === 100) audio.enqueue({ key: "piggy_ready" });
+                    else if (progress === 75) audio.enqueue({ key: "piggy_almost" });
                   }}
                 >
                   <span className={idle && d === target ? "pulse" : ""}>
@@ -297,11 +321,27 @@ export default function PiggyBank({ home, idle, earn }: Props) {
               aria-label="Сменить мечту"
               onClick={() => {
                 playSfx("tap");
+                setPreview(false);
                 setChoosing(true);
                 if (target) audio.speak("big_dream");
               }}
             >
-              {id ? <DreamIcon id={id} /> : <Icon id="Копилка" />}
+              {id && price ? (
+                <span className="dream-model" data-stage={stage} role="progressbar"
+                  aria-label="До мечты" aria-valuenow={Math.min(saved, price)} aria-valuemax={price}>
+                  <DreamIcon id={id} />
+                  {stage >= 50 && [0, 1, 2].map(i => (
+                    <svg className="glint" key={i} viewBox="0 0 40 40" aria-hidden>
+                      <path d="M20 0Q21 19 40 20Q21 21 20 40Q19 21 0 20Q19 19 20 0" fill="#fffde5" />
+                    </svg>
+                  ))}
+                  {preview && (
+                    <span className="dream-preview">
+                      <DreamIcon id={id} />
+                    </span>
+                  )}
+                </span>
+              ) : <Icon id="Копилка" />}
               <svg viewBox="0 0 80 80" className="swap-arrows" aria-hidden>
                 <path
                   d="M15 32A26 26 0 0 1 61 24L66 30M66 13V30H49M65 48A26 26 0 0 1 19 56L14 50M14 67V50H31"
@@ -320,24 +360,6 @@ export default function PiggyBank({ home, idle, earn }: Props) {
                   {saved}
                   {price && " / " + price}
                 </strong>
-                {price && (
-                  <div
-                    className="gauge"
-                    role="progressbar"
-                    aria-label="До мечты"
-                    aria-valuenow={Math.min(saved, price)}
-                    aria-valuemax={price}
-                  >
-                    <div
-                      style={{
-                        height: Math.min(100, (100 * saved) / price) + "%",
-                      }}
-                    />
-                    <svg viewBox="0 0 100 100" aria-hidden>
-                      <Star />
-                    </svg>
-                  </div>
-                )}
               </div>
             </div>
             <div className="bank-actions">
@@ -348,7 +370,7 @@ export default function PiggyBank({ home, idle, earn }: Props) {
                   disabled={locked}
                   onClick={claim}
                 >
-                  <span className={idle ? "pulse" : ""}>
+                  <span>
                     <Gift />
                   </span>
                 </button>

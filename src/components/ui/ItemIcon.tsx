@@ -76,8 +76,10 @@ const pictures = {
     <path stroke="#25936a" strokeWidth="7" d="M60 37V89"/>
     {[0,60,120,180,240,300].map(a => <circle key={a} transform={`rotate(${a} 60 35)`} cx="60" cy="15" r="13" fill="#fb5784"/>)}
     <circle cx="60" cy="35" r="15" fill="#ffe260"/>
-    <path fill="#5957bc" d="M31 77H89L81 105H39Z"/>
-    <path stroke="#a793ff" strokeWidth="10" d="M31 79H89"/>
+    <path fill="#5957bc" d="M31 77H89L83 101Q60 110 37 101Z"/>
+    <rect x="27" y="74" width="66" height="11" rx="5" fill="#a793ff"/>
+    <path stroke="#e9daff" strokeWidth="4" d="M36 78H53M43 90L45 97"/>
+    <ellipse cx="55" cy="30" rx="6" ry="4" fill="#fff8ba"/>
   </>,
   food_apple: (
     <>
@@ -334,7 +336,7 @@ export function ItemIcon({ id, stretch = false }: { id: ItemId; stretch?: boolea
       viewBox="0 0 120 110"
       width="100%"
       height="100%"
-      preserveAspectRatio={stretch ? "none" : undefined}
+      preserveAspectRatio={stretch && id === "decor_rug" ? "none" : "xMidYMid meet"}
     >
       <ItemArt id={id} />
     </svg>

@@ -137,7 +137,8 @@ it("senior слышит накопительный счёт, сдачу и бл�
   expect(document.querySelector(".belly-rub")).toBeTruthy();
   tap("Домой");
   expect(speak.mock.lastCall![0].text).toBe(AUDIO_SCRIPT.hungry_hint);
-  tap("Яркий мячик");
+  expect(screen.getByRole("img", { name: "Яркий мячик" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Яркий мячик" })).toBeNull();
   expect(child().stats.wantsBought).toBe(1);
   tap("Дела");
   expect(button("Собери урожай").disabled).toBe(false);

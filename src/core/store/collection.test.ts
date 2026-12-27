@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it } from "vitest";
 import { coins } from "../economy";
-import { extras, priceFor } from "../data/catalog";
+import { dreamIds, extras, priceFor } from "../data/catalog";
 import { stickers } from "./collection";
 import { useGame } from "./index";
 
@@ -139,5 +139,20 @@ it("версия 1 восстанавливает достижения по ис
   expect(child()).toMatchObject({
     equipped: [], completedDreams: ["dream_swing"],
     stickers: ["sticker_coin", "sticker_three", "sticker_save", "sticker_story", "sticker_dream"],
+  });
+});
+
+it("все три мечты и остаток копилки восстанавливаются из localStorage", async () => {
+  useGame.setState({ profiles: [{ ...child(), piggyBank: coins(91) }] });
+  for (const id of dreamIds) {
+    game().chooseDream(id);
+    expect(game().claimDream()).toBe(true);
+  }
+  const saved = localStorage.getItem("fox-coin-kids")!;
+  useGame.setState(useGame.getInitialState(), true);
+  localStorage.setItem("fox-coin-kids", saved);
+  await useGame.persist.rehydrate();
+  expect(child()).toMatchObject({
+    completedDreams: dreamIds, piggyBank: coins(1), selectedDreamId: null,
   });
 });

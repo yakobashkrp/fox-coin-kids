@@ -39,7 +39,6 @@ function Scooter() {
       <path d="M80 33L93 29M122 22L135 18" stroke="#4ce1d5" strokeWidth="6" />
       <circle cx="107" cy="30" r="10" fill="#ffae28" />
       <circle cx="105" cy="27" r="5" fill="#ffef83" />
-      <path d="M29 91H57M41 74H80M62 59H78" stroke="white" strokeWidth="7" />
     </>
   );
 }
@@ -172,32 +171,119 @@ function Treehouse() {
   );
 }
 
+function Bike() {
+  return (
+    <g fill="none" stroke="#36406d" strokeWidth="4">
+      {[36, 124].map(x => (
+        <g key={x} transform={`translate(${x} 110)`}>
+          <g className="bike-wheel">
+            <circle r="30" strokeWidth="9" fill="#ecffff" fillOpacity=".55" />
+            <circle r="26" stroke="#fff9cf" strokeWidth="3" />
+            {[0, 30, 60, 90, 120, 150].map(a =>
+              <path key={a} transform={`rotate(${a})`} d="M0 -24V24" stroke="#75afcc" strokeWidth="1.7" />
+            )}
+            <path d="M-27 -13Q-20 -27 -7 -29" stroke="#858baf" strokeWidth="3" />
+            <circle cx="17" cy="-10" r="4" fill="#ffbe22" stroke="none" />
+          </g>
+        </g>
+      ))}
+      <g className="dream-detail">
+        <path d="M36 110L59 70Q83 89 111 69L77 110H36M77 110L50 49M124 110L101 38" strokeWidth="10" />
+        <path d="M36 110L59 70Q83 89 111 69L77 110H36M77 110L50 49M124 110L101 38" stroke="#ff505c" strokeWidth="6" />
+        <path d="M65 72Q84 83 102 72M47 109H65" stroke="#ffc671" strokeWidth="3" />
+        <path d="M38 42Q30 43 37 53Q44 59 65 50Q70 43 57 43Z" fill="#2fcbb9" />
+        <path d="M40 46H50" stroke="#aeffdd" strokeWidth="3" />
+        <path d="M106 49Q109 31 97 31H87" strokeWidth="7" />
+        <path d="M84 31H94" stroke="#18b7ba" strokeWidth="9" />
+        <circle cx="36" cy="110" r="5" fill="#ffce32" />
+        <circle cx="124" cy="110" r="5" fill="#ffce32" />
+        <circle cx="77" cy="110" r="12" fill="#ffcc39" />
+        <path d="M77 110L85 125H95" strokeWidth="5" />
+      </g>
+      <g className="dream-trim">
+        <path d="M113 42H148L143 65Q129 72 118 65Z" fill="#ffb736" />
+        <path d="M117 49H145M120 58H142M127 47V63M136 47V63" stroke="#fff19c" strokeWidth="3" />
+        <path d="M115 33Q120 21 125 33Z" fill="#ffce32" strokeWidth="3" />
+        <path d="M118 35H107" />
+        <path d="M130 37Q114 26 125 22Q130 18 132 26Q139 16 144 24Q148 30 130 37Z" fill="#ff6489" strokeWidth="2" />
+      </g>
+    </g>
+  );
+}
+
+function Rocket() {
+  return (
+    <g stroke="#403e7a" strokeWidth="4">
+      <path d="M23 144L31 131H129L137 144Z" fill="#5376be" />
+      <path d="M36 136H124" stroke="#9cf6ff" />
+      <g className="rocket-smoke" opacity="0" fill="#fff" stroke="none">
+        {[40, 55, 75, 96, 119].map(x => <circle key={x} cx={x} cy={132 - x % 11} r={9 + x % 7} />)}
+      </g>
+      <g className="rocket-body">
+        <g className="rocket-fire" opacity="0" stroke="none">
+          <path d="M64 118Q60 137 80 157Q100 137 96 118Z" fill="#ff7045" />
+          <path d="M72 119L80 145 88 119Z" fill="#ffed4e" />
+        </g>
+        <path d="M65 106H95L101 124H59Z" fill="#6489be" />
+        <path d="M58 72Q24 85 33 131L65 105M102 72Q136 85 127 131L95 105" fill="#ff4966" />
+        <path d="M54 84Q41 95 40 107M107 84L115 93" stroke="#ffad89" fill="none" />
+        <path d="M57 110Q35 46 80 7Q125 46 103 110Z" fill="#fff9e6" />
+        <g className="dream-detail">
+          <path d="M87 21Q107 62 88 108H101Q117 59 87 21" fill="#addbf3" stroke="none" />
+          <path d="M56 40Q64 20 80 7Q96 20 104 40Q79 33 56 40Z" fill="#ff4663" />
+          <path d="M69 29L78 19" stroke="#ffb28d" />
+          <circle cx="80" cy="66" r="21" fill="#ffbd31" />
+          <circle cx="80" cy="66" r="15" fill="#219cdb" />
+          <path d="M68 68Q68 54 82 54Q96 54 90 64Z" fill="#66edf1" stroke="none" />
+          <path d="M72 64L78 59" stroke="white" />
+        </g>
+        <g className="dream-trim">
+          <rect x="54" y="96" width="52" height="15" rx="7" fill="#6950bd" />
+          {[66, 80, 94].map(x => <circle className="rocket-light" key={x} cx={x} cy="103" r="4" fill="#fff164" stroke="none" />)}
+        </g>
+      </g>
+    </g>
+  );
+}
+
+function Castle() {
+  return (
+    <g stroke="#713d79" strokeWidth="3.5">
+      {[80, 33, 127].map(x => (
+        <g key={x} transform={`translate(${x} ${x === 80 ? 5 : 34})`}>
+          <path d="M0 25V1" />
+          <path className="castle-flag" fill="#ff466a" strokeWidth="2" d="M0 1Q9 -2 16 2L28 1 22 8 28 14Q20 17 12 13L0 14Z" />
+          <path fill="#ffdb98" d="M-19 52H19V108H-19Z" />
+          <path fill="#ef9978" stroke="none" d="M6 57H17V106H6Z" />
+          <path fill="#9362e9" d="M-28 56Q-10 38 0 19Q10 38 28 56Z" />
+          <path fill="#5b4ac4" stroke="none" d="M0 24L7 54H23Z" />
+          <path d="M-15 49L-5 36" stroke="#ffd6ff" />
+          <g className="dream-detail">
+            <rect x="-26" y="55" width="52" height="8" rx="4" fill="#ffad41" />
+            <path d="M-6 85V74Q0 62 6 74V85Z" fill="#5b4083" />
+            <path d="M-2 80V75" stroke="#fff277" />
+            <path d="M-16 91H-10M10 98H15" stroke="#dd8267" />
+          </g>
+        </g>
+      ))}
+      <path fill="#ffac77" d="M46 142V92H59V102H73V92H87V102H101V92H114V142Z" />
+      <g className="dream-detail">
+        <path fill="#654082" stroke="#fff2b4" strokeWidth="5" d="M64 142V126A16 16 0 0 1 96 126V142" />
+        <path d="M80 114V140" stroke="#ad73bc" />
+        <circle cx="74" cy="130" r="2.6" fill="#ffcf30" stroke="none" />
+      </g>
+      <g className="dream-trim">
+        <path d="M8 143Q3 130 16 131Q26 110 36 131Q52 124 53 143ZM108 143Q107 125 122 131Q135 111 144 131Q157 130 154 143Z" fill="#53cd96" />
+        <path d="M19 136H22M132 133H135" stroke="#fcff90" strokeWidth="5" />
+      </g>
+    </g>
+  );
+}
+
 const pictures = {
-  dream_bike: () => <g fill="none" strokeWidth="8">
-    {[37,123].map(x => <circle key={x} cx={x} cy="110" r="30" stroke="#33456d" fill="#fff" fillOpacity=".55"/>)}
-    <path stroke="#ed4553" d="M37 110L58 68H109L76 110H37M76 110L51 51M123 110L101 39"/>
-    <path stroke="#354163" d="M39 50H63M98 39H117M76 110L85 122H94"/>
-    <circle cx="76" cy="110" r="10" fill="#ffc633"/>
-  </g>,
-  dream_rocket: () => <g transform="rotate(24 80 80)">
-    <path fill="#ff882c" d="M61 102Q51 127 80 156Q107 126 99 102Z"/>
-    <path fill="#fff452" d="M69 103L80 140 91 103Z"/>
-    <path fill="#ea3f53" d="M80 50Q25 72 30 128L80 97 130 128Q135 72 80 50"/>
-    <path fill="#fff9e2" stroke="#5464ac" strokeWidth="5" d="M59 109Q37 47 80 6Q123 47 101 109Z"/>
-    <path fill="#f84451" d="M58 39Q65 21 80 7Q94 20 102 39Z"/>
-    <circle cx="80" cy="65" r="16" fill="#5dddfc" stroke="#4663aa" strokeWidth="6"/>
-    <path stroke="white" strokeWidth="5" d="M72 64L78 58"/>
-  </g>,
-  dream_castle: () => <>
-    <path fill="#ff5076" d="M78 8H119L108 17 119 26H82V45H78Z"/>
-    {[80,33,127].map(x => <g key={x} transform={`translate(${x} ${x===80?30:57})`}>
-      <path fill="#ffcc80" stroke="#c06842" strokeWidth="4" d="M-20 35H20V85H-20Z"/>
-      <path fill="#8854cf" d="M-29 38L0 -3 29 38Z"/>
-      <rect x="-6" y="46" width="12" height="21" rx="6" fill="#804878"/>
-    </g>)}
-    <path fill="#ff9964" d="M46 142V91H60V101H73V91H87V101H100V91H114V142Z"/>
-    <path fill="#894771" d="M65 142V124A15 15 0 0 1 95 124V142Z"/>
-  </>,
+  dream_bike: Bike,
+  dream_rocket: Rocket,
+  dream_castle: Castle,
   dream_scooter: Scooter,
   dream_swing: Swing,
   dream_treehouse: Treehouse,
