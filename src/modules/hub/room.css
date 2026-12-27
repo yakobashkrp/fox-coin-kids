@@ -1,4 +1,7 @@
 .room {
+  overflow: hidden;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
   --toy: clamp(64px, 6.4vw, 110px);
   --wood: clamp(116px, 15vw, 29dvh);
   --floor: 39%;
@@ -16,12 +19,17 @@
   pointer-events: none;
   z-index: 0;
 }
-.room-floor :is(.rug, .decor_rug) {
+.room .room-floor > :is(.rug, .decor_rug) {
+  position: absolute;
+  inset: auto;
   top: 7%;
-  left: 57%;
+  left: 59%;
   translate: -50%;
   width: min(52%, 100dvh);
   height: min(40%, 155px);
+  max-width: 74%;
+  max-height: 40%;
+  z-index: 0;
 }
 .room .hud-button {
   width: clamp(68px, 9vmin, 80px);
@@ -53,16 +61,29 @@
 .garland, .play-row, .dream-spot, .bonus-chest {
   position: absolute;
 }
-.room-window > svg, .room-cabinet > svg, .room-shelf > svg, .garland > svg {
+/* Размер рисунка задаёт только его слот, даже если SVG имеет width и height 100%. */
+.room :is(.room-window, .room-cabinet, .room-shelf, .garland, .interior, .decoration) > svg {
+  display: block;
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+.room .interior {
+  position: absolute;
+  display: block;
+  contain: size layout paint;
+  pointer-events: none;
 }
 .room-window > svg, .room-cabinet > svg, .room-shelf > svg, .decor_rug {
   filter: drop-shadow(0 5px 2px #923e2929);
 }
-.room-window {
+.room > .room-window {
   left: calc(var(--tree-width) + 2vw);
   width: max(224px, 22vw);
+  max-width: 32%;
+  max-height: 28%;
   top: max(16%, 81px);
   height: calc(44% - max(16%, 81px));
 }
@@ -128,24 +149,43 @@
   .twinkle, .flutter { animation: none; }
   .drift { animation-play-state: paused; }
 }
-.room-shelf, .room-cabinet {
+.room > :is(.room-shelf, .room-cabinet) {
   z-index: 1;
   width: var(--wood);
+  max-width: 30%;
   right: 1%;
 }
-.room-shelf { top: max(17%, 108px); height: max(64px, min(10dvh, 9vw)); }
-.room-cabinet { bottom: var(--base); aspect-ratio: 240/190; }
-.decor_flower { width: 38%; height: 52%; bottom: 54%; left: 2%; }
-.room .room-lamp {
+.room-shelf { top: max(17%, 108px); height: max(64px, min(10dvh, 9vw)); max-height: 18%; }
+.room-cabinet { bottom: var(--base); height: calc(var(--wood) * 190 / 240); max-height: 28%; }
+/* Крышка начинается на y=84 из 190. Оставляем зазор даже при ширине тумбы 112px. */
+.room .room-cabinet > .decor_flower {
+  inset: auto auto 54% 2%;
+  width: 38%;
+  height: 44%;
+  max-width: 38%;
+  max-height: 44%;
+}
+.room .room-cabinet > .room-lamp {
   position: absolute;
   pointer-events: auto;
   right: 0;
-  bottom: 54%;
-  width: max(64px, 52%);
-  aspect-ratio: 1;
+  bottom: 51%;
+  width: max(64px, 50%);
+  height: max(64px, 60%);
+  max-width: 58%;
+  max-height: 74%;
+  padding: 0;
   border-radius: 40%;
 }
-.decor_lamp { inset: 0; transition: filter .35s; }
+.room .room-lamp > .decor_lamp {
+  inset: auto 4% 0 auto;
+  width: 92%;
+  height: auto;
+  aspect-ratio: 120 / 110;
+  max-width: 92%;
+  max-height: 100%;
+  transition: filter .35s;
+}
 .room-lamp[aria-pressed=true] .decor_lamp {
   filter: brightness(1.18) drop-shadow(0 0 9px #ffec70) drop-shadow(0 0 18px #ffba45);
 }
@@ -161,11 +201,19 @@
   place-items: end center;
 }
 .want_helicopter > svg { width: 85%; height: 85%; translate: 0 14%; }
-.decor_picture {
-  right: calc(3% + var(--wood));
-  top: max(16%, 90px);
-  width: min(10vw, 18dvh);
-  height: min(10vw, 18dvh);
+.room > .interior.decor_picture {
+  --frame: min(11vw, 18dvh, 120px);
+  inset: max(17%, 90px) calc(3% + var(--wood)) auto auto;
+  width: var(--frame);
+  height: auto;
+  aspect-ratio: 120 / 110;
+  max-width: var(--frame);
+  max-height: calc(var(--frame) * 110 / 120);
+  overflow: hidden;
+}
+.room > .decor_picture > svg {
+  max-width: var(--frame);
+  max-height: calc(var(--frame) * 110 / 120);
 }
 .need_umbrella {
   width: min(10vw, 21dvh);
@@ -264,14 +312,18 @@ main.room button:focus-visible { outline: 3px solid #82451f; outline-offset: 2px
     --middle: calc(var(--floor) - 21%);
   }
   .room .tim { left: 50%; width: min(31%, 17dvh); bottom: calc(var(--base) - 2%); }
-  .room-window { top: 17%; left: auto; right: 1%; width: 64%; height: 22.5%; }
-  .room-shelf { top: max(16%, 106px); left: 2%; width: 29%; }
-  .decor_picture { top: max(25%, 176px); left: 6%; width: 21%; height: 10%; }
+  .room > .room-window { top: 17%; left: auto; right: 1%; width: 64%; max-width: 64%; height: 22.5%; }
+  .room > .room-shelf { top: max(16%, 106px); left: 2%; right: auto; width: 29%; height: 64px; }
+  .room > .interior.decor_picture {
+    --frame: min(20vw, 10dvh, 76px);
+    inset: calc(max(16%, 106px) + 72px) auto auto 16.5%;
+    translate: -50%;
+  }
   .garland { inset: max(10%, 82px) 4% auto; height: 5%; }
   .dream_bike { bottom: var(--middle); left: 3%; }
   .dream_rocket { bottom: var(--middle); left: 50%; translate: -50%; right: auto; }
   .need_umbrella { bottom: var(--middle); right: 4%; width: min(22vw, 11dvh); }
-  .room-floor :is(.rug, .decor_rug) { left: 50%; width: 74%; height: 25%; }
+  .room .room-floor > :is(.rug, .decor_rug) { left: 50%; width: 74%; height: 25%; }
   .room nav { bottom: 3%; }
   .room nav .tile { width: clamp(64px, min(23vw, 11dvh), 150px); }
 }
