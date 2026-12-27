@@ -112,3 +112,32 @@ it("удаление сохраняет активный профиль, уни�
   expect(game().profiles).toHaveLength(1);
   expect(child().avatarId).toBe("🐻");
 });
+
+it("переход на режим малыша сохраняет суммы и профили из localStorage v5", async () => {
+  game().finish("harvest");
+  game().buy("food_apple", coins(1));
+  game().addProfile("Саша", "senior", "🐼");
+  game().finish("kitchen");
+  game().move(coins(0, 1), "deposit");
+  game().addBonus(5);
+  const profiles = game().profiles;
+  const saved = JSON.stringify({ version: 5, state: { profiles, active: 1 } });
+  useGame.setState(useGame.getInitialState(), true);
+  localStorage.setItem("fox-coin-kids", saved);
+  await useGame.persist.rehydrate();
+  expect(game().profiles).toEqual(profiles);
+  expect(game().active).toBe(1);
+  game().setAgeMode("toddler");
+  await useGame.persist.rehydrate();
+  expect(child()).toMatchObject({
+    ageMode: "toddler", wallet: coins(7), piggyBank: coins(2), pendingBonus: coins(5),
+    stats: profiles[1].stats, shoppingList: { items: [], checked: [] },
+  });
+  game().setAgeMode("junior");
+  expect(child().wallet).toEqual(coins(7));
+  game().setAgeMode("senior");
+  expect(child().ageMode).toBe("senior");
+  game().addProfile("Маша", "toddler", "🐰");
+  expect(child()).toMatchObject({ ageMode: "toddler", wallet: coins(2) });
+  expect(game().profiles[0]).toEqual(profiles[0]);
+});

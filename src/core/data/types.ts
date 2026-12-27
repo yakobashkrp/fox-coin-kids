@@ -6,7 +6,16 @@ import type { ShoppingList } from "../economy/shopping";
 
 export type TreeDecoration = Ornament | "branchStar";
 
-export type AgeMode = "junior" | "senior";
+export const ageLabels = {
+  toddler: "Малыш (2–3 года)",
+  junior: "Младший (4–5 лет)",
+  senior: "Старший (5–6+ лет)",
+} as const;
+export type AgeMode = keyof typeof ageLabels;
+
+export function readAgeMode(value: unknown): AgeMode {
+  return value === "toddler" || value === "senior" ? value : "junior";
+}
 export type CoinDenomination = 1 | 2 | 5;
 export type ItemCategory = "need" | "want" | "dream";
 

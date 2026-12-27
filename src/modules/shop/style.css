@@ -544,3 +544,20 @@
   .extras button { height: 100%; }
   .extras button:last-child { grid-column: 1/-1; width: 48%; justify-self: center; }
 }
+.shop[data-toddler="true"] .extras {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.shop[data-toddler="true"] .extras button {
+  width: min(29vw, 42dvh);
+  height: min(92%, 34vw);
+}
+.shop[data-toddler="true"] .extras button:disabled { opacity: .65; }
+@media (orientation: portrait) {
+  .shop[data-toddler="true"] .extras { flex-direction: column; }
+  .shop[data-toddler="true"] .extras button {
+    width: min(72vw, 320px);
+    height: 30%;
+  }
+}

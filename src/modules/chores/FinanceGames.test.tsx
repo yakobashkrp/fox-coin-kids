@@ -28,6 +28,7 @@ it.each([false, true])("три раунда весов дают одну наг�
   vi.spyOn(Math, "random").mockReturnValue(0);
   if (senior) useGame.getState().setAgeMode("senior");
   render(<Workshop home={vi.fn()} idle={false} />);
+  fireEvent.click(screen.getByRole("tab", { name: "Учимся" }));
   fireEvent.click(screen.getByLabelText("Весы"));
   const add = (n: number) => fireEvent.click(screen.getByLabelText("Добавить " + n));
   add(3);
@@ -44,6 +45,7 @@ it("мемори закрывает разные картинки и засчи�
   vi.useFakeTimers();
   vi.spyOn(Math, "random").mockReturnValue(.999);
   render(<Workshop home={vi.fn()} idle={false} />);
+  fireEvent.click(screen.getByRole("tab", { name: "Учимся" }));
   fireEvent.click(screen.getByLabelText("Кладовая памяти"));
   const flip = (n: number) => fireEvent.click(screen.getByLabelText("Карточка " + n));
   flip(1);
@@ -61,6 +63,7 @@ it("корзины принимают тап сразу после ошибки"
   vi.useFakeTimers();
   vi.spyOn(Math, "random").mockReturnValue(.999);
   render(<Workshop home={vi.fn()} idle={false} />);
+  fireEvent.click(screen.getByRole("tab", { name: "Учимся" }));
   fireEvent.click(screen.getByLabelText("Нужно или Хочу?"));
   fireEvent.click(screen.getByLabelText("Хочу"));
   for (const label of ["Нужно", "Хочу", "Хочу", "Нужно"]) {
@@ -76,9 +79,11 @@ it("старшие игры скрыты у младших, ошибка и дв
   const { container } = render(<Workshop home={vi.fn()} idle={false} />);
   const tap = (name: string) => fireEvent.click(screen.getByLabelText(name));
   const advance = () => act(() => vi.advanceTimersByTime(600));
-  expect(container.querySelectorAll(".cards button")).toHaveLength(7);
+  expect(container.querySelectorAll(".cards button")).toHaveLength(4);
+  tap("Учимся");
+  expect(container.querySelectorAll(".cards button")).toHaveLength(3);
   act(() => useGame.getState().addProfile("Тим", "senior", "🦊"));
-  expect(container.querySelectorAll(".cards button")).toHaveLength(10);
+  expect(container.querySelectorAll(".cards button")).toHaveLength(6);
   tap("Я — кассир!");
   tap("Положить монету 5");
   tap("Отдать сдачу");

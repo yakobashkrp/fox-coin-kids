@@ -2,7 +2,7 @@ import { seasons, lighting } from "../data/room";
 import { dilemmas } from "../data/dilemmas";
 import { prices } from "../economy/tree";
 import { checkPurchase, newList, restoreList } from "../economy/shopping";
-import type { TreeDecoration } from "../data/types";
+import { readAgeMode, type TreeDecoration } from "../data/types";
 import { collect, equip, restoreCollection, toggle } from "./collection";
 import { isBigDream, isExtra, type Extra } from "../data/catalog";
 import { create } from "zustand";
@@ -476,6 +476,7 @@ export const useGame = create<Game>()(
           ? old.profiles.map(child => {
               const restored = restoreCollection({
                 ...child,
+                ageMode: readAgeMode(child.ageMode),
                 ...restoreTree(child),
                 withdrewSinceSleep: child.withdrewSinceSleep === true,
                 growthNotice: child.growthNotice === true,

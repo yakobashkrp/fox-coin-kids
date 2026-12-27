@@ -11,9 +11,10 @@ import { Star } from "../../components/ui/ItemIcon";
 import { CashierGame, CoinExchangeGame, BestDealGame } from "./FinanceGames";
 import { Register, Scales } from "./FinanceArt";
 import { HarvestGame, TidyGame, KitchenGame } from "./Games";
-import { Bin, Pie } from "./Art";
+import { Bin, Pie, Pizza } from "./Art";
 import { Fir } from "../../components/ui/Fir";
 import { TreeGame } from "./TreeGame";
+import { ToddlerGame } from "./ToddlerGames";
 import "./style.css";
 
 const games = {
@@ -49,8 +50,15 @@ const games = {
   packing: { label: "Нужно или Хочу?", Game: PackingGame, image: <BasketArt /> },
 };
 type Task = keyof typeof games;
+const groups = {
+  Дела: ["harvest", "tidy", "kitchen", "tree"],
+  Учимся: ["balance", "memory", "packing", "cashier", "exchange", "deal"],
+} as const satisfies Record<string, readonly Task[]>;
+type Group = keyof typeof groups;
+
 export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
   const child = useGame((s) => s.profiles[s.active]);
+  const [group, setGroup] = useState<Group>("Дела");
   const [task, select] = useState<Task | null>(null);
   const [won, celebrate] = useState(false);
   useDeferSleep(won);
@@ -60,7 +68,9 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   const senior = child.ageMode === "senior";
-  const Game = task && (senior || !isAdvanced(task)) && games[task].Game;
+  const toddler = child.ageMode === "toddler";
+  const available = groups[group].filter(key => child.ageMode !== "junior" || !isAdvanced(key));
+  const Game = task && available.includes(task) && games[task].Game;
   function win() {
     if (!task || locked.current) return;
     locked.current = true;
@@ -72,7 +82,8 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
     celebrate(true);
     useGame.getState().finish(task);
     playSfx("victory");
-    if (task === "tree") audio.speak("tree_won");
+    if (toddler) audio.speak("toddler_won");
+    else if (task === "tree") audio.speak("tree_won");
     else if (isAdvanced(task)) audio.enqueue({ key: "chore_done" });
     else audio.speak("chore_done");
     timer.current = window.setTimeout(() => {
@@ -83,7 +94,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
   }
   return (
     <main
-      className="workshop relative h-dvh overflow-hidden select-none"
+      className="workshop relative h-dvh overflow-hidden select-none touch-none"
       data-game={task ?? "menu"}
     >
       <header>
@@ -100,6 +111,19 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
             />
           </svg>
         </button>
+        {!Game && <div className="workshop-tabs" role="tablist" aria-label="Мастерская">
+          {(Object.keys(groups) as Group[]).map(name => (
+            <button key={name} role="tab" aria-label={name} aria-selected={group === name}
+              aria-controls="workshop-games" id={`tab-${name}`} className="focus:outline-none"
+              onClick={() => {
+                setGroup(name);
+                playSfx("tap");
+                audio.speak(name === "Учимся" ? "toddler_learn" : "toddler_chores");
+              }}>
+              {name === "Дела" ? <Icon id="Дела" /> : <Icon id="Альбом" />}
+            </button>
+          ))}
+        </div>}
         <div className="pill" aria-label="Кошелёк">
           <div ref={wallet}>
             <Icon id="coin" />
@@ -107,48 +131,56 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
           {total(child.wallet)}
         </div>
       </header>
-      {Game ? (
+      {Game && toddler && task ? (
+        <ToddlerGame key={child.id + task} task={task} idle={idle} win={win} />
+      ) : Game ? (
         <Game key={child.id + child.ageMode} senior={senior} idle={idle} win={win} />
       ) : (
-        <section className="choices" data-senior={senior}>
-          <div className="cards">
-            {(Object.keys(games) as Task[])
-              .filter((key) => senior || !isAdvanced(key))
-              .map((key) => (
-                <motion.button
-                  key={key}
-                  className={`tile focus:outline-none ${idle && key === "harvest" ? "pulse" : ""}`}
-                  whileTap={{ scale: 0.95 }}
-                  aria-label={games[key].label}
-                  onClick={() => {
-                    select(key);
-                    playSfx("tap");
-                    if (key === "tree" && senior) audio.speak("tree_budget");
-                    else if (key === "balance" && senior) audio.speak("balance_sum");
-                    else if (key === "memory" && senior) audio.speak("memory_sum");
-                    else if (key === "packing" && senior) audio.speak("packing_rain");
-                    else if (key !== "kitchen")
-                      audio.speak(isAdvanced(key) ? `chore_start_${key}` : `${key}_intro`);
-                  }}
-                >
-                  {games[key].image}
-                  {isAdvanced(key) && (
-                    <>
-                      <svg
-                        className="advanced-star"
-                        viewBox="0 0 100 100"
-                        aria-hidden
-                      >
-                        <Star />
-                      </svg>
-                      <span className="reward-tag">
-                        <Icon id="coin" />
-                        {total(reward(child.ageMode, key))}
-                      </span>
-                    </>
-                  )}
-                </motion.button>
-              ))}
+        <section className="choices" data-senior={senior} role="tabpanel"
+          id="workshop-games" aria-labelledby={`tab-${group}`}>
+          <div className="cards" data-count={available.length}>
+            {available.map((key) => (
+              <motion.button
+                key={key}
+                className={`tile focus:outline-none ${idle && key === available[0] ? "pulse" : ""}`}
+                whileTap={{ scale: 0.95 }}
+                aria-label={toddler && key === "kitchen" ? "Пицца" : games[key].label}
+                onClick={() => {
+                  select(key);
+                  playSfx("tap");
+                  if (toddler) {
+                    if (key === "harvest" || key === "tidy" || key === "kitchen" || key === "tree" || key === "memory")
+                      audio.speak(`toddler_${key}`);
+                    return;
+                  }
+                  if (key === "tree" && senior) audio.speak("tree_budget");
+                  else if (key === "balance" && senior) audio.speak("balance_sum");
+                  else if (key === "memory" && senior) audio.speak("memory_sum");
+                  else if (key === "packing" && senior) audio.speak("packing_rain");
+                  else if (key !== "kitchen")
+                    audio.speak(isAdvanced(key) ? `chore_start_${key}` : `${key}_intro`);
+                }}
+              >
+                {toddler && key === "kitchen"
+                  ? <Pizza toppings={["tomato", "cheese", "mushroom"]} />
+                  : games[key].image}
+                {senior && isAdvanced(key) && (
+                  <>
+                    <svg
+                      className="advanced-star"
+                      viewBox="0 0 100 100"
+                      aria-hidden
+                    >
+                      <Star />
+                    </svg>
+                    <span className="reward-tag">
+                      <Icon id="coin" />
+                      {total(reward(child.ageMode, key))}
+                    </span>
+                  </>
+                )}
+              </motion.button>
+            ))}
           </div>
         </section>
       )}

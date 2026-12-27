@@ -24,6 +24,35 @@ const tabs = [
 ] as const;
 export type Tab = typeof tabs[number][0];
 
+// Витрины малыша листаются по кругу. Все категории остаются доступны.
+const shelfSize = 3;
+export const littleShelves = tabs.flatMap(([tab]) => {
+  const count = tab === "food" ? shopItems.length : tab === "pets"
+    ? Object.keys(avatars).length : extras.filter(id => id.startsWith(tab)).length;
+  return Array.from({ length: Math.ceil(count / shelfSize) }, (_, page) =>
+    [tab, page * shelfSize] as const);
+});
+
+export function ShelfArrows({ page, setPage }: { page: number; setPage: (page: number) => void }) {
+  return <nav className="shop-tabs">
+    {[-1, 1].map(direction => (
+      <button key={direction} aria-label={direction === 1 ? "Следующая полка" : "Предыдущая полка"}
+        onClick={() => {
+          playSfx("tap");
+          const next = (page + direction + littleShelves.length) % littleShelves.length;
+          setPage(next);
+          const [tab] = littleShelves[next];
+          audio.speak(tab === "food" ? "toddler_shop" : `shop_${tab}`);
+        }}>
+        <svg viewBox="0 0 80 80" aria-hidden>
+          <path d={direction === 1 ? "M29 14L55 40 29 66" : "M51 14L25 40 51 66"}
+            fill="none" stroke="#138676" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
+    ))}
+  </nav>;
+}
+
 export function Tabs({ tab, setTab }: { tab: Tab; setTab: (tab: Tab) => void }) {
   return (
     <nav className="shop-tabs">
@@ -79,21 +108,25 @@ export function Price({ price, paid }: { price: number; paid?: number }) {
 }
 
 export function Display({
+  offset,
   tab,
   child,
   idle,
   choose,
 }: {
+  offset?: number;
   tab: Tab;
   child: ChildProfile;
   idle: boolean;
   choose: (id: ItemId) => void;
 }) {
+  const visible = <T,>(items: T[]) => offset === undefined ? items : items.slice(offset, offset + shelfSize);
   if (tab === "pets") {
-    const next = Object.keys(avatars).find(id => id !== child.avatarId);
+    const pets = visible(Object.entries(avatars));
+    const next = pets.find(([id]) => id !== child.avatarId)?.[0];
     return (
       <section className="shop-display extras pets">
-        {Object.entries(avatars).map(([id, name]) => {
+        {pets.map(([id, name]) => {
           const active = child.avatarId === id;
           return (
             <button key={id} aria-label={name} aria-pressed={active}
@@ -113,7 +146,7 @@ export function Display({
     );
   }
   if (tab !== "food") {
-    const items = extras.filter(id => id.startsWith(tab));
+    const items = visible(extras.filter(id => id.startsWith(tab)));
     const wear = tab === "wear";
     const target = items.find(id => child.ownedItems.includes(id) ||
       canAfford(child.wallet, priceFor(id, child.ageMode)));
@@ -146,9 +179,23 @@ export function Display({
       </section>
     );
   }
-  const target = shopItems.find(
-    (id) => isFood(id) && canAfford(child.wallet, priceFor(id, child.ageMode)),
-  );
+  const items = visible(shopItems);
+  const target = items.find(id => (isFood(id) || !child.ownedItems.includes(id)) &&
+    canAfford(child.wallet, priceFor(id, child.ageMode)));
+  function product(id: ItemId) {
+    const owned = !isFood(id) && child.ownedItems.includes(id);
+    return (
+      <button key={id} aria-label={itemNames[id] + (owned ? ", уже в комнате" : "")}
+        disabled={owned} onClick={() => choose(id)}>
+        <span className={idle && id === target ? "product pulse" : "product"}>
+          <ItemIcon id={id} />
+        </span>
+        {owned ? <span className="owned"><Checkmark /></span>
+          : <Price price={priceFor(id, child.ageMode)} />}
+      </button>
+    );
+  }
+  if (offset !== undefined) return <section className="shop-display extras">{items.map(product)}</section>;
   return (
     <div className="shop-display">
       {[false, true].map((want) => (
@@ -181,32 +228,7 @@ export function Display({
           <div className="goods">
             {shopItems
               .filter((id) => isWant(id) === want)
-              .map((id) => {
-                const owned = !isFood(id) && child.ownedItems.includes(id);
-                return (
-                  <button
-                    key={id}
-                    aria-label={
-                      itemNames[id] + (owned ? ", уже в комнате" : "")
-                    }
-                    disabled={owned}
-                    onClick={() => choose(id)}
-                  >
-                    <span
-                      className={`product ${idle && id === target ? "pulse" : ""}`}
-                    >
-                      <ItemIcon id={id} />
-                    </span>
-                    {owned ? (
-                      <span className="owned">
-                        <Checkmark />
-                      </span>
-                    ) : (
-                      <Price price={priceFor(id, child.ageMode)} />
-                    )}
-                  </button>
-                );
-              })}
+              .map(product)}
           </div>
         </section>
       ))}

@@ -141,6 +141,10 @@ function GameScreen() {
     showRepair(null);
     open(name);
     playSfx("tap");
+    if (child.ageMode === "toddler" && name !== "Копилка") {
+      audio.speak(name === "Дела" ? "toddler_chores" : "toddler_shop");
+      return;
+    }
     audio.speak(
       name === "Дела" && child.ageMode === "senior"
         ? "chores_senior"

@@ -6,7 +6,7 @@ it.each([false, true])("весы со старшим режимом %s дают 
   for (let variant = 0; variant < 12; variant++) {
     const answers = new Set<number>();
     for (let i = 0; i < 3; i++) {
-      const { left, right, options, missing } = balanceRound(senior, i, variant);
+      const { left, right, options, missing } = balanceRound(senior ? "senior" : "junior", i, variant);
       expect(right).toBeGreaterThan(0);
       expect(left).toBeLessThanOrEqual(senior ? 9 : 5);
       expect(options.filter(n => n + right === left)).toEqual([missing]);
@@ -17,7 +17,7 @@ it.each([false, true])("весы со старшим режимом %s дают 
 });
 
 it.each([false, true])("каждая карта имеет одну пару, старшие %s", senior => {
-  const cards = memoryCards(senior);
+  const cards = memoryCards(senior ? "senior" : "junior");
   expect(cards).toHaveLength(senior ? 8 : 6);
   cards.forEach((card, i) => {
     expect(cards.filter((other, j) => i !== j && matches(card, other))).toHaveLength(1);

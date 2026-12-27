@@ -9,6 +9,7 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { audio } from "../../core/audio";
 import { AUDIO_SCRIPT, variants } from "../../core/data/script";
+import { isFood, isWant, priceFor, shopItems } from "../../core/data/catalog";
 import { coins } from "../../core/economy";
 import { useGame } from "../../core/store";
 import { Hub } from "../hub";
@@ -246,4 +247,29 @@ it("гирлянда за 12 монет оплачивается стопкам�
   expect(screen.queryByLabelText("Новые наклейки")).toBeNull();
   tap("Домой");
   expect(button("Магазин")).toBeTruthy();
+});
+
+it("малыш покупает еду и игрушки за одну-две монеты без бонуса за список", () => {
+  for (const id of shopItems.filter(id => isFood(id) || isWant(id))) {
+    expect([1, 2]).toContain(priceFor(id, "toddler"));
+  }
+  useGame.getState().setAgeMode("toddler");
+  useGame.getState().finish("tree");
+  render(<Hub />);
+  tap("Магазин");
+  expect(screen.queryByLabelText("Список от зверька")).toBeNull();
+  expect(document.querySelectorAll(".shop-display button")).toHaveLength(3);
+  tap("Хрустящее яблоко");
+  tap("Положить монету 1");
+  tap("Оплатить");
+  advance(600);
+  tap("Следующая полка");
+  tap("Яркий мячик");
+  tap("Положить монету 1");
+  tap("Положить монету 1");
+  tap("Оплатить");
+  tap("Оплатить");
+  expect(child().wallet).toEqual(coins());
+  expect(child().ownedItems).toContain("want_ball");
+  expect(child().shoppingList.items).toEqual([]);
 });

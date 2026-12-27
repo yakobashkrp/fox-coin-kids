@@ -2,6 +2,23 @@ export type Speaker = "fox" | "shopkeeper" | "customer";
 type Speech = { text: string; ttsText?: string; speaker?: Speaker };
 
 export const AUDIO_SCRIPT = {
+  toddler_harvest: "Нажми на плоды. Прыг в корзинку!",
+  toddler_tidy: "Нажми на игрушку. Прыг в коробку!",
+  toddler_kitchen: "Делаем пиццу! Выбери начинку.",
+  toddler_tree: "Выбери игрушку для ёлочки!",
+  toddler_balance: "Где больше яблочек?",
+  toddler_memory: "Найди две одинаковые картинки!",
+  toddler_winter: "Чем укутать шею зимой?",
+  toddler_lunch: "Что съедим на обед?",
+  toddler_rain: "Что укроет от дождя?",
+  toddler_retry: "Давай вместе! Смотри, вот здесь!",
+  toddler_won: "Ура! Получилось! Лови монетку!",
+  toddler_cashier: "Положи в кассу одну монетку!",
+  toddler_exchange: "Где столько же монеток?",
+  toddler_deal: "Где меньше монеток?",
+  toddler_shop: "Что купим?",
+  toddler_learn: "Давай учиться!",
+  toddler_chores: "Выбери игру!",
   goat_hello: "Ме-е-е! Привет! Попрыгаем вместе?",
   goat_horns: "Смотри, какие у меня рожки! Как два месяца!",
   goat_grass: "Ме-е-е! А ты любишь щекотать нос травинкой?",

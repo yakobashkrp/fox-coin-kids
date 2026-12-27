@@ -5,7 +5,7 @@ import { coins, credit } from "./";
 export type ShoppingList = { items: ItemId[]; checked: ItemId[] };
 // Зонтик можно получить и в истории.
 const assortment: readonly ItemId[] = shopItems.filter(id => id !== "need_umbrella");
-const count = (mode: AgeMode) => mode === "junior" ? 2 : 3;
+const count = (mode: AgeMode) => ({ toddler: 0, junior: 2, senior: 3 })[mode];
 
 export function newList(mode: AgeMode, owned: string[], after?: ItemId): ShoppingList {
   const start = after ? assortment.indexOf(after) + 1 : 0;

@@ -142,6 +142,7 @@ export function Checkout({
 
   const move: Move = (value, fromTray, start) => {
     if (locked.current || !(fromTray ? tray : paid)[value]) return;
+    if (child.ageMode === "toddler" && fromTray && ready) return;
     const coin = changeFor(value);
     const next = fromTray ? credit(paid, coin) : debit(paid, coin);
     flight.current = {
@@ -215,7 +216,7 @@ export function Checkout({
         <div className="pay-pad">
           <Counter
             paid={receipt ? coins() : paid}
-            slots={receipt ? 0 : child.ageMode === "junior" ? Math.min(price, 5) : 1}
+            slots={receipt ? 0 : child.ageMode !== "senior" ? Math.min(price, 5) : 1}
             hint={overpaid}
             disabled={!!receipt}
             move={move}
@@ -266,13 +267,13 @@ export function Checkout({
           </span>
         </button>
         <section className="tray" aria-label="Лоток">
-          {coinStacks(tray).map((stack, i) => (
+          {coinStacks(tray, child.ageMode === "toddler" ? 2 : 5).map((stack, i) => (
             <Money
               key={i}
               index={i}
               stack={stack}
               inTray
-              disabled={!!receipt}
+              disabled={!!receipt || (child.ageMode === "toddler" && ready)}
               pulse={hint && !overpaid && i === 0}
               move={move}
             />

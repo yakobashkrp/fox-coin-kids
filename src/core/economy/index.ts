@@ -12,9 +12,10 @@ export function isAdvanced(task: Task): task is AdvancedTask {
   return task === "cashier" || task === "exchange" || task === "deal";
 }
 export function reward(mode: AgeMode, task: Task) {
+  if (mode === "toddler") return coins(1);
   if (isAdvanced(task))
-    return mode === "junior" ? coins() : coins(task === "cashier" ? 1 : 0, 2);
-  return mode === "junior"
+    return mode !== "senior" ? coins() : coins(task === "cashier" ? 1 : 0, 2);
+  return mode !== "senior"
     ? coins(task === "kitchen" ? 3 : 2)
     : { balance: coins(0, 2), memory: coins(0, 2), packing: coins(0, 2),
         tree: coins(0, 2), harvest: coins(1, 1), tidy: coins(0, 2), kitchen: coins(0, 0, 1) }[
@@ -39,7 +40,7 @@ export function hasRedundantCoins(paid: WalletCoins, price: number) {
   return smallest !== undefined && change >= smallest;
 }
 export function paymentReady(mode: AgeMode, paid: WalletCoins, price: number) {
-  return mode === "junior"
+  return mode !== "senior"
     ? total(paid) === amount(price) && paid[2] === 0 && paid[5] === 0
     : canAfford(paid, price) && !hasRedundantCoins(paid, price);
 }
@@ -78,7 +79,7 @@ export function changeFor(value: number) {
   return coins(rest % 2, Math.floor(rest / 2), Math.floor(value / 5));
 }
 export function coinsFor(mode: AgeMode, value: number) {
-  return mode === "junior" ? coins(amount(value)) : changeFor(value);
+  return mode !== "senior" ? coins(amount(value)) : changeFor(value);
 }
 
 export function payDream(
@@ -92,7 +93,7 @@ export function payDream(
   return { wallet: credit(wallet, change), piggyBank: coins() };
 }
 function checkMode(mode: AgeMode, c: WalletCoins) {
-  if (mode === "junior" && (c[2] !== 0 || c[5] !== 0))
+  if (mode !== "senior" && (c[2] !== 0 || c[5] !== 0))
     throw new RangeError("Только единички");
 }
 export function pay(
@@ -121,7 +122,7 @@ export function transfer(
   checkMode(mode, bank);
   if (direction === "deposit")
     return { wallet: debit(w, c), piggyBank: credit(bank, c) };
-  if (mode === "junior") throw new RangeError("Возврат доступен старшим");
+  if (mode !== "senior") throw new RangeError("Возврат доступен старшим");
   return { wallet: credit(w, c), piggyBank: debit(bank, c) };
 }
 

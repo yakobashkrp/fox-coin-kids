@@ -22,7 +22,7 @@ function shuffle<T>(items: readonly T[]) {
   return copy;
 }
 
-function useTurn() {
+export function useTurn() {
   const timer = useRef(0);
   const [busy, setBusy] = useState(false);
   useDeferSleep(busy);
@@ -54,7 +54,7 @@ function Load({ value, senior }: { value: number; senior: boolean }) {
 }
 
 export function BalanceArt({ senior = false, left = 3, right = 1, added = 0 }) {
-  const tilt = added ? 0 : 16;
+  const tilt = added ? 0 : left > right ? 16 : -16;
   return <svg viewBox="0 0 360 174" width="100%" height="100%" aria-hidden>
     <path d="M141 163L180 105 219 163Z" fill="#168e91" stroke="#126973" strokeWidth="8" strokeLinejoin="round"/>
     <motion.line initial={false} x1="72" x2="288" animate={{ y1: 108 + tilt, y2: 108 - tilt }}
@@ -75,7 +75,7 @@ export function BalanceGame({ senior, idle, win }: Props) {
   const [variant] = useState(() => Math.floor(Math.random() * 12));
   const [round, advance] = useState(0);
   const { busy, pause } = useTurn();
-  const problem = balanceRound(senior, round, variant);
+  const problem = balanceRound(senior ? "senior" : "junior", round, variant);
   function pick(value: number) {
     if (busy) return;
     if (value !== problem.missing) {
@@ -114,8 +114,9 @@ function Face({ card }: { card: Card }) {
   return <><ItemIcon id={card.id}/>{card.kind === "price" && <b>{priceFor(card.id, "senior")}</b>}</>;
 }
 
-export function MemoryGame({ senior, idle, win }: Props) {
-  const [cards] = useState(() => shuffle(memoryCards(senior)));
+export function MemoryGame({ senior, idle, win, toddler = false }: Props & { toddler?: boolean }) {
+  const [help, setHelp] = useState(false);
+  const [cards] = useState(() => shuffle(memoryCards(toddler ? "toddler" : senior ? "senior" : "junior")));
   const [opened, open] = useState<number[]>([]);
   const [found, save] = useState<number[]>([]);
   const { busy, pause } = useTurn();
@@ -129,6 +130,13 @@ export function MemoryGame({ senior, idle, win }: Props) {
     if (!opened.length) return;
     const correct = matches(cards[opened[0]], cards[i]);
     pause(() => {
+      if (toddler && !correct) {
+        open([opened[0]]);
+        setHelp(true);
+        audio.speak("toddler_retry");
+        return;
+      }
+      setHelp(false);
       open([]);
       playSfx(correct ? "success" : "wrong");
       if (!correct) return;
@@ -137,11 +145,11 @@ export function MemoryGame({ senior, idle, win }: Props) {
     }, correct ? 550 : 1050);
   }
   return <section className="lesson">
-    <div className="memory-grid" data-senior={senior}>
+    <div className="memory-grid" data-toddler={toddler} data-senior={senior}>
       {cards.map((card, i) => {
         const up = opened.includes(i) || found.includes(i);
         return <button key={i} aria-label={`Карточка ${i + 1}`} aria-pressed={up}
-          className={idle && hint === i ? "pulse" : ""} disabled={up || busy} onClick={() => flip(i)}>
+          className={(idle || help) && hint === i ? "pulse" : ""} disabled={up || busy} onClick={() => flip(i)}>
           <motion.span className="turn-card" animate={{ rotateY: up ? 180 : 0 }} transition={{ duration: .32 }}>
             <span><CardBack /></span>
             <span className="card-face" data-found={found.includes(i)}><Face card={card} /></span>

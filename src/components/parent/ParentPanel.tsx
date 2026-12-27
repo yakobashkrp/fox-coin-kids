@@ -2,13 +2,19 @@ import { seasons, lighting, type SeasonMode, type TimeOfDayMode } from "../../co
 import { formatTime } from "../../core/store/session";
 import { useEffect, useRef, useState } from "react";
 import { audio } from "../../core/audio";
-import type { ChildProfile, CoinDenomination } from "../../core/data/types";
+import { ageLabels, readAgeMode, type ChildProfile, type CoinDenomination } from "../../core/data/types";
 import { total } from "../../core/economy";
 import { useGame } from "../../core/store";
 import { avatars } from "../mascot/Mascot";
 import { Icon } from "../ui/Icon";
 import "./parent.css";
 import { UpdateRow } from "./UpdateRow";
+
+function AgeOptions() {
+  return Object.entries(ageLabels).map(([id, label]) => (
+    <option key={id} value={id}>{label}</option>
+  ));
+}
 
 function Reward({ child }: { child: ChildProfile }) {
   const [message, setMessage] = useState("");
@@ -191,14 +197,9 @@ export function ParentPanel({
               <select
                 aria-label="Режим"
                 value={child.ageMode}
-                onChange={(e) =>
-                  game.setAgeMode(
-                    e.target.value === "junior" ? "junior" : "senior",
-                  )
-                }
+                onChange={e => game.setAgeMode(readAgeMode(e.target.value))}
               >
-                <option value="junior">4–5 лет · junior</option>
-                <option value="senior">5–6 лет · senior</option>
+                <AgeOptions />
               </select>
             </label>
             <div className="flex flex-wrap gap-4 my-2">
@@ -256,7 +257,7 @@ export function ParentPanel({
                   game.select(i);
                 }}
               >
-                {p.avatarId} {p.name} · {p.ageMode} {i === game.active && "✓"}
+                {p.avatarId} {p.name} · {ageLabels[p.ageMode]} {i === game.active && "✓"}
               </button>
             ))}
             {game.profiles.length > 1 &&
@@ -292,7 +293,7 @@ export function ParentPanel({
                 const data = new FormData(e.currentTarget);
                 game.addProfile(
                   String(data.get("name")),
-                  data.get("mode") === "junior" ? "junior" : "senior",
+                  readAgeMode(data.get("mode")),
                   String(data.get("avatar")),
                 );
                 e.currentTarget.reset();
@@ -309,10 +310,9 @@ export function ParentPanel({
                 placeholder="Имя ребёнка"
                 aria-label="Имя ребёнка"
               />
-              <div className="flex gap-2">
-                <select name="mode" aria-label="Возраст">
-                  <option value="junior">4–5 лет</option>
-                  <option value="senior">5–6 лет</option>
+              <div className="grid gap-2">
+                <select defaultValue="junior" name="mode" aria-label="Возраст">
+                  <AgeOptions />
                 </select>
                 <select name="avatar" aria-label="Зверёк">
                   {Object.entries(avatars).map(([id, name]) => (

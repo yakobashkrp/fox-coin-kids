@@ -150,6 +150,22 @@ export function ItemIcon({ id }: { id: Item }) {
     </svg>
   );
 }
+export function Pizza({ toppings }: { toppings: readonly Item[] }) {
+  return <svg viewBox="0 0 120 108" width="100%" height="100%" aria-hidden>
+    <ellipse cx="60" cy="57" rx="59" ry="50" fill="#51adc6" />
+    <ellipse cx="60" cy="53" rx="59" ry="50" fill="#fffee9" />
+    <ellipse cx="60" cy="55" rx="52" ry="44" fill="#c36b28" />
+    <ellipse cx="60" cy="51" rx="52" ry="44" fill="#ffbd51" />
+    <ellipse cx="60" cy="51" rx="44" ry="37" fill="#ed6535" />
+    <ellipse cx="60" cy="51" rx="40" ry="33" fill="#ffe493" />
+    {toppings.map((id, i) => (
+      <svg key={i} x={[22, 56, 40][i]} y={[39, 39, 14][i]} width="40" height="40">
+        <ItemIcon id={id} />
+      </svg>
+    ))}
+  </svg>;
+}
+
 export function Pie({ step, recipe }: { step: number; recipe?: Item[] }) {
   return (
     <svg aria-hidden viewBox="0 0 120 100" width="100%" height="100%">

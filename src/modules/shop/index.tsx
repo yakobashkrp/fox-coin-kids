@@ -10,20 +10,24 @@ import { ItemIcon } from "../../components/ui/ItemIcon";
 import type { ShoppingList } from "../../core/economy/shopping";
 import { canAfford, total } from "../../core/economy";
 import { useGame } from "../../core/store";
-import { Checkmark, Display, Tabs, type Tab } from "./Display";
+import { Checkmark, Display, littleShelves, ShelfArrows, Tabs, type Tab } from "./Display";
 import { Checkout } from "./Checkout";
 import "./style.css";
 
 export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
   const child = useGame((s) => s.profiles[s.active]);
   const [item, select] = useState<ItemId | null>(null);
-  const [tab, setTab] = useState<Tab>("food");
+  const [page, setPage] = useState(0);
+  const [regularTab, setTab] = useState<Tab>("food");
   const [bought, celebrate] = useState(false);
   const [completed, showCompleted] = useState<ShoppingList | null>(null);
+  const toddler = child.ageMode === "toddler";
+  const [shelf, offset] = littleShelves[page];
+  const tab = toddler ? shelf : regularTab;
   const list = completed ?? child.shoppingList;
   useEffect(() => {
-    audio.enqueue({ key: "list_intro" });
-  }, []);
+    if (!toddler) audio.enqueue({ key: "list_intro" });
+  }, [toddler]);
   useDeferSleep(bought);
   const timer = useRef(0);
   const wallet = useRef<HTMLDivElement>(null);
@@ -54,6 +58,7 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
   return (
     <main
       className="shop relative h-dvh overflow-hidden select-none"
+      data-toddler={toddler}
       data-checkout={!!item}
     >
       <header>
@@ -97,7 +102,7 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
             </svg>
           </button>
         )}
-        {(!item || completed) && (
+        {!toddler && (!item || completed) && (
           <div className="shopping-list" aria-label="Список от зверька" data-complete={!!completed}>
             {list.items.map(id => (
               <span key={id} aria-label={itemNames[id] + (completed || list.checked.includes(id) ? " куплено" : " в списке")}>
@@ -108,7 +113,7 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
             {completed && <b>+2</b>}
           </div>
         )}
-        {!item && <Tabs tab={tab} setTab={setTab} />}
+        {!item && (toddler ? <ShelfArrows page={page} setPage={setPage} /> : <Tabs tab={tab} setTab={setTab} />)}
         <motion.div
           className="shop-tim"
           animate={{ y: bought ? [0, -12, 0] : 0 }}
@@ -143,7 +148,7 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
       {item ? (
         <Checkout id={item} idle={idle} wallet={wallet} purchased={purchased} />
       ) : (
-        <Display tab={tab} child={child} idle={idle} choose={choose} />
+        <Display offset={toddler ? offset : undefined} tab={tab} child={child} idle={idle} choose={choose} />
       )}
     </main>
   );

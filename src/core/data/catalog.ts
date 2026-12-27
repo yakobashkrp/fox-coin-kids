@@ -43,7 +43,9 @@ export const itemNames: Record<ItemId, string> = {
   want_helicopter: "Вертолётик",
 };
 export const priceFor = (id: ItemId, mode: AgeMode) =>
-  catalog[id][mode === "junior" ? 0 : 1];
+  mode === "toddler" && (isFood(id) || id.startsWith("want_"))
+    ? Math.min(2, catalog[id][0])
+    : catalog[id][mode !== "senior" ? 0 : 1];
 export const isFood = (id: ItemId) => catalog[id][2] > 0;
 export type Extra = Extract<ItemId, `wear_${string}` | `decor_${string}`>;
 export const isExtra = (id: string): id is Extra =>
@@ -76,4 +78,4 @@ export const dreamNames: Record<DreamId, string> = {
 };
 export const isBigDream = (id: DreamId) => dreamIds.some(d => d === id);
 export const dreamPrice = (id: DreamId, mode: AgeMode) =>
-  dreams[id][mode === "junior" ? 0 : 1];
+  dreams[id][mode !== "senior" ? 0 : 1];
