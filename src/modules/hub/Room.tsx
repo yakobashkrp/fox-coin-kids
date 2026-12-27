@@ -155,7 +155,9 @@ export function Room({
     <>
       {evening && <div className="dusk" aria-hidden />}
       <Garland lights={ownedItems.includes("want_lights")} flags={active("decor_flags")} />
-      {place("decor_rug") || <div className="rug absolute rounded-[100%]" />}
+      <div className="room-floor">
+        {place("decor_rug") || <div className="rug absolute rounded-[100%]" />}
+      </div>
       <div className="room-window" data-season={season} data-evening={evening}>
         <svg viewBox="0 0 320 270" preserveAspectRatio="none" aria-hidden>
           <defs>
@@ -277,8 +279,8 @@ export function Room({
           <rect y="81" width="240" height="7" rx="4" fill="#ffc479" />
         </svg>
         {toy("want_helicopter")}
-        {place("decor_picture")}
       </div>
+      {place("decor_picture")}
       {toy("need_umbrella")}
       <RoomSpot key={season} id="tree" season={season} decorations={treeDecorations} />
       {dream("dream_bike")}

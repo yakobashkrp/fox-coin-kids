@@ -6,9 +6,10 @@ import { BalanceGame, BalanceArt, CardBack, MemoryGame, PackingGame, BasketArt }
 import { audio } from "../../core/audio";
 import { playSfx } from "../../core/audio/sfx";
 import { useGame } from "../../core/store";
-import { isAdvanced, reward, total } from "../../core/economy";
+import { isAdvanced, reward, taskAvailable, total } from "../../core/economy";
 import { Star } from "../../components/ui/ItemIcon";
-import { CashierGame, CoinExchangeGame, BestDealGame } from "./FinanceGames";
+import { CashierGame, CoinExchangeGame, BestDealGame, RegisterGame } from "./FinanceGames";
+import { LettersGame, LetterBlocks } from "./LettersGame";
 import { Register, Scales } from "./FinanceArt";
 import { HarvestGame, TidyGame, KitchenGame } from "./Games";
 import { Bin, Pie, Pizza } from "./Art";
@@ -22,6 +23,8 @@ import { Animals, Logic, Sizes } from "./NewLessons";
 import { WorldIcon } from "./WorldIcon";
 
 const games = {
+  register: { label: "Касса и Сдача", Game: RegisterGame, image: <Register stall /> },
+  letters: { label: "Буквы и слова", Game: LettersGame, image: <LetterBlocks /> },
   clean: { label: "Чистюля", Game: CleanGame, image: <CleaningIcon kind="Губка" /> },
   animals: { label: "Живой мир", Game: Animals, image: <WorldIcon name="Котик" /> },
   logic: { label: "Логика и размеры", Game: Logic, image: <Sizes item="bear" placed={3} /> },
@@ -61,8 +64,8 @@ const games = {
 };
 type Task = keyof typeof games;
 const groups = {
-  Дела: ["harvest", "tidy", "kitchen", "tree", "clean"],
-  Учимся: ["balance", "memory", "packing", "colors", "counting", "shapes", "animals", "logic"],
+  Дела: ["harvest", "tidy", "kitchen", "tree", "clean", "register"],
+  Учимся: ["balance", "memory", "packing", "colors", "counting", "shapes", "animals", "logic", "letters"],
   Монетки: ["cashier", "exchange", "deal"],
 } as const satisfies Record<string, readonly Task[]>;
 type Group = keyof typeof groups;
@@ -82,7 +85,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
   const toddler = child.ageMode === "toddler";
   const tabs = (Object.keys(groups) as Group[]).filter(name => name !== "Монетки" || senior || toddler);
   const current = tabs.includes(group) ? group : "Учимся";
-  const available: readonly Task[] = groups[current];
+  const available: readonly Task[] = groups[current].filter(key => taskAvailable(child.ageMode, key));
   const Game = task && available.includes(task) && games[task].Game;
   function win() {
     if (!task || locked.current) return;
@@ -98,7 +101,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
     if (task === "clean") audio.speak("clean_won");
     else if (toddler) audio.speak("toddler_won");
     else if (task === "tree") audio.speak("tree_won");
-    else if (isAdvanced(task)) audio.enqueue({ key: "chore_done" });
+    else if (isAdvanced(task) || task === "register") audio.enqueue({ key: "chore_done" });
     else audio.speak("chore_done");
     timer.current = window.setTimeout(() => {
       select(null);
@@ -162,6 +165,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
                 onClick={() => {
                   select(key);
                   playSfx("tap");
+                  if (key === "letters" || key === "register") return;
                   if (key === "clean" || key === "animals" || key === "logic") return;
                   if (key === "colors" || key === "counting" || key === "shapes") return;
                   if (toddler) {

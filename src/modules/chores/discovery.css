@@ -12,7 +12,15 @@
   width: clamp(64px, min(calc(25cqw - 18px), 30cqh), 170px);
   height: clamp(64px, min(25cqw, 29cqh), 155px);
 }
+.workshop[data-game="logic"] .lesson-progress + .lesson-row button {
+  width: min(21cqw, 54cqh, 224px);
+  height: min(21cqw, 54cqh, 224px);
+}
 @media (orientation: portrait) {
+  .workshop[data-game="logic"] .lesson-progress + .lesson-row button {
+    width: min(40cqw, 39cqh);
+    height: min(40cqw, 39cqh);
+  }
   .workshop:is([data-game="animals"],[data-game="logic"]) .lesson-row {
     display: flex;
     flex-wrap: wrap;

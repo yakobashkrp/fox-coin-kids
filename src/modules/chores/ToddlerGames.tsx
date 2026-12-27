@@ -24,6 +24,8 @@ const toyNames = { red: "Красный шар", blue: "Синий шар", bow:
 
 export function ToddlerGame({ task, ...props }: Props & { task: Task }) {
   switch (task) {
+    case "letters":
+    case "register": return null;
     case "clean": return <CleanGame {...props} senior={false} toddler />;
     case "animals": return <Animals {...props} senior={false} toddler />;
     case "logic": return <Logic {...props} senior={false} toddler />;

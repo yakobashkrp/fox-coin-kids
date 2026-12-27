@@ -297,6 +297,43 @@
   }
 }
 
+.workshop[data-game="register"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(14px, 4dvh, 40px);
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, #ff7262 0 5%, #fff4cd 5% 10%);
+  mask: radial-gradient(ellipse 50% 100% at top, black 98%, transparent) 0 0 / 5% 100%;
+}
+.shop-counter .cashier-sale {
+  grid-template-columns: 18% 31% 27% 18%;
+  gap: 2%;
+  position: relative;
+}
+.shop-counter [data-exact=true] {
+  grid-template-columns: 27% 42% 27%;
+}
+.shop-counter .seller {
+  pointer-events: none;
+  aspect-ratio: 1;
+  background: #ffe196;
+  border: 4px solid #fff9df;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 6px #ba7544;
+}
+.shop-counter .tender span { width: min(5.5vw, 65px); }
+.shop-counter .price-dots { grid-auto-columns: min(1.6vw, 17px); }
+@media (orientation: portrait) {
+  .shop-counter .tender span { width: 10vw; }
+  .shop-counter .price-dots { grid-auto-columns: 3vw; }
+  .shop-counter .register-board { gap: 52px; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  .shop-counter { padding-bottom: 20px; }
+}
+
 .offers,
 .stall,
 .lot,

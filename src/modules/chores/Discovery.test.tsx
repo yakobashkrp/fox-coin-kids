@@ -46,7 +46,7 @@ it.each([
   const wait = () => act(() => vi.advanceTimersByTime(550));
   const completed = () => useGame.getState().profiles[0].stats.choresCompleted;
   tap("Учимся");
-  expect(container.querySelectorAll(".cards button")).toHaveLength(8);
+  expect(container.querySelectorAll(".cards button")).toHaveLength(mode === "toddler" ? 8 : 9);
   tap(game);
   if (mode === "toddler" && game === "Весёлый счёт") {
     for (const n of [2,1,3]) {

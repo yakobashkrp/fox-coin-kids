@@ -38,7 +38,7 @@ function start(mode: typeof modes[number], game: string) {
   useGame.getState().setAgeMode(mode);
   const before = total(child().wallet);
   render(<Workshop home={vi.fn()} idle={false}/>);
-  if (game !== "Чистюля") tap("Учимся");
+  if (game !== "Чистюля" && game !== "Касса и Сдача") tap("Учимся");
   tap(game);
   return () => {
     expect(completed()).toBe(1);
@@ -137,6 +137,13 @@ it.each(modes)("Логика и размеры %s — три задания", mo
       tap("Средний");
       tap("Большой");
     } else {
+      if (mode === "senior") {
+        if (i === 1) expect(document.querySelector(".lesson-prompt text")?.textContent).toBe("?");
+        else {
+          expect(document.querySelector(".lesson-prompt")).toBeNull();
+          expect(document.querySelectorAll(".lesson-row button")).toHaveLength(4);
+        }
+      }
       const answer = mode === "senior" ? ["Машинка","Мяч","Груша"][i] : ["Большой","Маленький","Большой"][i];
       tap(answer);
       tap(answer);
@@ -144,5 +151,73 @@ it.each(modes)("Логика и размеры %s — три задания", mo
     expect(completed()).toBe(0);
     wait();
   }
+  check();
+});
+
+it.each(modes)("Доступность кассы и букв — %s", mode => {
+  useGame.getState().setAgeMode(mode);
+  render(<Workshop home={vi.fn()} idle={false}/>);
+  const toddler = mode === "toddler";
+  expect(document.querySelectorAll(".cards button")).toHaveLength(toddler ? 5 : 6);
+  expect(!!screen.queryByLabelText("Касса и Сдача")).toBe(!toddler);
+  expect(screen.queryByLabelText("Буквы и слова")).toBeNull();
+  tap("Учимся");
+  expect(document.querySelectorAll(".cards button")).toHaveLength(toddler ? 8 : 9);
+  expect(!!screen.queryByLabelText("Буквы и слова")).toBe(!toddler);
+  expect(screen.queryByLabelText("Касса и Сдача")).toBeNull();
+  if (toddler) {
+    const before = child();
+    useGame.getState().finish("register");
+    useGame.getState().finish("letters");
+    expect(child()).toEqual(before);
+  }
+});
+
+it.each(["junior", "senior"] as const)("Касса %s — возврат, ошибка и одна награда", mode => {
+  const check = start(mode, "Касса и Сдача");
+  const senior = mode === "senior";
+  const confirm = senior ? "Отдать сдачу" : "Подтвердить сумму";
+  expect(!!screen.queryByLabelText("Монеты покупателя")).toBe(senior);
+  tap("Положить монету 5");
+  tap(confirm);
+  expect(audio.speak).toHaveBeenLastCalledWith("register_retry");
+  wait();
+  tap("Вернуть монету 5");
+  expect(screen.getByLabelText("Сумма").textContent).toBe("0");
+  for (const row of senior ? [[2,2], [5,1], [2]] : [[5,1], [5,2,1], [2,1]]) {
+    for (const coin of row) tap("Положить монету " + coin);
+    tap(confirm);
+    tap(confirm);
+    expect(completed()).toBe(0);
+    wait(600);
+  }
+  check();
+});
+
+it.each(["junior", "senior"] as const)("Буквы %s — четыре слова, повтор и исправление", mode => {
+  const check = start(mode, "Буквы и слова");
+  const seen = new Set<string>();
+  for (let i = 0; i < 4; i++) {
+    const picture = screen.getByLabelText(/^Повторить слово/);
+    const word = picture.getAttribute("aria-label")!.split(" ").at(-1)!;
+    seen.add(word);
+    fireEvent.click(picture);
+    expect(audio.speak).toHaveBeenLastCalledWith(expect.stringMatching(/^word_/));
+    const letters = [...document.querySelectorAll(".alphabet button")];
+    expect(letters).toHaveLength(mode === "junior" ? 3 : word.length);
+    fireEvent.click(letters.find(b => b.textContent !== word[0])!);
+    expect(audio.speak).toHaveBeenLastCalledWith("letters_retry");
+    tap(word[0]);
+    if (mode === "senior") {
+      tap(word[1]);
+      tap("Вернуть " + word[0]);
+      tap(word[0]);
+      for (const letter of word.slice(2)) tap(letter);
+      expect(document.querySelector(".slots")?.textContent).toBe(word);
+    }
+    expect(completed()).toBe(0);
+    wait();
+  }
+  expect(seen.size).toBe(4);
   check();
 });

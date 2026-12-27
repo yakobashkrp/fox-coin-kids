@@ -118,6 +118,10 @@ it("все игрушки и мечты озвучиваются и проигр
   room.style.removeProperty("--floor");
   expect(room.querySelectorAll(".play-row > button")).toHaveLength(3);
   expect(room.querySelector(".room-shelf > .want_helicopter")).toBeTruthy();
+  expect(room.querySelector(":scope > .decor_picture")).toBeTruthy();
+  expect(room.querySelector(".room-floor > .decor_rug")).toBeTruthy();
+  expect(getComputedStyle(room.querySelector(".room-floor")!).overflow).toBe("hidden");
+  expect(room.querySelector(".room-cabinet > .decor_flower + .room-lamp")).toBeTruthy();
   for (const selector of [".garland", ".interior", ".decoration", ".play-row", ".room-window", ".room-cabinet", ".room-shelf", ".room svg"]) {
     const elements = container.querySelectorAll(selector);
     expect(elements.length, selector).toBeGreaterThan(0);

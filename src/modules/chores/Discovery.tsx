@@ -9,7 +9,7 @@ import "./discovery.css";
 export type Props = { senior: boolean; toddler?: boolean; idle: boolean; win: () => void };
 export type Round = {
   cue: Exclude<Cue, "shop_count" | "shop_change">;
-  prompt: (solved: boolean, placed: number) => ReactNode;
+  prompt?: (solved: boolean, placed: number) => ReactNode;
   choices: { name: string; art: ReactNode }[];
   answer: string | string[];
   jump?: boolean;
@@ -61,7 +61,7 @@ export function Quiz({ rounds, idle, win }: Props & { rounds: Round[] }) {
     <div className="lesson-progress" aria-hidden>
       {rounds.map((_, i) => <i key={i} data-filled={i < index || (busy && i === index)} />)}
     </div>
-    <div className="lesson-prompt" ref={target}>{round.prompt(busy, placed + Number(busy))}</div>
+    {round.prompt && <div className="lesson-prompt" ref={target}>{round.prompt(busy, placed + Number(busy))}</div>}
     <div className="lesson-row" key={index}>
       {orders[index].map(i => {
         const { name, art } = round.choices[i];

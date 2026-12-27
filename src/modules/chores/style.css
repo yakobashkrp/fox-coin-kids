@@ -216,6 +216,9 @@
   gap: clamp(22px, 4vmin, 34px);
   --card: min(26cqw, 68cqh, 220px);
 }
+.choices .cards[data-count="6"] {
+  --card: min(28cqw, calc(50cqh - 30px), 220px);
+}
 .choices .cards[data-count="8"] {
   grid-template-columns: repeat(4, auto);
   --card: min(calc(25cqw - 36px), calc(50cqh - 36px), 210px);
@@ -244,6 +247,11 @@
   .choices .cards:is([data-count="3"],[data-count="5"]) .tile:last-child { grid-column: span 2; justify-self: center; padding: 3%; }
 }
 
+.workshop .choices .cards[data-count="9"] {
+  grid-template-columns: repeat(3, auto);
+  gap: clamp(16px, 3vmin, 28px);
+  --card: min(calc(33cqw - 24px), calc(33cqh - 24px), 190px);
+}
 .memory-grid[data-toddler="true"] {
   grid-template-columns: repeat(2, auto);
   --side: min(41cqw, calc(50cqh - 24px), 240px);

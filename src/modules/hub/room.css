@@ -1,13 +1,28 @@
 .room {
   --toy: clamp(64px, 6.4vw, 110px);
-  --wood: min(15vw, 31dvh);
+  --wood: clamp(116px, 15vw, 29dvh);
   --floor: 39%;
   --base: calc(var(--floor) - 6%);
   --front: calc(var(--floor) - 34%);
   --tree-width: min(23vw, 36dvh);
-  --dream-size: min(17vw, 23dvh);
+  --dream-size: min(15vw, 21dvh);
 }
 .room::before { inset: auto 0 0; height: var(--floor); }
+.room-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--floor);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.room-floor :is(.rug, .decor_rug) {
+  top: 7%;
+  left: 57%;
+  translate: -50%;
+  width: min(52%, 100dvh);
+  height: min(40%, 155px);
+}
 .room .hud-button {
   width: clamp(68px, 9vmin, 80px);
   aspect-ratio: 1;
@@ -114,18 +129,19 @@
   .drift { animation-play-state: paused; }
 }
 .room-shelf, .room-cabinet {
+  z-index: 1;
   width: var(--wood);
   right: 1%;
 }
-.room-shelf { top: max(16%, 116px); aspect-ratio: 240/104; }
+.room-shelf { top: max(17%, 108px); height: max(64px, min(10dvh, 9vw)); }
 .room-cabinet { bottom: var(--base); aspect-ratio: 240/190; }
-.decor_flower { width: 39%; height: 52%; bottom: 54%; left: 1%; }
+.decor_flower { width: 38%; height: 52%; bottom: 54%; left: 2%; }
 .room .room-lamp {
   position: absolute;
   pointer-events: auto;
   right: 0;
   bottom: 54%;
-  width: max(64px, 58%);
+  width: max(64px, 52%);
   aspect-ratio: 1;
   border-radius: 40%;
 }
@@ -135,14 +151,8 @@
 }
 .room-lamp[aria-pressed=false] .decor_lamp circle { opacity: 0; }
 .room-lamp[aria-pressed=false] .decor_lamp { filter: saturate(.65) brightness(.88); }
-@media (orientation: landscape) and (max-height: 560px) {
-  .room-shelf { right: calc(1% + var(--wood)); top: 24%; }
-}
-@media (orientation: portrait) {
-  .room-cabinet .decor_flower { left: -8%; width: 37%; }
-}
 .want_helicopter {
-  left: 23%;
+  left: 50%;
   translate: -50%;
   width: var(--toy);
   height: var(--toy);
@@ -151,8 +161,12 @@
   place-items: end center;
 }
 .want_helicopter > svg { width: 85%; height: 85%; translate: 0 14%; }
-.decor_picture { right: 5%; width: 41%; height: 86%; bottom: 14%; }
-.decor_rug { inset: 55% 24% 22%; }
+.decor_picture {
+  right: calc(3% + var(--wood));
+  top: max(16%, 90px);
+  width: min(10vw, 18dvh);
+  height: min(10vw, 18dvh);
+}
 .need_umbrella {
   width: min(10vw, 21dvh);
   aspect-ratio: 1;
@@ -202,8 +216,8 @@ main.room button:focus-visible { outline: 3px solid #82451f; outline-offset: 2px
 /* Пропорции кнопок совпадают с viewBox, без пустых полей под рисунками. */
 .dream-spot.tree { bottom: var(--base); left: 1%; width: var(--tree-width); aspect-ratio: 300/320; }
 .dream_bike, .dream_rocket { width: var(--dream-size); aspect-ratio: 1; }
-.dream_bike { bottom: calc(var(--base) - 4%); left: calc(var(--tree-width) + 4vw); }
-.dream_rocket { bottom: var(--front); right: calc(1% + var(--toy) + 16px); }
+.dream_bike { bottom: var(--base); left: calc(var(--tree-width) + 4vw); }
+.dream_rocket { bottom: var(--front); right: calc(1% + var(--toy) + 16px); width: min(14vw, 19dvh); }
 .tree .fir { overflow: visible; }
 .dream_rocket > svg { overflow: visible; }
 .play-row, .bonus-chest { bottom: var(--front); }
@@ -222,33 +236,44 @@ main.room button:focus-visible { outline: 3px solid #82451f; outline-offset: 2px
 .bonus-chest { right: 1%; }
 .bonus-chest svg { filter: drop-shadow(0 0 9px #fffc95); }
 @media (orientation: landscape) {
-  .room nav { gap: clamp(20px, 3vw, 45px); }
-  .room nav .tile { width: clamp(76px, min(12.5vw, 20dvh), 170px); }
+  .room nav { gap: clamp(16px, 2vw, 36px); }
+  .room nav .tile { width: clamp(64px, min(12vw, 19dvh, 32vw - 2 * var(--toy) - 48px), 170px); }
+  .room .tim { left: 59%; width: min(21%, 40dvh); }
+  .room .need_umbrella { width: min(9vw, 19dvh); }
 }
-@media (orientation: landscape) and (max-width: 920px) {
-  .room nav .tile { width: clamp(76px, min(10vw, 20dvh), 92px); }
+@media (orientation: landscape) and (max-height: 460px) {
+  .room-shelf { top: 96px; }
+  .room-cabinet { bottom: 29%; }
+  .room .dream_rocket { width: 16dvh; }
+}
+@media (orientation: landscape) and (max-width: 760px) {
+  .room nav { left: 13%; }
+  .room nav .tile { width: 64px; }
+  .room .dream_rocket { width: 64px; }
+  .room .play-row { left: 1%; }
 }
 @media (orientation: portrait) {
   .room {
-    --wood: 30vw;
+    --wood: max(112px, min(28vw, 17dvh));
     --toy: clamp(64px, 15vw, 90px);
     --floor: 50%;
     --base: calc(var(--floor) - 5%);
-    --tree-width: min(35vw, 22dvh);
-    --dream-size: min(26vw, 13dvh);
-    --front: calc(var(--floor) - 32%);
+    --tree-width: min(31vw, 17dvh);
+    --dream-size: min(26vw, 11dvh);
+    --front: 18%;
     --middle: calc(var(--floor) - 21%);
   }
-  .room .tim { left: 57.5%; width: min(34%, 18dvh); bottom: calc(var(--base) - 3%); }
+  .room .tim { left: 50%; width: min(31%, 17dvh); bottom: calc(var(--base) - 2%); }
   .room-window { top: 17%; left: auto; right: 1%; width: 64%; height: 22.5%; }
-  .room-shelf { top: 21%; left: 2%; }
-  .room-cabinet { width: min(23vw, 15dvh); }
+  .room-shelf { top: max(16%, 106px); left: 2%; width: 29%; }
+  .decor_picture { top: max(25%, 176px); left: 6%; width: 21%; height: 10%; }
   .garland { inset: max(10%, 82px) 4% auto; height: 5%; }
   .dream_bike { bottom: var(--middle); left: 3%; }
   .dream_rocket { bottom: var(--middle); left: 50%; translate: -50%; right: auto; }
-  .need_umbrella { bottom: var(--middle); right: 4%; width: min(22vw, 12dvh); }
-  .decor_rug { inset: 54% 10% 29%; }
-  .room nav { bottom: 4%; }
+  .need_umbrella { bottom: var(--middle); right: 4%; width: min(22vw, 11dvh); }
+  .room-floor :is(.rug, .decor_rug) { left: 50%; width: 74%; height: 25%; }
+  .room nav { bottom: 3%; }
+  .room nav .tile { width: clamp(64px, min(23vw, 11dvh), 150px); }
 }
 .fireworks, .joy-star { position: absolute; }
 .fireworks { width: 100%; left: 0; bottom: 55%; overflow: visible; }

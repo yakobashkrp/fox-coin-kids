@@ -1,6 +1,13 @@
-export function Register() {
+export function Register({ stall = false }: { stall?: boolean }) {
   return (
-    <svg viewBox="0 0 100 100" aria-hidden width="100%" height="100%">
+    <svg viewBox={stall ? "-10 -30 120 124" : "0 0 100 100"} aria-hidden width="100%" height="100%">
+      {stall && <g>
+        <path d="M-2 -6V86H102V-6" fill="none" stroke="#994622" strokeWidth="7"/>
+        {Array.from({ length: 6 }, (_, i) => (
+          <path key={i} transform={`translate(${20*i-10} -26)`}
+            d="M0 0H20V20A10 10 0 0 1 0 20Z" fill={i%2 ? "#ff6558" : "#fff4cd"}/>
+        ))}
+      </g>}
       <rect x="19" y="10" width="43" height="36" rx="7" fill="#305972" />
       <rect x="25" y="16" width="31" height="17" rx="4" fill="#a3f3bd" />
       <path fill="#fffbe9" d="M68 45V13l6 4 6-4v32" />

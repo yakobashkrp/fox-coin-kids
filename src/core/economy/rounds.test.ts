@@ -3,10 +3,23 @@ import { coins, reward, total } from "./index";
 import {
   bestDeal,
   cashierRounds,
+  registerRounds,
   checkCoins,
   dealRounds,
   exchangeRounds,
 } from "./rounds";
+
+it.each([false, true])("Касса и Сдача — senior=%s", senior => {
+  registerRounds(senior).forEach(({ paid, price, exact }, i) => {
+    expect(total(paid)).toBe(senior ? [10,10,5][i] : 0);
+    const target = (senior ? [4,6,2] : [6,8,3])[i];
+    expect(checkCoins(paid, coins(target), price, exact)).toEqual({
+      sum: target, difference: 0, correct: true,
+    });
+    expect(checkCoins(paid, coins(target-1), price, exact).correct).toBe(false);
+    expect(checkCoins(paid, coins(target+1), price, exact).correct).toBe(false);
+  });
+});
 
 it("награды доступны только старшим", () => {
   expect(reward("junior", "cashier")).toEqual(coins());

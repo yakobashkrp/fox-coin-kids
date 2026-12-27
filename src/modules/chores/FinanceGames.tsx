@@ -1,4 +1,5 @@
 import { useDeferSleep } from "../../core/store/session";
+import { useGame } from "../../core/store";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   DndContext,
@@ -28,6 +29,7 @@ import {
 import {
   bestDeal,
   cashierRounds,
+  registerRounds,
   checkCoins,
   dealRounds,
   offerTotal,
@@ -38,7 +40,7 @@ import "./finance.css";
 
 type Props = { idle: boolean; win: () => void };
 
-function useRounds(game: AdvancedTask, win: () => void) {
+function useRounds(game: AdvancedTask | "register", win: () => void) {
   const [variant] = useState(() => Math.floor(Math.random() * 12));
   const [round, setRound] = useState(0);
   const [feedback, setFeedback] = useState<"right" | "retry" | null>(null);
@@ -50,7 +52,7 @@ function useRounds(game: AdvancedTask, win: () => void) {
     const result = correct ? "right" : "retry";
     setFeedback(result);
     playSfx(correct ? "success" : "wrong");
-    if (game === "cashier" && correct) audio.enqueue({ key: "cashier_right" });
+    if ((game === "cashier" || game === "register") && correct) audio.enqueue({ key: `${game}_right` });
     else audio.speak(`${game}_${result}`);
     timer.current = window.setTimeout(
       () => {
@@ -123,6 +125,8 @@ function AnswerTray({
 function CoinRound({
   paid,
   price,
+  exact = false,
+  seller,
   round,
   feedback,
   answer,
@@ -130,6 +134,8 @@ function CoinRound({
 }: Pick<ReturnType<typeof useRounds>, "round" | "feedback" | "answer"> & {
   paid: WalletCoins;
   price?: number;
+  exact?: boolean;
+  seller?: string;
   idle: boolean;
 }) {
   const exchange = price === undefined;
@@ -138,11 +144,11 @@ function CoinRound({
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { distance: 8 } }),
   );
-  const { sum, difference, correct } = checkCoins(paid, selected, price);
+  const { sum, difference, correct } = checkCoins(paid, selected, price, exact);
   const move: Move = (value, add) => {
     if (feedback || (!add && !selected[value])) return;
     const next = (add ? credit : debit)(selected, changeFor(value));
-    const check = checkCoins(paid, next, price);
+    const check = checkCoins(paid, next, price, exact);
     if (check.sum > 20) {
       playSfx("wrong");
       audio.speak("shop_too_many");
@@ -181,11 +187,11 @@ function CoinRound({
             <i className="balance-light" />
           </>
         )}
-        <div className={exchange ? "dish buyer" : "cashier-sale"}>
+        <div className={exchange ? "dish buyer" : "cashier-sale"} data-exact={exact}>
           {!exchange && (
             <>
               <div className="customer" role="img" aria-label="Покупатель">
-                <Mascot avatarId="🐰" mood="happy" />
+                <Mascot avatarId={seller ? ["🐰", "🐼", "🐻"][round] : "🐰"} mood="happy" />
               </div>
               <div className="order">
                 <ItemIcon
@@ -206,7 +212,7 @@ function CoinRound({
               {total(paid)}
             </strong>
           )}
-          <div
+          {!exact && <div
             className="tender"
             aria-label={exchange ? "Монеты для размена" : "Монеты покупателя"}
           >
@@ -229,7 +235,10 @@ function CoinRound({
                   <Coin value={value} />
                 </span>
               ))}
-          </div>
+          </div>}
+          {seller && <div className="seller" role="img" aria-label="Продавец">
+            <Mascot avatarId={seller} mood="happy" />
+          </div>}
         </div>
         <AnswerTray
           selected={selected}
@@ -255,7 +264,7 @@ function CoinRound({
         )}
         {!exchange && (
           <button
-            aria-label="Отдать сдачу"
+            aria-label={exact ? "Подтвердить сумму" : "Отдать сдачу"}
             disabled={!!feedback}
             className={idle && correct ? "give-change pulse" : "give-change"}
             onClick={() => answer(correct)}
@@ -266,6 +275,19 @@ function CoinRound({
       </div>
     </DndContext>
   );
+}
+
+export function RegisterGame({ senior, win, idle }: Props & { senior: boolean }) {
+  const seller = useGame(s => s.profiles[s.active].avatarId);
+  const state = useRounds("register", win);
+  useEffect(() => {
+    audio.speak(senior ? "register_change" : "register_exact");
+  }, [senior]);
+  return <div className="finance shop-counter">
+    {state.progress}
+    <CoinRound key={state.round} {...state} {...registerRounds(senior)[state.round]}
+      seller={seller} idle={idle} />
+  </div>;
 }
 
 export function CashierGame({ win, idle }: Props) {

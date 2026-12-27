@@ -7,17 +7,23 @@ export const coins = (ones = 0, twos = 0, fives = 0): WalletCoins => ({
 export const initialWallet = (mode: AgeMode) =>
   coins(2, mode === "senior" ? 1 : 0);
 export type AdvancedTask = "cashier" | "exchange" | "deal";
-export type Task = "harvest" | "tidy" | "kitchen" | "tree" | "balance" | "memory" | "packing" | "colors" | "counting" | "shapes" | "clean" | "animals" | "logic" | AdvancedTask;
+export type Task = "harvest" | "tidy" | "kitchen" | "tree" | "balance" | "memory" | "packing" | "colors" | "counting" | "shapes" | "clean" | "animals" | "logic" | "register" | "letters" | AdvancedTask;
+export function taskAvailable(mode: AgeMode, task: Task) {
+  if (mode === "toddler") return task !== "register" && task !== "letters";
+  return mode !== "junior" || !isAdvanced(task);
+}
 export function isAdvanced(task: Task): task is AdvancedTask {
   return task === "cashier" || task === "exchange" || task === "deal";
 }
 export function reward(mode: AgeMode, task: Task) {
+  if (!taskAvailable(mode, task)) return coins();
   if (mode === "toddler") return coins(1);
   if (isAdvanced(task))
-    return mode !== "senior" ? coins() : coins(task === "cashier" ? 1 : 0, 2);
+    return coins(task === "cashier" ? 1 : 0, 2);
   return mode !== "senior"
     ? coins(task === "kitchen" ? 3 : 2)
-    : { clean: coins(0, 2), animals: coins(0, 2), logic: coins(0, 2),
+    : { register: coins(0, 2), letters: coins(0, 2),
+        clean: coins(0, 2), animals: coins(0, 2), logic: coins(0, 2),
         colors: coins(0, 2), counting: coins(0, 2), shapes: coins(0, 2),
         balance: coins(0, 2), memory: coins(0, 2), packing: coins(0, 2),
         tree: coins(0, 2), harvest: coins(1, 1), tidy: coins(0, 2), kitchen: coins(0, 0, 1) }[

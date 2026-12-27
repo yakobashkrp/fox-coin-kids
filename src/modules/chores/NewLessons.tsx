@@ -101,10 +101,6 @@ function odd(items: Item[], answer: Item): Round {
   return {
     cue: "logic_odd", answer: names[answer],
     choices: items.map(id => ({ name: names[id], art: <ItemIcon id={id}/> })),
-    prompt: () => <svg viewBox="0 0 240 100" aria-hidden>
-      {[32,90,148].map(x => <circle key={x} cx={x} cy="50" r="23" fill="#48bfb3"/>)}
-      <path d="M207 21L236 75H178Z" fill="#fa8537"/>
-    </svg>,
   };
 }
 function logicRounds(toddler: boolean, senior: boolean): Round[] {
@@ -117,11 +113,14 @@ function logicRounds(toddler: boolean, senior: boolean): Round[] {
         {(["ball","apple","ball","apple","ball"] as const).map((id,i) =>
           <svg key={i} x={100*i} width="100" height="100">
             {i < 4 || solved ? <ItemIcon id={id}/> :
-              <circle cx="50" cy="50" r="43" fill="none" stroke="#279987" strokeWidth="6" strokeDasharray="9 6"/>}
+              <g>
+                <rect x="6" y="6" width="88" height="88" rx="20" fill="none" stroke="#279987" strokeWidth="5" strokeDasharray="9 6"/>
+                <text x="50" y="74" textAnchor="middle" fontSize="68" fontWeight="bold" fill="#157b71">?</text>
+              </g>}
           </svg>)}
       </svg>,
     },
-    odd(["car","ball","train","pear"],"pear"),
+    odd(["bear","ball","train","pear"],"pear"),
   ];
   return (["bear","car","apple"] as const).map((item,i) => {
     const target = i === 1 ? 0 : 2;

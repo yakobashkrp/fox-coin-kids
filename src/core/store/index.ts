@@ -30,7 +30,7 @@ import {
   canAfford,
   coins,
   initialWallet,
-  isAdvanced,
+  taskAvailable,
   credit,
   reward,
   transfer,
@@ -376,7 +376,7 @@ export const useGame = create<Game>()(
         })),
         finish: (task) => {
           const { profiles, active } = get();
-          if (profiles[active].ageMode === "junior" && isAdvanced(task)) return;
+          if (!taskAvailable(profiles[active].ageMode, task)) return;
           update((p) => ({
             ...(task === "tree" && {
               treeLevel: Math.min(3, p.treeLevel + 1),

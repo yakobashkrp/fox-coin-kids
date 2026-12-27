@@ -1,6 +1,14 @@
 import type { WalletCoins } from "../data/types";
 import { changeFor, total } from "./index";
 
+export function registerRounds(senior: boolean) {
+  return [6, senior ? 4 : 8, 3].map((price, index) => ({
+    price,
+    paid: senior ? changeFor(index === 2 ? 5 : 10) : changeFor(0),
+    exact: !senior,
+  }));
+}
+
 export function cashierRounds(variant: number) {
   return [5, 7, 10].map((amount, i) => ({
     paid: changeFor(amount),
@@ -16,8 +24,9 @@ export function checkCoins(
   paid: WalletCoins,
   answer: WalletCoins,
   price?: number,
+  exact = false,
 ) {
-  const target = total(paid) - (price ?? 0);
+  const target = exact && price !== undefined ? price : total(paid) - (price ?? 0);
   const sum = total(answer);
   return {
     sum,
