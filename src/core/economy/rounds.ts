@@ -38,9 +38,11 @@ export function dealRounds(variant: number) {
   });
 }
 
+export function offerTotal(prices: number[]) {
+  return prices.reduce((sum, price) => sum + price, 0);
+}
+
 export function bestDeal(offers: number[][]) {
-  const totals = offers.map((prices) =>
-    prices.reduce((sum, price) => sum + price, 0),
-  );
+  const totals = offers.map(offerTotal);
   return totals.indexOf(Math.min(...totals));
 }

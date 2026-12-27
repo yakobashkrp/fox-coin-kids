@@ -1,3 +1,4 @@
+import { useDeferSleep } from "../../core/store/session";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   DndContext,
@@ -11,7 +12,7 @@ import {
 import { Coin } from "../../components/ui/Coin";
 import { Money, type Move } from "../../components/ui/Money";
 import { ItemIcon } from "../../components/ui/ItemIcon";
-import { ItemIcon as Toy } from "./Art";
+import { Mascot } from "../../components/mascot/Mascot";
 import { Checkmark, Price } from "../shop/Display";
 import { audio } from "../../core/audio";
 import { playSfx } from "../../core/audio/sfx";
@@ -21,6 +22,7 @@ import {
   coinStacks,
   credit,
   debit,
+  total,
   type AdvancedTask,
 } from "../../core/economy";
 import {
@@ -28,6 +30,7 @@ import {
   cashierRounds,
   checkCoins,
   dealRounds,
+  offerTotal,
   exchangeRounds,
 } from "../../core/economy/rounds";
 import type { WalletCoins } from "../../core/data/types";
@@ -39,6 +42,7 @@ function useRounds(game: AdvancedTask, win: () => void) {
   const [variant] = useState(() => Math.floor(Math.random() * 12));
   const [round, setRound] = useState(0);
   const [feedback, setFeedback] = useState<"right" | "retry" | null>(null);
+  useDeferSleep(!!feedback);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   function answer(correct: boolean) {
@@ -124,13 +128,10 @@ function AnswerTray({
           pulse={idle}
         />
       ))}
-      {sum === 0 ? (
-        <span className="coin-slot" aria-hidden />
-      ) : (
-        <strong className="tray-total" aria-label="Сумма">
-          {sum}
-        </strong>
-      )}
+      {sum === 0 && <span className="coin-slot" aria-hidden />}
+      <strong className="tray-total" aria-label="Сумма">
+        {sum}
+      </strong>
     </div>
   );
 }
@@ -196,10 +197,12 @@ function CoinRound({
             <i className="balance-light" />
           </>
         )}
-        <div className="dish buyer">
+        <div className={exchange ? "dish buyer" : "cashier-sale"}>
           {!exchange && (
-            <div className="customer">
-              <Toy id="bear" />
+            <>
+              <div className="customer" role="img" aria-label="Покупатель">
+                <Mascot avatarId="🐰" mood="happy" />
+              </div>
               <div className="order">
                 <ItemIcon
                   id={
@@ -212,9 +215,29 @@ function CoinRound({
                 />
                 <Price price={price} />
               </div>
-            </div>
+            </>
           )}
-          <div className="tender" aria-label="Монеты покупателя">
+          {exchange && (
+            <strong className="tray-total" aria-label="Сумма для размена">
+              {total(paid)}
+            </strong>
+          )}
+          <div
+            className="tender"
+            aria-label={exchange ? "Монеты для размена" : "Монеты покупателя"}
+          >
+            {!exchange && (
+              <svg viewBox="0 0 64 32" aria-hidden>
+                <path
+                  d="M6 16H54M42 5L55 16 42 27"
+                  fill="none"
+                  stroke="#12655e"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
             {coinStacks(paid)
               .reverse()
               .map(({ value }, i) => (
@@ -327,6 +350,11 @@ export function BestDealGame({ win, idle }: Props) {
                 <Price price={price} />
               </span>
             ))}
+            {round === 2 && prices.length > 1 && (
+              <strong className="offer-total" aria-label="Итого">
+                = {offerTotal(prices)}
+              </strong>
+            )}
           </button>
         ))}
       </div>

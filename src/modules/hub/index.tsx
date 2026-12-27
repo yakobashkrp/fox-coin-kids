@@ -1,3 +1,6 @@
+import { ParentalGate } from "../../components/parent/ParentalGate";
+import { useSessionClock } from "../../core/store/session";
+import "./sleep.css";
 import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { Room } from "./Room";
@@ -22,8 +25,7 @@ const cues = {
 } as const;
 type Zone = keyof typeof cues;
 export function Hub() {
-  const game = useGame();
-  const child = game.profiles[game.active];
+  const child = useGame((s) => s.profiles[s.active]);
   const [zone, open] = useState<Zone | null>(null);
   const [parents, unlock] = useState(false);
   const [repair, showRepair] = useState<ExpenseId | null>(null);
@@ -31,7 +33,15 @@ export function Hub() {
   const [idle, hint] = useState(false);
   const [subtitle, show] = useState("");
   const wallet = useRef<HTMLDivElement>(null);
-  const hold = useRef(0);
+  const countdown = useSessionClock(parents);
+  const sleeping = countdown !== null;
+  useEffect(() => {
+    if (!sleeping) return;
+    open(null);
+    showRepair(null);
+    audio.enqueue({ key: "sleep_time" });
+    return () => audio.stop();
+  }, [sleeping]);
   const reaction = useRef(0);
   const target =
     !child.satiety &&
@@ -58,7 +68,6 @@ export function Hub() {
     return () => {
       clearTimeout(timer);
       clearTimeout(caption);
-      clearTimeout(hold.current);
       clearTimeout(reaction.current);
       window.removeEventListener("subtitle", display);
       window.removeEventListener("pointerdown", reset);
@@ -66,7 +75,7 @@ export function Hub() {
     };
   }, []);
   useEffect(() => {
-    if (zone || parents) return;
+    if (zone || parents || sleeping) return;
     const state = useGame.getState();
     const bonus = state.profiles[state.active].pendingBonus;
     // Сначала даём ребёнку забрать подарок. Ремонт предложим при следующем входе.
@@ -74,12 +83,16 @@ export function Hub() {
     const event = state.checkEmergency();
     showRepair(event);
     if (!event && !child.satiety) audio.speak("hungry_hint");
-  }, [zone, parents, child.id, child.dayCount, child.satiety]);
+  }, [zone, parents, sleeping, child.id, child.dayCount, child.satiety]);
   function visit(name: Zone) {
     showRepair(null);
     open(name);
     playSfx("tap");
-    audio.speak(name === "Дела" && child.ageMode === "senior" ? "chores_senior" : cues[name]);
+    audio.speak(
+      name === "Дела" && child.ageMode === "senior"
+        ? "chores_senior"
+        : cues[name],
+    );
   }
   function greet() {
     smile(true);
@@ -98,6 +111,25 @@ export function Hub() {
       {subtitle}
     </output>
   );
+  const panel = parents && (
+    <ParentPanel countdown={countdown} close={() => unlock(false)} />
+  );
+  if (sleeping)
+    return (
+      <main className="night relative h-dvh overflow-hidden select-none touch-none">
+        <div
+          className="bed"
+          role="img"
+          aria-label={avatarName(child.avatarId) + " спит"}
+        >
+          <Mascot avatarId={child.avatarId} mood="sleeping" />
+        </div>
+        <time aria-label="До пробуждения">{countdown}</time>
+        <ParentalGate night unlock={() => unlock(true)} />
+        {panel}
+        {caption}
+      </main>
+    );
   if (repair)
     return (
       <>
@@ -157,18 +189,7 @@ export function Hub() {
           </div>
           {total(child.wallet)}
         </div>
-        <button
-          aria-label="Родительский уголок, удерживать 3 секунды"
-          className="size-16 p-3 text-amber-900/60 active:rotate-12"
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            clearTimeout(hold.current);
-            hold.current = window.setTimeout(() => unlock(true), 3000);
-          }}
-          onLostPointerCapture={() => clearTimeout(hold.current)}
-        >
-          <Icon id="lock" />
-        </button>
+        <ParentalGate unlock={() => unlock(true)} />
       </header>
       <motion.button
         className="tim absolute"
@@ -214,11 +235,7 @@ export function Hub() {
           </motion.button>
         ))}
       </nav>
-      {parents ? (
-        <ParentPanel close={() => unlock(false)} />
-      ) : (
-        <BonusChest wallet={wallet} idle={idle} />
-      )}
+      {panel || <BonusChest wallet={wallet} idle={idle} />}
       {caption}
     </main>
   );

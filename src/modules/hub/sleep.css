@@ -1,0 +1,62 @@
+.night {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5vmin;
+  background: radial-gradient(ellipse at bottom, #565597, #151e50 85%);
+}
+.night::before {
+  inset: 0;
+  border: none;
+  box-shadow: none;
+  background:
+    radial-gradient(circle, #fff5c7 1.5px, transparent 2px) 0 0 / 97px 117px,
+    radial-gradient(circle, #cfdefd 1px, transparent 2px) 0 0 / 151px 77px;
+}
+.night::after {
+  content: "";
+  position: absolute;
+  top: 8%;
+  left: 10%;
+  width: 12vmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: -3vmin 2vmin 0 #fff1b2;
+}
+.bed {
+  width: min(78vw, 64dvh, 500px);
+  aspect-ratio: 1.2;
+  position: relative;
+  border-radius: 42% 42% 18% 18%;
+  background: #e5e0ff;
+  box-shadow:
+    0 1.4vmin #878aca,
+    0 2.6vmin #111939;
+}
+.bed svg {
+  translate: 0 -6%;
+}
+.bed::after {
+  content: "";
+  position: absolute;
+  inset: 62% -3% -1%;
+  border-radius: 35% 35% 14% 14% / 24% 24% 35% 35%;
+  border-top: 2vmin solid #99ebdf;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #ffffff14 0 2vmin,
+      transparent 2vmin 5vmin
+    ),
+    linear-gradient(#3bb5bb, #33669f);
+}
+.night time {
+  position: relative;
+  color: #fff4c1;
+  background: #131941;
+  border: 2px solid #928ed4;
+  border-radius: 2em;
+  padding: 0.16em 0.65em;
+  font: 700 clamp(36px, 8vmin, 72px)/1.2 system-ui;
+  font-variant-numeric: tabular-nums;
+}

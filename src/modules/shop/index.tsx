@@ -1,3 +1,4 @@
+import { useDeferSleep } from "../../core/store/session";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Mascot } from "../../components/mascot/Mascot";
@@ -15,6 +16,7 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
   const child = useGame((s) => s.profiles[s.active]);
   const [item, select] = useState<ItemId | null>(null);
   const [bought, celebrate] = useState(false);
+  useDeferSleep(bought);
   const timer = useRef(0);
   const wallet = useRef<HTMLDivElement>(null);
   useEffect(() => () => clearTimeout(timer.current), []);

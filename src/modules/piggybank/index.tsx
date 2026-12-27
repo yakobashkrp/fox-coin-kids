@@ -1,3 +1,4 @@
+import { useDeferSleep } from "../../core/store/session";
 import { useEffect, useRef, useState } from "react";
 import {
   DndContext,
@@ -121,6 +122,7 @@ export default function PiggyBank({ home, idle, earn }: Props) {
   const balance = total(wallet);
   const senior = ageMode === "senior";
   const locked = !!flight || !!won;
+  useDeferSleep(locked);
   const backCoin = coinStacks(piggyBank)[0]?.value;
   const showReserve = senior && (saved > 0 || !target);
   useEffect(() => () => clearTimeout(timer.current), []);

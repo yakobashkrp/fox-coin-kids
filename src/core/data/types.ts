@@ -40,5 +40,6 @@ export interface AppSettings {
   musicEnabled: boolean;
   voiceEnabled: boolean;
   sfxEnabled: boolean;
-  sessionLimitMinutes: 0 | 10 | 15 | 20;
+  sessionLimitMinutes: number;
+  sleepDurationMinutes: number;
 }

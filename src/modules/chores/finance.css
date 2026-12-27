@@ -152,9 +152,11 @@
 }
 .tray-total {
   position: absolute;
-  top: -27px;
   right: 8%;
-  font: bold 25px system-ui;
+  font: 900 clamp(27px, 4.5vmin, 38px)/1.1 system-ui;
+  border: 3px solid #dd8837;
+  top: 0;
+  translate: 0 -90%;
   background: #fff9dd;
   border-radius: 28px;
   padding: 0 14px;
@@ -164,25 +166,64 @@
   background: #fff4c9;
   box-shadow: 0 7px #bf7541;
 }
-.customer {
-  width: 60%;
-  height: 100%;
+.cashier-sale {
+  width: 52%;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 26% 33% 35%;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 3%;
+  height: clamp(146px, 31dvh, 250px);
 }
-.customer > svg {
-  width: 44%;
+.customer,
+.order,
+.cashier-sale .tender {
+  border: 4px solid #fff9df;
+  box-shadow: 0 6px #ba7544;
+  border-radius: 24px;
+}
+.customer {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #84d9f4;
+  overflow: hidden;
+}
+.customer svg {
+  transform: scale(1.25) translateY(8%);
 }
 .order {
-  position: relative;
-  width: 56%;
   height: 100%;
+  background: #fff7d6;
   display: flex;
   align-items: center;
   flex-direction: column;
-  justify-content: center;
+  gap: 4px;
+  padding: 6px 0;
 }
 .order > svg {
-  height: 70%;
-  flex: none;
+  min-height: 0;
+  flex: 1;
+  width: 90%;
+}
+.cashier-sale .tender {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  grid-template-rows: auto auto;
+  justify-items: center;
+  background: #a5eadf;
+  box-shadow: 0 6px #288b86;
+  padding: 8px 0;
+}
+.cashier-sale .tender > svg {
+  grid-row: 1;
+  grid-column: 1/-1;
+  width: clamp(40px, 6vmin, 62px);
+}
+.cashier-sale .tender span {
+  grid-row: 2;
+}
+.cashier-sale .tender span:only-of-type {
+  grid-column: 1/-1;
 }
 .finance .price-tag {
   padding: 0 7px;
@@ -330,6 +371,19 @@
 [data-bundle="true"] .stall {
   width: min(45vw, 490px);
 }
+.offer-total {
+  font: 900 clamp(25px, 5vmin, 46px)/1.25 system-ui;
+  border-radius: 16px;
+  background: #fff9dc;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+[data-bundle="true"] .lot:only-child {
+  background: #ffdf94;
+  border-radius: 20px;
+  padding: 0 10px;
+  height: 95%;
+}
 .lot + .lot {
   border-left: 3px dashed #d49151;
   padding-left: 10px;
@@ -346,7 +400,8 @@
     flex-direction: column;
     gap: 32px;
   }
-  .register-board .dish {
+  .register-board .dish,
+  .cashier-sale {
     width: 96%;
   }
   .balance .dish {
@@ -396,7 +451,6 @@
   }
   .tray-total {
     right: 40%;
-    top: -29px;
   }
   .balance,
   .register-board {

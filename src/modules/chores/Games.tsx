@@ -1,3 +1,4 @@
+import { useDeferSleep } from "../../core/store/session";
 import {
   DndContext,
   PointerSensor,
@@ -143,6 +144,7 @@ function Board({
   const [done, setDone] = useState<number[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  useDeferSleep(busy);
   const lock = useRef(false);
   const board = useRef<HTMLDivElement>(null);
   const timer = useRef(0);

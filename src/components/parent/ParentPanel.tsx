@@ -1,3 +1,4 @@
+import { formatTime } from "../../core/store/session";
 import { useEffect, useRef, useState } from "react";
 import { audio } from "../../core/audio";
 import type { ChildProfile, CoinDenomination } from "../../core/data/types";
@@ -57,7 +58,57 @@ function Reward({ child }: { child: ChildProfile }) {
   );
 }
 
-export function ParentPanel({ close }: { close: () => void }) {
+function Minutes({
+  title,
+  value,
+  presets,
+  max,
+  change,
+}: {
+  title: string;
+  value: number;
+  presets: number[];
+  max: number;
+  change: (minutes: number) => void;
+}) {
+  return (
+    <fieldset className="minutes">
+      <legend>{title}</legend>
+      <div>
+        <button
+          aria-label={"Уменьшить " + title}
+          disabled={value <= 1}
+          onClick={() => change(value - 1)}
+        >
+          −
+        </button>
+        <b>{value ? value + " мин" : "Выкл"}</b>
+        <button
+          aria-label={"Увеличить " + title}
+          disabled={value >= max}
+          onClick={() => change(value + 1)}
+        >
+          +
+        </button>
+      </div>
+      <div>
+        {presets.map((n) => (
+          <button key={n} aria-pressed={value === n} onClick={() => change(n)}>
+            {n || "Выкл"}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function ParentPanel({
+  close,
+  countdown,
+}: {
+  close: () => void;
+  countdown: string | null;
+}) {
   const game = useGame();
   const child = game.profiles[game.active];
   const [removing, confirmRemoval] = useState(false);
@@ -80,6 +131,47 @@ export function ParentPanel({ close }: { close: () => void }) {
         <button onClick={close}>Закрыть</button>
       </div>
       <div className="parent-content">
+        <section className="sleep-settings">
+          <h3>Режим сна зверька</h3>
+          <Minutes
+            title="Время игры до сна"
+            value={game.settings.sessionLimitMinutes}
+            presets={[0, 5, 10, 15, 20, 30]}
+            max={60}
+            change={(sessionLimitMinutes) =>
+              game.configure({ sessionLimitMinutes })
+            }
+          />
+          <Minutes
+            title="Время сна (перерыв)"
+            value={game.settings.sleepDurationMinutes}
+            presets={[5, 10, 15, 30, 60]}
+            max={120}
+            change={(sleepDurationMinutes) =>
+              game.configure({ sleepDurationMinutes })
+            }
+          />
+          <p>
+            {countdown !== null
+              ? "Зверёк спит, проснётся через " + countdown
+              : game.settings.sessionLimitMinutes
+                ? "До сна осталось: " +
+                  formatTime(
+                    game.settings.sessionLimitMinutes * 60 -
+                      game.sessionElapsedSec,
+                  )
+                : "Автоматический сон выключен"}
+          </p>
+          <button
+            onClick={() => {
+              if (countdown !== null) game.wake();
+              else game.sleepNow();
+              close();
+            }}
+          >
+            {countdown !== null ? "Разбудить досрочно" : "Усыпить сейчас"}
+          </button>
+        </section>
         <div className="grid gap-4 content-start">
           <Reward key={child.id} child={child} />
           <section>

@@ -1,3 +1,4 @@
+import { useDeferSleep } from "../../core/store/session";
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Icon } from "../../components/ui/Icon";
@@ -46,6 +47,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
   const child = useGame((s) => s.profiles[s.active]);
   const [task, select] = useState<Task | null>(null);
   const [won, celebrate] = useState(false);
+  useDeferSleep(won);
   const locked = useRef(false);
   const wallet = useRef<HTMLDivElement>(null);
   const landing = useRef({ x: 0, y: 0 });

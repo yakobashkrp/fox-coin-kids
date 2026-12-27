@@ -1,3 +1,4 @@
+import { useDeferSleep } from "../../core/store/session";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { motion } from "framer-motion";
 import { WalletFlight, walletFlight } from "../../components/ui/WalletFlight";
@@ -18,6 +19,7 @@ export function BonusChest({
     null,
   );
   const timer = useRef(0);
+  useDeferSleep(!!flight);
   useEffect(() => () => clearTimeout(timer.current), []);
   if (flight) return <WalletFlight flight={flight} />;
   if (!bonus || !total(bonus)) return null;

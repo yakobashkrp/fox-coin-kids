@@ -111,3 +111,39 @@
 .parent-reward [role="status"] {
   font-size: 14px;
 }
+.sleep-settings {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.sleep-settings h3 {
+  grid-column: 1/-1;
+}
+.minutes {
+  min-width: 0;
+}
+.minutes legend {
+  font-weight: 650;
+}
+.minutes div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 6px;
+}
+.minutes button {
+  flex: 1 1 auto;
+  padding: 5px;
+  white-space: nowrap;
+}
+.minutes b {
+  min-width: 7em;
+  text-align: center;
+}
+.minutes button:disabled {
+  opacity: 0.45;
+}

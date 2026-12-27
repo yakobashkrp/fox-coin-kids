@@ -65,6 +65,11 @@ interface Game {
   profiles: ChildProfile[];
   active: number;
   settings: AppSettings;
+  sleepUntil: number | null;
+  sessionElapsedSec: number;
+  advanceSession: (seconds: number, busy?: boolean) => void;
+  sleepNow: () => void;
+  wake: () => void;
   addProfile: (name: string, mode: AgeMode, avatar: string) => void;
   select: (index: number) => void;
   removeProfile: (id: string) => void;
@@ -101,10 +106,37 @@ export const useGame = create<Game>()(
           musicEnabled: true,
           voiceEnabled: true,
           sfxEnabled: true,
-          sessionLimitMinutes: 0,
+          sessionLimitMinutes: 15,
+          sleepDurationMinutes: 15,
+        },
+        sessionElapsedSec: 0,
+        sleepUntil: null,
+        sleepNow: () => {
+          const { settings, sleepUntil } = get();
+          if (sleepUntil === null)
+            set({
+              sleepUntil: Date.now() + settings.sleepDurationMinutes * 60_000,
+            });
+        },
+        wake: () => set({ sleepUntil: null, sessionElapsedSec: 0 }),
+        advanceSession: (seconds, busy = false) => {
+          const state = get();
+          if (state.sleepUntil !== null) {
+            if (Date.now() >= state.sleepUntil) state.wake();
+            return;
+          }
+          const limit = state.settings.sessionLimitMinutes * 60;
+          if (!limit) return;
+          const sessionElapsedSec =
+            state.sessionElapsedSec + Math.max(0, seconds);
+          if (sessionElapsedSec >= limit && !busy) state.sleepNow();
+          else if (seconds > 0) set({ sessionElapsedSec });
         },
         configure: (patch) =>
-          set((s) => ({ settings: { ...s.settings, ...patch } })),
+          set((s) => ({
+            settings: { ...s.settings, ...patch },
+            ...(patch.sessionLimitMinutes === 0 && { sessionElapsedSec: 0 }),
+          })),
         select: (active) => set((s) => (s.profiles[active] ? { active } : s)),
         removeProfile: (id) =>
           set((s) => {
@@ -271,6 +303,20 @@ export const useGame = create<Game>()(
         },
       };
     },
-    { name: "fox-coin-kids" },
+    {
+      name: "fox-coin-kids",
+      version: 1,
+      migrate: (saved) => {
+        const old = saved as Game;
+        return {
+          ...old,
+          settings: {
+            ...old.settings,
+            sessionLimitMinutes: old.settings.sessionLimitMinutes || 15,
+            sleepDurationMinutes: 15,
+          },
+        };
+      },
+    },
   ),
 );

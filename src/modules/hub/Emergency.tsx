@@ -1,3 +1,4 @@
+import { useDeferSleep } from "../../core/store/session";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../components/ui/Icon";
 import { Mascot } from "../../components/mascot/Mascot";
@@ -107,6 +108,7 @@ export function Emergency({
   const source = repairSource(child.wallet, child.piggyBank, price);
   const timer = useRef(0);
   const [done, finish] = useState(false);
+  useDeferSleep(done);
   const labels = {
     wallet: "Оплатить из кошелька",
     bank: "Оплатить из копилки",
