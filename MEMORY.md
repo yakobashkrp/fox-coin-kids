@@ -2,7 +2,9 @@
 
 ## Распространение
 
-- Для PWA публикуется содержимое `dist/` по HTTPS. Пути и область действия service worker относительные. GitHub Pages использует `.github/workflows/deploy-pages.yml` для веток master и main. В нативном приложении регистрация service worker отключена.
+- Для PWA публикуется содержимое `dist/` по HTTPS. Пути и область действия service worker относительные. GitHub Pages использует `.github/workflows/deploy-pages.yml` для push в main и ручного запуска. В нативном приложении регистрация service worker отключена.
+- Workflow передаёт `GAME_VERSION` (версия пакета и номер запуска) в Vite и `scripts/package-ota.py`. Скрипт создаёт `dist/ota/bundle.zip` без каталога ota и `version.json` с SHA-256. Адрес манифеста для Android задан в `src/core/ota/config.ts`.
+- В APK с Capacitor Updater 7 отключены облачное автообновление и статистика. После первого рендера вызывается notifyAppReady, проверка манифеста ограничена 5 секундами. На Android next устанавливает пакет при уходе в фон, set применяется вручную родителем. OTA обновляет только веб-часть. Проверка — `npm run test -- src/core/ota`.
 - `npm run icons` создаёт PNG из `public/fox.svg`. `npm run android:sync` пересобирает веб-часть и обновляет Android. `npm run android:apk` дополнительно запускает assembleDebug и копирует файл в `release/fox-coin-kids.apk`.
 - Для Capacitor 7 проверены JDK 21 из Android Studio, SDK 35 и Gradle 8.9. Записи в APK лежат в `assets/public/audio/voice/`. Для добавления новых реплик без замены существующих файлов используется `npm run voice:missing`. После синтеза нужна новая веб-сборка для обновления списка записей.
 

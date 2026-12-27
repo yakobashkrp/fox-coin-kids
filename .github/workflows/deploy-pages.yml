@@ -1,7 +1,7 @@
 name: Публикация игры на GitHub Pages
 on:
   push:
-    branches: [master, main]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Задать общую версию PWA и OTA
+        run: |
+          VERSION=$(node -p 'require("./package.json").version')
+          echo "GAME_VERSION=$VERSION-$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
       - run: npm run build
+      - name: Упаковать обновление для Android
+        run: python3 scripts/package-ota.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

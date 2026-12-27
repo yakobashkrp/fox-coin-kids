@@ -7,6 +7,7 @@ import { useGame } from "../../core/store";
 import { avatars } from "../mascot/Mascot";
 import { Icon } from "../ui/Icon";
 import "./parent.css";
+import { UpdateRow } from "./UpdateRow";
 
 function Reward({ child }: { child: ChildProfile }) {
   const [message, setMessage] = useState("");
@@ -303,6 +304,7 @@ export function ParentPanel({
           )}
         </div>
       </div>
+      <UpdateRow />
     </dialog>
   );
 }

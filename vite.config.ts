@@ -3,10 +3,12 @@ import { configDefaults, defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import pkg from "./package.json" with { type: "json" };
 const voiceDir = "public/audio/voice";
 export default defineConfig({
   base: "./",
   define: {
+    __GAME_VERSION__: JSON.stringify(process.env.GAME_VERSION || pkg.version),
     __AUDIO_FILES__: JSON.stringify(
       existsSync(voiceDir)
         ? readdirSync(voiceDir).filter((name) => name.endsWith(".mp3"))
@@ -17,6 +19,7 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes("@capgo/capacitor-updater")) return;
           if (id.includes("node_modules")) return "vendor";
         },
       },

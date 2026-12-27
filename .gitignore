@@ -2,9 +2,9 @@ node_modules/
 dist/
 coverage/
 *.local
-.env.local
-/Ключ/
-/release/
+.env*
+Ключ/
+release/
 *.keystore
 *.jks
 *.apk
