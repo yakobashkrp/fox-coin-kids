@@ -9,23 +9,27 @@ import { itemNames } from "../../core/data/catalog";
 import type { Task } from "../../core/economy";
 import { everydayChoices, toddlerRound } from "../../core/economy/learning";
 import { useGame } from "../../core/store";
-import { Bin, ItemIcon as Piece, names, Pizza } from "./Art";
+import { HarvestGame, KitchenGame, TidyGame } from "./Games";
+import { Colors, Counting, Shapes } from "./Discovery";
 import { Register } from "./FinanceArt";
 import { BalanceArt, MemoryGame, useTurn } from "./LearningGames";
 
 type Props = { idle: boolean; win: () => void };
 const pieces = {
-  harvest: ["apple", "pear", "grape"],
-  tidy: ["ball", "bear", "car"],
-  kitchen: ["tomato", "cheese", "mushroom"],
   tree: ["red", "blue", "bow"],
 } as const;
 const toyNames = { red: "Красный шар", blue: "Синий шар", bow: "Бантик" };
 
 export function ToddlerGame({ task, ...props }: Props & { task: Task }) {
   switch (task) {
+    case "colors": return <Colors {...props} senior={false} toddler />;
+    case "counting": return <Counting {...props} senior={false} toddler />;
+    case "shapes": return <Shapes {...props} senior={false} toddler />;
     case "memory": return <MemoryGame {...props} senior={false} toddler />;
-    case "harvest": case "tidy": case "kitchen": case "tree":
+    case "harvest": return <HarvestGame {...props} toddler senior={false} />;
+    case "tidy": return <TidyGame {...props} toddler senior={false} />;
+    case "kitchen": return <KitchenGame {...props} toddler senior={false} />;
+    case "tree":
       return <Collect {...props} task={task} />;
     default: return <Choose {...props} task={task} />;
   }
@@ -35,11 +39,8 @@ function Collect({ task, idle, win }: Props & { task: keyof typeof pieces }) {
   const [placed, setPlaced] = useState<number[]>([]);
   const { busy, pause } = useTurn();
   const target = useRef<HTMLDivElement>(null);
-  const once = task === "harvest" || task === "tidy";
-  const next = once ? pieces[task].findIndex((_, i) => !placed.includes(i)) : 0;
-
   function place(index: number, button: HTMLButtonElement) {
-    if (busy || (once && placed.includes(index))) return;
+    if (busy) return;
     const from = button.getBoundingClientRect();
     const to = target.current!.getBoundingClientRect();
     const dx = to.left + to.width / 2 - from.left - from.width / 2;
@@ -53,7 +54,7 @@ function Collect({ task, idle, win }: Props & { task: keyof typeof pieces }) {
     const last = placed.length === 2;
     pause(() => {
       setPlaced([...placed, index]);
-      if (task === "tree") useGame.getState().decorateTree(pieces.tree[index]);
+      useGame.getState().decorateTree(pieces.tree[index]);
       if (last) win();
       else playSfx("success");
     }, 450, last);
@@ -61,25 +62,19 @@ function Collect({ task, idle, win }: Props & { task: keyof typeof pieces }) {
 
   return <section className="lesson little-collect">
     <div className="little-target" ref={target} aria-hidden>
-      {task === "tree" ? <Fir decorations={placed.length === 3 ? ["star"] : []}>
+      <Fir decorations={placed.length === 3 ? ["star"] : []}>
         {placed.map((index, row) => <Toy key={row} kind={pieces.tree[index]}
           x={[150, 110, 190][row]} y={107 + row * 62} size={66} />)}
-      </Fir> : task === "kitchen"
-        ? <Pizza toppings={placed.map(i => pieces.kitchen[i])} />
-        : <Bin kind={task === "tidy" ? "toys" : "apple"} contents={placed.map(i => pieces[task][i])} />}
+      </Fir>
     </div>
     <div className="little-pieces">
-      {pieces[task].map((id, i) => {
-        const taken = once && placed.includes(i);
-        const toy = id === "red" || id === "blue" || id === "bow";
-        return <button key={id} disabled={busy || taken} data-taken={taken}
-          aria-label={toy ? toyNames[id] : names[id]}
-          className={idle && next === i ? "pulse" : ""}
+      {pieces[task].map((id, i) => (
+        <button key={id} disabled={busy} aria-label={toyNames[id]}
+          className={idle && i === 0 ? "pulse" : ""}
           onClick={e => place(i, e.currentTarget)}>
-          {toy ? <svg viewBox="0 0 100 100" aria-hidden><Toy kind={id} x={50} y={50} size={90}/></svg>
-            : <Piece id={id}/>}
-        </button>;
-      })}
+          <svg viewBox="0 0 100 100" aria-hidden><Toy kind={id} x={50} y={50} size={90}/></svg>
+        </button>
+      ))}
     </div>
   </section>;
 }
@@ -90,7 +85,7 @@ function Coins({ count }: { count: number }) {
   </span>;
 }
 
-function Choose({ task, idle, win }: Props & { task: Exclude<Task, keyof typeof pieces | "memory"> }) {
+function Choose({ task, idle, win }: Props & { task: Extract<Task, "balance" | "cashier" | "exchange" | "deal" | "packing"> }) {
   const [round, advance] = useState(0);
   const [variant] = useState(() => Math.floor(Math.random() * 2));
   const [help, setHelp] = useState(false);

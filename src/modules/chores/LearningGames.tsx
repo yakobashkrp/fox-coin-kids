@@ -13,7 +13,7 @@ import "./learning.css";
 
 type Props = { senior: boolean; idle: boolean; win: () => void };
 
-function shuffle<T>(items: readonly T[]) {
+export function shuffle<T>(items: readonly T[]) {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

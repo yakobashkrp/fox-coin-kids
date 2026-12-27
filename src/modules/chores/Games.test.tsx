@@ -34,8 +34,8 @@ afterEach(() => {
 });
 
 it.each([
-  [HarvestGame, "Яблоко", "Корзина для моркови", "Корзина для яблок"],
-  [TidyGame, "Мишка", "Коробка для книг", "Коробка для игрушек"],
+  [HarvestGame, "Яблоко", "Корзина для овощей", "Корзина для фруктов"],
+  [TidyGame, "Мишка", "Коробка для книг", "Коробка для мячей и мишек"],
 ] as const)(
   "%s: выбор и ошибка не дают прогресса, верная цель засчитывается один раз",
   (Game, name, wrong, right) => {
@@ -61,20 +61,20 @@ it.each([
   },
 );
 
-it("junior выбирает, меняет и снимает выбор даже с одной коробкой", () => {
+it("junior выбирает, меняет и снимает выбор с тремя коробками", () => {
   render(<TidyGame senior={false} idle={false} win={vi.fn()} />);
   tap("Мишка");
   tap("Мяч");
   expect(button("Мишка").getAttribute("aria-pressed")).toBe("false");
   expect(button("Мяч").getAttribute("aria-pressed")).toBe("true");
   tap("Мяч");
-  tap("Коробка для игрушек");
+  tap("Коробка для мячей и мишек");
   waitForFlight();
-  expect(document.querySelectorAll(".piece")).toHaveLength(4);
+  expect(document.querySelectorAll(".piece")).toHaveLength(6);
   tap("Мишка");
-  tap("Коробка для игрушек");
+  tap("Коробка для мячей и мишек");
   waitForFlight();
-  expect(document.querySelectorAll(".piece")).toHaveLength(3);
+  expect(document.querySelectorAll(".piece")).toHaveLength(5);
 });
 
 it.each([false, true])(
@@ -107,9 +107,9 @@ it.each([false, true])(
 );
 
 it.each([
-  [HarvestGame, 0.4, "Гриб", "Корзина для грибов"],
-  [HarvestGame, 0.9, "Тыква", "Корзина для тыкв"],
-  [TidyGame, 0.9, "Паровоз", "Коробка для паровозов"],
+  [HarvestGame, 0.4, "Груша", "Корзина для фруктов"],
+  [HarvestGame, 0.9, "Тыква", "Корзина для овощей"],
+  [TidyGame, 0.9, "Паровоз", "Коробка для транспорта"],
   [KitchenGame, 0.4, "Яблоко", "Тарелка"],
   [KitchenGame, 0.9, "Основа", "Тарелка"],
 ] as const)("набор %s при %s сохраняется до конца хода", (Game, roll, item, goal) => {
@@ -122,4 +122,17 @@ it.each([
   waitForFlight();
   expect(piece.isConnected).toBe(false);
   if (Game === KitchenGame) expect(button(roll > 0.5 ? "Помидор" : "Груша")).toBeTruthy();
+});
+
+it.each([false, true])("пицца senior=%s требует рецепт по порядку без гриба", senior => {
+  vi.mocked(Math.random).mockReturnValue(.9);
+  const win = vi.fn();
+  render(<KitchenGame senior={senior} idle={false} win={win} />);
+  for (const item of ["Гриб", "Сыр", "Основа", "Помидор", "Сыр"]) {
+    tap(item);
+    tap("Тарелка");
+    waitForFlight();
+  }
+  expect(button("Гриб")).toBeTruthy();
+  expect(win).toHaveBeenCalledOnce();
 });

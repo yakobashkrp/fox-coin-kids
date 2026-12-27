@@ -119,8 +119,28 @@
 }
 .room-shelf { top: max(16%, 116px); aspect-ratio: 240/104; }
 .room-cabinet { bottom: var(--base); aspect-ratio: 240/190; }
-.decor_flower, .decor_lamp { width: 38%; height: 44%; bottom: 55%; left: 7%; }
-.decor_lamp { left: 56%; }
+.decor_flower { width: 39%; height: 52%; bottom: 54%; left: 1%; }
+.room .room-lamp {
+  position: absolute;
+  pointer-events: auto;
+  right: 0;
+  bottom: 54%;
+  width: max(64px, 58%);
+  aspect-ratio: 1;
+  border-radius: 40%;
+}
+.decor_lamp { inset: 0; transition: filter .35s; }
+.room-lamp[aria-pressed=true] .decor_lamp {
+  filter: brightness(1.18) drop-shadow(0 0 9px #ffec70) drop-shadow(0 0 18px #ffba45);
+}
+.room-lamp[aria-pressed=false] .decor_lamp circle { opacity: 0; }
+.room-lamp[aria-pressed=false] .decor_lamp { filter: saturate(.65) brightness(.88); }
+@media (orientation: landscape) and (max-height: 560px) {
+  .room-shelf { right: calc(1% + var(--wood)); top: 24%; }
+}
+@media (orientation: portrait) {
+  .room-cabinet .decor_flower { left: -8%; width: 37%; }
+}
 .want_helicopter {
   left: 23%;
   translate: -50%;

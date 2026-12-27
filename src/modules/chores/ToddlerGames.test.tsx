@@ -27,8 +27,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it("две вкладки переключают набор игр", () => {
-  expect(screen.getAllByRole("tab")).toHaveLength(2);
+it("три вкладки переключают набор игр", () => {
+  expect(screen.getAllByRole("tab")).toHaveLength(3);
   expect(screen.getByRole("tab", { name: "Дела", selected: true })).toBeTruthy();
   expect(screen.queryByLabelText("Весы")).toBeNull();
   tap("Учимся");
@@ -38,13 +38,41 @@ it("две вкладки переключают набор игр", () => {
 });
 
 it.each([
-  ["Пицца", ["Сыр", "Сыр", "Помидор"]],
-  ["Наряди ёлку", ["Бантик", "Бантик", "Синий шар"]],
-  ["Собери урожай", ["Груша", "Яблоко", "Виноград"]],
-  ["Порядок в комнате", ["Машинка", "Мишка", "Мяч"]],
-] as const)("%s — три свободных тапа, одна награда", (game, items) => {
+  ["Собери урожай", ["Яблоко", "Груша", "Тыква", "Морковь"], "Корзина для фруктов", "Корзина для овощей"],
+  ["Порядок в комнате", ["Мишка", "Мяч", "Машинка", "Паровоз"], "Коробка для мячей и мишек", "Коробка для транспорта"],
+] as const)("%s — сортировка по двум корзинам", (game, items, first, second) => {
   tap(game);
-  for (const item of items) {
+  tap(items[0]);
+  tap(second);
+  wait();
+  expect(screen.getByLabelText(items[0]).getAttribute("aria-pressed")).toBe("true");
+  tap(first);
+  wait();
+  for (const item of items.slice(1)) {
+    tap(item);
+    tap(item === items[1] ? first : second);
+    wait();
+  }
+  expect(child().stats.choresCompleted).toBe(1);
+});
+
+it("пицца — гриб и сыр до помидора не засчитываются", () => {
+  tap("Пицца");
+  tap("Гриб");
+  tap("Сыр");
+  wait();
+  expect(document.querySelectorAll(".recipe .made")).toHaveLength(0);
+  tap("Помидор");
+  wait();
+  tap("Сыр");
+  tap("Сыр");
+  wait();
+  expect(child().stats.choresCompleted).toBe(1);
+});
+
+it("ёлка — три свободных тапа, одна награда", () => {
+  tap("Наряди ёлку");
+  for (const item of ["Бантик", "Бантик", "Синий шар"]) {
     tap(item);
     tap(item);
     expect(child().stats.choresCompleted).toBe(0);
@@ -52,7 +80,7 @@ it.each([
   }
   expect(child().wallet).toEqual(coins(3));
   expect(child().stats.choresCompleted).toBe(1);
-  if (game === "Наряди ёлку") expect(child().treeDecorations).toEqual(["bow", "blue", "star"]);
+  expect(child().treeDecorations).toEqual(["bow", "blue", "star"]);
 });
 
 it("две пары, при ошибке остаётся первая карточка и подсвечивается пара", () => {
@@ -97,7 +125,7 @@ it.each([
   ["Размен монет", ["Монеток: 1", "Монеток: 2", "Монеток: 1"]],
   ["Выгодная покупка", ["Монеток: 1", "Монеток: 1", "Монеток: 1"]],
 ] as const)("%s — по два варианта в каждом раунде", (game, answers) => {
-  tap("Учимся");
+  tap(game === "Нужно или Хочу?" ? "Учимся" : "Монетки");
   tap(game);
   for (const answer of answers) {
     expect(document.querySelectorAll(".little-options button")).toHaveLength(2);

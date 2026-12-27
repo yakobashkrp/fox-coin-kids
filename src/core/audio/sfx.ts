@@ -31,6 +31,9 @@ export function playFestive(effect: keyof typeof fallback) {
   }
 }
 
+let lastTone = -Infinity;
+let lastContext: AudioContext | undefined;
+
 export async function playSfx(effect: Effect) {
   if (!useGame.getState().settings.sfxEnabled) return;
   try {
@@ -42,6 +45,10 @@ export async function playSfx(effect: Effect) {
     if (!useGame.getState().settings.sfxEnabled) return;
 
     const now = context.currentTime;
+    // Не складываем пачку звуков после пробуждения контекста.
+    if (context === lastContext && now - lastTone < 0.05) return;
+    lastContext = context;
+    lastTone = now;
     function tone(
       frequency: number,
       duration: number,
@@ -57,7 +64,7 @@ export async function playSfx(effect: Effect) {
       oscillator.frequency.exponentialRampToValueAtTime(endFrequency, end);
       // Плавная атака и затухание убирают щелчки на границах звука.
       envelope.gain.setValueAtTime(0, start);
-      envelope.gain.linearRampToValueAtTime(volume, start + 0.012);
+      envelope.gain.linearRampToValueAtTime(volume * 0.75, start + 0.012);
       envelope.gain.exponentialRampToValueAtTime(0.0001, end);
       oscillator.connect(envelope).connect(Howler.masterGain);
       oscillator.start(start);

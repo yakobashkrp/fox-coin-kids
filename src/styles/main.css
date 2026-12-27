@@ -64,7 +64,7 @@ button {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-:is(.shop, .piggy, .album, .room) button {
+:is(.shop, .piggy, .album, .room, .workshop, .dilemma) button {
   @apply focus:outline-none focus-visible:outline-solid focus-visible:outline-4 focus-visible:outline-sky-800 focus-visible:outline-offset-4;
 }
 .subtitle {

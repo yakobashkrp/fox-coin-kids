@@ -81,9 +81,11 @@ it("старшие игры скрыты у младших, ошибка и дв
   const advance = () => act(() => vi.advanceTimersByTime(600));
   expect(container.querySelectorAll(".cards button")).toHaveLength(4);
   tap("Учимся");
-  expect(container.querySelectorAll(".cards button")).toHaveLength(3);
+  expect(container.querySelectorAll(".cards button")).toHaveLength(6);
+  expect(screen.queryByLabelText("Монетки")).toBeNull();
   act(() => useGame.getState().addProfile("Тим", "senior", "🦊"));
   expect(container.querySelectorAll(".cards button")).toHaveLength(6);
+  tap("Монетки");
   tap("Я — кассир!");
   tap("Положить монету 5");
   tap("Отдать сдачу");

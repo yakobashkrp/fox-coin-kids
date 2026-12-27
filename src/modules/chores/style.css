@@ -100,6 +100,7 @@
 .destination > span {
   filter: drop-shadow(0 4px 1px #62311b24);
 }
+.destinations:has(:nth-child(3)) .destination { width: min(28vw, 35dvh, 260px); }
 .destination {
   width: min(40vw, 41dvh, 300px);
   height: min(29dvh, 28vw, 210px);
@@ -195,7 +196,7 @@
   translate: -50%;
 }
 .workshop-tabs button {
-  width: clamp(100px, 17vmin, 155px);
+  width: clamp(72px, 15vmin, 134px);
   height: clamp(68px, 10vmin, 80px);
   padding: 4px;
   border: 4px solid white;
@@ -256,7 +257,6 @@
   padding: 6px;
   border: 4px solid white;
 }
-.little-pieces button[data-taken="true"] { visibility: hidden; }
 .little-pieces button { height: min(26cqw, 31cqh, 165px); }
 .little-pieces button:disabled { z-index: 1; }
 .little-pieces svg { width: 100%; height: 100%; }

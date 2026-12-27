@@ -198,8 +198,8 @@ export function Pie({ step, recipe }: { step: number; recipe?: Item[] }) {
     </svg>
   );
 }
-export function Bin({ kind, contents }: { kind: Item | "toys"; contents: Item[] }) {
-  const basket = !["toys", "book", "ball", "car", "train"].includes(kind);
+export function Bin({ kind, contents, hints }: { kind: Item; hints?: Item[]; contents: Item[] }) {
+  const basket = !["book", "ball", "car", "train"].includes(kind);
   return (
     <svg aria-hidden viewBox="0 0 160 110" height="100%" width="100%">
       {basket && (
@@ -235,14 +235,14 @@ export function Bin({ kind, contents }: { kind: Item | "toys"; contents: Item[] 
         rx="6"
         fill={basket ? "#ffc85e" : kind === "book" ? "#b39bff" : "#64d8e2"}
       />
-      {kind === "toys" ? (
+      {hints?.length === 2 ? (
         <>
           <rect x="24" y="39" width="112" height="62" rx="28" fill="#fff6d9" />
           <svg x="30" y="45" width="50" height="50">
-            <ItemIcon id="bear" />
+            <ItemIcon id={hints[0]} />
           </svg>
           <svg x="80" y="45" width="50" height="50">
-            <ItemIcon id="ball" />
+            <ItemIcon id={hints[1]} />
           </svg>
         </>
       ) : (

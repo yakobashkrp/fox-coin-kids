@@ -11,26 +11,27 @@ import {
   useDroppable,
 } from "@dnd-kit/core";
 import { useRef, useState, useEffect } from "react";
-import { ItemIcon, Bin, Pie, names, type Item } from "./Art";
+import { ItemIcon, Bin, Pie, Pizza, names, type Item } from "./Art";
+import { shuffle } from "./LearningGames";
 import { playSfx } from "../../core/audio/sfx";
 
-type Props = { senior: boolean; idle: boolean; win: () => void };
+type Props = { toddler?: boolean; senior: boolean; idle: boolean; win: () => void };
 const targets = {
-  mushroom: "Корзина для грибов",
-  grape: "Корзина для винограда",
-  pear: "Корзина для груш",
-  pumpkin: "Корзина для тыкв",
-  car: "Коробка для машинок",
-  train: "Коробка для паровозов",
-  apple: "Корзина для яблок",
-  carrot: "Корзина для моркови",
-  ball: "Коробка для игрушек",
+  apple: "Корзина для фруктов",
+  carrot: "Корзина для овощей",
+  car: "Коробка для транспорта",
+  ball: "Коробка для мячей и мишек",
   book: "Коробка для книг",
   plate: "Тарелка",
 };
 type Goal = keyof typeof targets;
-const harvest = [["apple", "carrot"], ["mushroom", "grape"], ["pear", "pumpkin"]] as const;
-const tidy = [["ball", "book"], ["car", "train"]] as const;
+const categories = {
+  apple: ["apple", "pear"],
+  carrot: ["carrot", "pumpkin"],
+  car: ["car", "train"],
+  ball: ["bear", "ball"],
+  book: ["book"],
+} satisfies Record<Exclude<Goal, "plate">, Item[]>;
 const recipes = [
   { intro: "cake_intro", items: ["base", "jam", "berry"] },
   { intro: "salad_intro", items: ["apple", "pear", "grape"] },
@@ -42,24 +43,23 @@ function useSet<T>(sets: readonly T[]) {
 }
 
 export function HarvestGame(props: Props) {
-  const [a, b] = useSet(harvest);
-  return <Board {...props} goals={[a, b]}
-    items={props.senior ? [a, b, b, a, b, a] : [b, a, a, b]} />;
+  const items: Item[] = props.toddler ? ["apple", "carrot", "pumpkin", "pear"]
+    : ["apple", "pumpkin", "carrot", "pear", "carrot", "apple"];
+  return <Board {...props} goals={["apple", "carrot"]} items={items} />;
 }
 export function TidyGame(props: Props) {
-  const [a, b] = useSet(tidy);
-  const toys = a === "ball";
-  const extra = toys ? "bear" : a;
-  const other = toys && !props.senior ? extra : b;
-  return <Board {...props} goals={other === "bear" ? [a] : [a, b]}
-    items={props.senior ? [b, extra, a, b, b, extra] : [other, a, a, other]} />;
+  const items: Item[] = props.toddler ? ["bear", "train", "ball", "car"]
+    : ["book", "bear", "car", "train", "ball", "book"];
+  return <Board {...props} goals={props.toddler ? ["ball", "car"] : ["ball", "book", "car"]} items={items} />;
 }
 export function KitchenGame(props: Props) {
   const { intro, items: [a, b, c] } = useSet(recipes);
-  useEffect(() => audio.speak(intro), [intro]);
-  const recipe = [a, b, c];
-  return <Board {...props} recipe={recipe} goals={["plate"]}
-    items={props.senior ? [c, a, b] : recipe} />;
+  const { toddler, senior } = props;
+  useEffect(() => { if (!toddler) audio.speak(intro); }, [intro, toddler]);
+  const recipe: Item[] = toddler ? ["tomato", "cheese"] : [a, b, c];
+  const items: Item[] = toddler ? ["cheese", "mushroom", "tomato"]
+    : senior ? [c, a, "mushroom", b] : [b, "mushroom", a, c];
+  return <Board {...props} recipe={recipe} goals={["plate"]} items={items} />;
 }
 function Piece({
   id,
@@ -128,9 +128,11 @@ function Target({
     >
       <span className={pulse ? "pulse" : ""}>
         {goal === "plate" ? (
-          <Pie recipe={recipe} step={contents.length} />
+          recipe?.includes("cheese") && (recipe.length === 2 || contents.length > 0)
+            ? <Pizza toppings={contents.filter(item => item !== "base")} />
+            : <Pie recipe={recipe} step={contents.length} />
         ) : (
-          <Bin kind={goal === "ball" ? "toys" : goal} contents={contents} />
+          <Bin kind={goal} hints={categories[goal]} contents={contents} />
         )}
       </span>
     </button>
@@ -138,11 +140,13 @@ function Target({
 }
 function Board({
   recipe,
-  items,
+  items: initialItems,
   goals,
+  toddler,
   idle,
   win,
 }: Props & { items: Item[]; goals: Goal[]; recipe?: Item[] }) {
+  const [items] = useState(() => shuffle(initialItems));
   const [done, setDone] = useState<number[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -152,7 +156,9 @@ function Board({
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   const cooking = !!recipe;
-  const goalFor = (item: Item) => cooking ? "plate" : item === "bear" ? "ball" : item;
+  const goalFor = (item: Item) => goals.find(goal =>
+    goal === "plate" || categories[goal].some(kind => kind === item));
+  const [help, setHelp] = useState(false);
   const next = items.findIndex(
     (item, i) =>
       !done.includes(i) && (!cooking || item === recipe[done.length]),
@@ -162,19 +168,20 @@ function Board({
     useSensor(TouchSensor, { activationConstraint: { distance: 8 } }),
   );
   function retry(id: number) {
+    setHelp(true);
     playSfx("wrong");
     audio.speak("retry");
     // Вращение не мешает возврату перетащенного предмета через transform.
     board.current
       ?.querySelector(`[data-piece="${id}"]`)
-      ?.animate(
+      ?.animate?.(
         { rotate: ["0deg", "-7deg", "6deg", "-3deg", "0deg"] },
         { duration: 370, easing: "ease-in-out" },
       );
     if (cooking)
       board.current
         ?.querySelector(".recipe .current")
-        ?.animate(
+        ?.animate?.(
           { scale: [1, 1.14, 1], opacity: [1, 0.65, 1] },
           { duration: 440, easing: "ease-in-out" },
         );
@@ -187,6 +194,7 @@ function Board({
       retry(id);
       return;
     }
+    if (toddler && cooking) return move(id, "plate");
     setSelected(id);
     playSfx("pickup");
   }
@@ -194,6 +202,7 @@ function Board({
     if (lock.current || done.includes(id) || !board.current) return;
     const goal = goalFor(items[id]);
     if ((cooking && id !== next) || drop !== goal) return retry(id);
+    setHelp(false);
     lock.current = true;
     playSfx("success");
     setBusy(true);
@@ -213,7 +222,7 @@ function Board({
     const dx = offset.e + dest.x + dest.width / 2 - start.x - start.width / 2;
     const dy = offset.f + dest.y + dest.height / 2 - start.y - start.height / 2;
     piece.style.zIndex = "6";
-    piece.animate(
+    piece.animate?.(
       [
         { transform },
         { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: 0 },
@@ -223,7 +232,7 @@ function Board({
     timer.current = window.setTimeout(() => {
       setSelected(null);
       setDone([...done, id]);
-      if (done.length + 1 === items.length) {
+      if (done.length + 1 === (recipe?.length ?? items.length)) {
         win();
         return;
       }
@@ -269,7 +278,7 @@ function Board({
                 item={item}
                 disabled={busy}
                 selected={selected === i}
-                pulse={idle && selected === null && i === next}
+                pulse={(idle || help) && selected === null && i === next}
                 choose={() => choose(i)}
               />
             ),
@@ -283,7 +292,7 @@ function Board({
               goal={goal}
               choose={() => selected !== null && move(selected, goal)}
               pulse={
-                idle && next >= 0 && goal === goalFor(items[selected ?? next])
+                (idle || help) && next >= 0 && goal === goalFor(items[selected ?? next])
               }
               contents={done
                 .map((i) => items[i])

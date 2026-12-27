@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { coins } from "../../core/economy";
+import { priceFor } from "../../core/data/catalog";
+
 import {
   act,
   cleanup,
@@ -380,4 +383,24 @@ it("Козочка и ёлка реагируют отдельно, все фр�
   expect(screen.getByLabelText("Козочка спит")).toBeTruthy();
   act(() => useGame.getState().setAgeMode("senior"));
   expect(screen.getByLabelText("Козочка")).toBeTruthy();
+});
+
+it("декор и звёзды появляются после покупки, лампа переключается вечером", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 0, 1, 20));
+  const child = useGame.getState().profiles[0];
+  useGame.setState({ profiles: [{ ...child, wallet: coins(60) }] });
+  const { container } = render(<Hub />);
+  for (const id of [...extras.filter(id => id.startsWith("decor_")), "want_lights" as const]) {
+    const slot = () => container.querySelector(".room ." + id);
+    expect(slot()).toBeNull();
+    act(() => { useGame.getState().buy(id, coins(priceFor(id, child.ageMode))); });
+    expect(slot(), id).toBeTruthy();
+  }
+  const lamp = screen.getByRole("button", { name: "Лампа" });
+  expect(lamp.getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(lamp);
+  expect(lamp.getAttribute("aria-pressed")).toBe("false");
+  fireEvent.click(lamp);
+  expect(lamp.getAttribute("aria-pressed")).toBe("true");
 });

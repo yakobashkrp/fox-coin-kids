@@ -24,7 +24,7 @@ export const dilemmas: Dilemma[] = [
   ] },
   { icon: "🍽️", question: "lunch", choices: [
     { icon: "🍲", price: 2, reply: "lunch_soup", effect: "food" },
-    { icon: "🎈", price: 1, reply: "lunch_balloon" },
+    { icon: "🍭", price: 1, reply: "lunch_candy" },
   ] },
   { icon: "📚", question: "book", choices: [
     { icon: "📖", price: 3, reply: "book_buy" },

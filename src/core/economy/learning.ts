@@ -51,8 +51,8 @@ export function explanation(id: Supply) {
 
 export const everydayChoices = [
   { cue: "toddler_winter", answer: "wear_scarf", other: "want_ball" },
-  { cue: "toddler_lunch", answer: "food_soup", other: "want_car" },
-  { cue: "toddler_rain", answer: "need_umbrella", other: "food_apple" },
+  { cue: "toddler_lunch", answer: "food_soup", other: "food_pie" },
+  { cue: "toddler_rain", answer: "need_umbrella", other: "wear_glasses" },
 ] as const;
 
 export function toddlerRound(task: "balance" | "cashier" | "exchange" | "deal", round: number, variant: number) {

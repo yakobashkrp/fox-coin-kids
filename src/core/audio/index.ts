@@ -13,6 +13,7 @@ function preload(line: Line) {
     const sound = new Howl({
       src: [import.meta.env.BASE_URL + "audio/voice/" + file],
       preload: true,
+      volume: 0.75,
     });
     const ready = new Promise<boolean>((resolve) => {
       if (sound.state() === "loaded") return resolve(true);

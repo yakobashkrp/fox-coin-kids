@@ -15,6 +15,7 @@ import { Bin, Pie, Pizza } from "./Art";
 import { Fir } from "../../components/ui/Fir";
 import { TreeGame } from "./TreeGame";
 import { ToddlerGame } from "./ToddlerGames";
+import { Colors, Counting, Shapes, LessonIcon } from "./Discovery";
 import "./style.css";
 
 const games = {
@@ -45,6 +46,9 @@ const games = {
     Game: BestDealGame,
     image: <Icon id="Магазин" />,
   },
+  colors: { label: "Цвета", Game: Colors, image: <LessonIcon game="colors" /> },
+  counting: { label: "Весёлый счёт", Game: Counting, image: <LessonIcon game="counting" /> },
+  shapes: { label: "Фигуры и Сортер", Game: Shapes, image: <LessonIcon game="shapes" /> },
   balance: { label: "Весы", Game: BalanceGame, image: <BalanceArt /> },
   memory: { label: "Кладовая памяти", Game: MemoryGame, image: <CardBack /> },
   packing: { label: "Нужно или Хочу?", Game: PackingGame, image: <BasketArt /> },
@@ -52,7 +56,8 @@ const games = {
 type Task = keyof typeof games;
 const groups = {
   Дела: ["harvest", "tidy", "kitchen", "tree"],
-  Учимся: ["balance", "memory", "packing", "cashier", "exchange", "deal"],
+  Учимся: ["balance", "memory", "packing", "colors", "counting", "shapes"],
+  Монетки: ["cashier", "exchange", "deal"],
 } as const satisfies Record<string, readonly Task[]>;
 type Group = keyof typeof groups;
 
@@ -69,7 +74,9 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
   useEffect(() => () => clearTimeout(timer.current), []);
   const senior = child.ageMode === "senior";
   const toddler = child.ageMode === "toddler";
-  const available = groups[group].filter(key => child.ageMode !== "junior" || !isAdvanced(key));
+  const tabs = (Object.keys(groups) as Group[]).filter(name => name !== "Монетки" || senior || toddler);
+  const current = tabs.includes(group) ? group : "Учимся";
+  const available: readonly Task[] = groups[current];
   const Game = task && available.includes(task) && games[task].Game;
   function win() {
     if (!task || locked.current) return;
@@ -112,15 +119,15 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
           </svg>
         </button>
         {!Game && <div className="workshop-tabs" role="tablist" aria-label="Мастерская">
-          {(Object.keys(groups) as Group[]).map(name => (
-            <button key={name} role="tab" aria-label={name} aria-selected={group === name}
+          {tabs.map(name => (
+            <button key={name} role="tab" aria-label={name} aria-selected={current === name}
               aria-controls="workshop-games" id={`tab-${name}`} className="focus:outline-none"
               onClick={() => {
                 setGroup(name);
                 playSfx("tap");
                 audio.speak(name === "Учимся" ? "toddler_learn" : "toddler_chores");
               }}>
-              {name === "Дела" ? <Icon id="Дела" /> : <Icon id="Альбом" />}
+              <Icon id={name === "Дела" ? "Дела" : name === "Монетки" ? "coin" : "Альбом"} />
             </button>
           ))}
         </div>}
@@ -137,7 +144,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
         <Game key={child.id + child.ageMode} senior={senior} idle={idle} win={win} />
       ) : (
         <section className="choices" data-senior={senior} role="tabpanel"
-          id="workshop-games" aria-labelledby={`tab-${group}`}>
+          id="workshop-games" aria-labelledby={`tab-${current}`}>
           <div className="cards" data-count={available.length}>
             {available.map((key) => (
               <motion.button
@@ -148,6 +155,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
                 onClick={() => {
                   select(key);
                   playSfx("tap");
+                  if (key === "colors" || key === "counting" || key === "shapes") return;
                   if (toddler) {
                     if (key === "harvest" || key === "tidy" || key === "kitchen" || key === "tree" || key === "memory")
                       audio.speak(`toddler_${key}`);

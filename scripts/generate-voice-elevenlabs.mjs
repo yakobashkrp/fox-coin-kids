@@ -53,9 +53,9 @@ async function synthesize(text, { apiKey, voiceId }) {
       model_id: "eleven_multilingual_v2",
       voice_settings: {
         stability: 0.6,
-        similarity_boost: 0.55,
+        similarity_boost: 0.75,
         style: 0,
-        use_speaker_boost: false,
+        use_speaker_boost: true,
         speed: 0.93,
       },
     }),

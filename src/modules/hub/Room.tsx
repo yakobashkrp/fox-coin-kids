@@ -113,6 +113,14 @@ function Garland({ lights, flags }: { lights: boolean; flags: boolean }) {
   );
 }
 
+function Lamp({ evening }: { evening: boolean }) {
+  const [lit, setLit] = useState(evening);
+  return <button className="room-lamp focus:outline-none" aria-label={itemNames.decor_lamp}
+    aria-pressed={lit} onClick={() => { setLit(value => !value); playSfx("tap"); }}>
+    <span className="interior decor_lamp"><ItemIcon id="decor_lamp" /></span>
+  </button>;
+}
+
 export function Room({
   treeDecorations,
   ownedItems,
@@ -131,8 +139,9 @@ export function Room({
   function toy(id: RoomToy) {
     return ownedItems.includes(id) && <RoomSpot id={id} />;
   }
+  const active = (id: Extra) => ownedItems.includes(id) && equipped.includes(id);
   function place(id: Extra) {
-    if (!equipped.includes(id)) return null;
+    if (!active(id)) return null;
     return (
       <span className={`interior ${id}`} role="img" aria-label={itemNames[id]}>
         <ItemIcon id={id} stretch={id === "decor_rug"} />
@@ -145,7 +154,7 @@ export function Room({
   return (
     <>
       {evening && <div className="dusk" aria-hidden />}
-      <Garland lights={evening || ownedItems.includes("want_lights")} flags={equipped.includes("decor_flags")} />
+      <Garland lights={ownedItems.includes("want_lights")} flags={active("decor_flags")} />
       {place("decor_rug") || <div className="rug absolute rounded-[100%]" />}
       <div className="room-window" data-season={season} data-evening={evening}>
         <svg viewBox="0 0 320 270" preserveAspectRatio="none" aria-hidden>
@@ -237,15 +246,7 @@ export function Room({
               <circle cx={x + 47} cy="133" r="7" fill="#ffda88" />
             </g>
           ))}
-          {!equipped.includes("decor_flower") && <g transform="translate(10 -3) scale(.8)">
-            <path
-              fill="#399775"
-              d="M61 82Q-20 22 19 24Q49 23 55 58Q41 -5 68 9Q88 15 70 59Q102 5 112 29Q120 49 61 82"
-            />
-            <path fill="#ee7151" d="M26 65H98L88 105Q64 116 36 105Z" />
-            <path stroke="#ffd187" strokeWidth="8" d="M30 77H95" />
-          </g>}
-          {!equipped.includes("decor_lamp") && (
+          {!active("decor_lamp") && (
             <>
               <rect x="131" y="30" width="21" height="54" rx="4" fill="#e96755" />
               <rect x="152" y="17" width="22" height="67" rx="4" fill="#439baf" />
@@ -267,26 +268,10 @@ export function Room({
           )}
         </svg>
         {place("decor_flower")}
-        {place("decor_lamp")}
+        {active("decor_lamp") && <Lamp key={String(evening)} evening={evening} />}
       </div>
       <div className="room-shelf">
         <svg viewBox="0 0 240 104" preserveAspectRatio="none" aria-hidden>
-          {!equipped.includes("decor_picture") && (
-            <>
-              <rect
-                x="136"
-                y="6"
-                width="88"
-                height="78"
-                rx="9"
-                stroke="#b46b44"
-                strokeWidth="6"
-                fill="#fff5d5"
-              />
-              <circle cx="197" cy="29" r="12" fill="#ffbd45" />
-              <path fill="#69af91" d="M143 76L169 35 190 59 202 48 218 76Z" />
-            </>
-          )}
           <path stroke="#965332" strokeWidth="14" d="M27 90V104M210 90V104" />
           <rect y="83" width="240" height="13" rx="6" fill="#b2633b" />
           <rect y="81" width="240" height="7" rx="4" fill="#ffc479" />
