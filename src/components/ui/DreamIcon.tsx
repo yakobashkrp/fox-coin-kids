@@ -65,6 +65,7 @@ function Swing() {
       <path d="M24 28H136" stroke="#ae5b32" strokeWidth="19" />
       <path d="M24 24H136" stroke="#ffc350" strokeWidth="13" />
       <path d="M27 22H132" stroke="#ffee91" strokeWidth="4" />
+      <g className="swing-seat">
       {[58, 102].map((x) => (
         <g key={x}>
           <path d={`M${x} 30v78`} stroke="#705147" strokeWidth="6" />
@@ -94,6 +95,7 @@ function Swing() {
         strokeWidth="4"
         fill="none"
       />
+      </g>
     </>
   );
 }
@@ -149,9 +151,14 @@ function Treehouse() {
         strokeWidth="5"
         fill="none"
       />
+      <g transform="translate(79 3)">
+        <path stroke="#93402b" strokeWidth="4" d="M0 0V19" />
+        <path className="house-flag" fill="#f5476e" stroke="white" strokeWidth="2" d="M0 0H31L24 7L31 14H0Z" />
+      </g>
       <rect x="54" y="67" width="22" height="32" rx="6" fill="#924535" />
       <circle cx="70" cy="83" r="3" fill="#ffe960" />
       <circle
+        className="house-window"
         cx="95"
         cy="72"
         r="12"

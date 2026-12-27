@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import type { Ornament } from "../../core/economy/tree";
+import type { TreeDecoration } from "../../core/data/types";
 import { ItemArt, Star } from "./ItemIcon";
 
 export function Toy({ kind, x, y, size }: { kind: Ornament; x: number; y: number; size: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${size / 100}) translate(-50 -50)`}>
+    <g data-ornament={kind} transform={`translate(${x} ${y}) scale(${size / 100}) translate(-50 -50)`}>
       {kind === "star" ? <Star /> : kind === "bow" ? (
         <g transform="translate(-10 -5)"><ItemArt id="wear_bow" /></g>
       ) : kind === "lights" ? <>
@@ -21,11 +22,11 @@ export function Toy({ kind, x, y, size }: { kind: Ornament; x: number; y: number
   );
 }
 
-export function Fir({ level = 0, lit = false, children }: {
-  level?: number; lit?: boolean; children?: ReactNode;
+export function Fir({ decorations = [], children }: {
+  decorations?: readonly TreeDecoration[]; children?: ReactNode;
 }) {
   return (
-    <svg className="fir" viewBox="0 0 300 320" width="100%" height="100%" aria-hidden data-level={level}>
+    <svg className="fir" viewBox="0 0 300 320" width="100%" height="100%" aria-hidden>
       <ellipse cx="150" cy="305" rx="106" ry="12" fill="#433165" opacity=".19" />
       <path d="M124 244H176V302H124Z" fill="#955343" />
       <path d="M105 273H195L185 305H115Z" fill="#e56241" />
@@ -38,9 +39,9 @@ export function Fir({ level = 0, lit = false, children }: {
           <path d="M-87 -22Q-70 -26 -56 -39M44 -49L59 -40" stroke="#ccffbb" strokeWidth="7" strokeLinecap="round" />
         </g>
       ))}
-      {level >= 2 && <path d="M91 89Q145 142 211 92M67 157Q142 216 236 151M43 218Q150 277 257 218"
+      {decorations.includes("lights") && <path data-ornament="lights" d="M91 89Q145 142 211 92M67 157Q142 216 236 151M43 218Q150 277 257 218"
         fill="none" stroke="#ffe783" strokeWidth="6" />}
-      {(lit || level >= 2) && [0,1,2].map(row => (
+      {decorations.includes("lights") && [0,1,2].map(row => (
         <g key={row}>
           {[-2,-1,0,1,2].map(i => (
             <circle className="fir-light" key={i} cx={150+i*(29+row*12)} cy={116+row*65-i*i*6}
@@ -48,17 +49,17 @@ export function Fir({ level = 0, lit = false, children }: {
           ))}
         </g>
       ))}
-      {level >= 1 && [0,1,2].map(i => (
-        <g key={i}>
-          <Toy x={115-i*14} y={101+i*64} size={37} kind={i===1 ? "blue" : "red"} />
-          <Toy x={186+i*14} y={98+i*64} size={37} kind={i===1 ? "red" : "blue"} />
-        </g>
-      ))}
-      {level >= 3 && <>
+      {(["red", "blue"] as const).map(kind => decorations.includes(kind) &&
+        [0,1,2].map(i => (
+          <Toy key={kind+i} x={150 + (35+i*14) * ((kind === "red") === (i === 1) ? 1 : -1)}
+            y={101+i*64} size={37} kind={kind} />
+        )))}
+      {decorations.includes("branchStar") && <Toy x={150} y={96} size={34} kind="star" />}
+      {decorations.includes("bow") && <>
         <Toy x={150} y={149} size={49} kind="bow" />
         <Toy x={150} y={213} size={50} kind="bow" />
-        <g className="fir-crown"><Toy x={150} y={38} size={82} kind="star" /></g>
       </>}
+      {decorations.includes("star") && <g className="fir-crown"><Toy x={150} y={41} size={88} kind="star" /></g>}
       {children}
     </svg>
   );

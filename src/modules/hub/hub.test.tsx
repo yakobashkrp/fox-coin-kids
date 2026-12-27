@@ -16,7 +16,7 @@ import { installTapFallback } from "../../components/ui/tap";
 import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { avatars } from "../../components/mascot/Mascot";
-import { dreamIds, dreams, dreamNames, extras, isFood, shopItems } from "../../core/data/catalog";
+import { dreams, dreamNames, extras, isFood, itemNames, shopItems } from "../../core/data/catalog";
 import type { DreamId } from "../../core/data/catalog";
 
 vi.mock("@capacitor/app", () => ({
@@ -47,9 +47,10 @@ it("декор пропускает касания, кнопки комнаты 
   }
 });
 
-it("три мечты доступны вместе, декор пропускает касания, повторный тап ждёт конца анимации", () => {
+it("все игрушки и мечты озвучиваются и проигрывают анимацию один раз за двойной тап", () => {
   vi.useFakeTimers();
   const speak = vi.spyOn(audio, "speak");
+  const dreamIds = Object.keys(dreams) as DreamId[];
   useGame.setState({ profiles: [{
     ...useGame.getState().profiles[0], ownedItems: [...extras, ...shopItems],
     equipped: extras, completedDreams: [...dreamIds],
@@ -61,10 +62,14 @@ it("три мечты доступны вместе, декор пропуска
     expect(elements.length, selector).toBeGreaterThan(0);
     for (const el of elements) expect(getComputedStyle(el).pointerEvents, selector).toBe("none");
   }
-  expect(container.querySelector(".room-window .dream_castle")).toBeTruthy();
+  for (const id of ["dream_castle", "dream_treehouse", "dream_swing"]) {
+    expect(container.querySelector(`.room-window button.${id}`)).toBeTruthy();
+  }
   expect(container.querySelector(".decor_flower svg")?.getAttribute("preserveAspectRatio")).toBe("xMidYMid meet");
-  for (const id of dreamIds) {
-    const spot = screen.getByRole("button", { name: dreamNames[id] });
+  const toys = ["want_car", "want_ball", "want_helicopter", "need_umbrella"] as const;
+  const labels = { ...dreamNames, ...itemNames, tree: "Новогодняя ёлка" };
+  for (const id of [...dreamIds, ...toys, "tree"] as const) {
+    const spot = screen.getByRole("button", { name: labels[id] });
     expect(getComputedStyle(spot).pointerEvents).toBe("auto");
     speak.mockClear();
     fireEvent.click(spot);
@@ -185,7 +190,7 @@ it.each(Object.keys(avatars))("в комнате %s видны все посто
   const { container } = render(<Hub />);
   const art = (id: string) => {
     const parent = id.startsWith("wear_") ? `.tim [data-avatar="${avatarId}"]`
-      : id.startsWith("decor_") ? `.interior.${id}` : `.decoration.${id}`;
+      : id.startsWith("decor_") ? `.interior.${id}` : `:is(.decoration,.dream-spot).${id}`;
     return container.querySelector(`${parent} [data-item="${id}"] :is(path, ellipse, circle, rect)`);
   };
   for (const id of ownedItems) {

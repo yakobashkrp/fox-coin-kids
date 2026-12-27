@@ -32,7 +32,7 @@ const games = {
     Game: KitchenGame,
     image: <Pie step={3} />,
   },
-  tree: { label: "Наряди ёлку", Game: TreeGame, image: <Fir level={3} /> },
+  tree: { label: "Наряди ёлку", Game: TreeGame, image: <Fir decorations={["red", "blue", "lights", "bow", "star"]} /> },
   cashier: { label: "Я — кассир!", Game: CashierGame, image: <Register /> },
   exchange: {
     label: "Размен монет",

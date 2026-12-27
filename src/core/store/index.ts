@@ -1,4 +1,6 @@
 import { dilemmas } from "../data/dilemmas";
+import { prices } from "../economy/tree";
+import type { TreeDecoration } from "../data/types";
 import { collect, equip, restoreCollection, toggle } from "./collection";
 import { isBigDream, isExtra, type Extra } from "../data/catalog";
 import { create } from "zustand";
@@ -43,6 +45,20 @@ const initialStats = {
   coinsSavedTotal: 0,
   emergencyHandled: 0,
 };
+function restoreTree(child: ChildProfile) {
+  const treeLevel = Number.isInteger(child.treeLevel) ? Math.min(3, Math.max(0, child.treeLevel)) : 0;
+  const saved = child.treeDecorations;
+  if (Array.isArray(saved)) {
+    const valid = saved.filter(id => typeof id === "string" && (id === "branchStar" || Object.hasOwn(prices, id)));
+    return { treeLevel, treeDecorations: [...new Set(valid)] };
+  }
+  // В старой игре каждый завершённый раунд требовал звезду на макушке.
+  const treeDecorations: TreeDecoration[] = treeLevel ? ["red", "blue", "star"] : [];
+  if (treeLevel >= 2) treeDecorations.push("lights");
+  if (treeLevel >= 3) treeDecorations.push("bow");
+  return { treeLevel, treeDecorations };
+}
+
 function profile(
   id: string,
   name: string,
@@ -60,6 +76,7 @@ function profile(
     selectedDreamId: null,
     completedDreams: [],
     treeLevel: 0,
+    treeDecorations: [],
     ownedItems: [],
     stickers: [],
     equipped: [],
@@ -92,6 +109,7 @@ interface Game {
   checkEmergency: () => ExpenseId | null;
   solveEmergency: () => boolean;
   resolveStory: (index: number, choice: number) => boolean;
+  decorateTree: (kind: Exclude<TreeDecoration, "star">) => void;
   finish: (task: Parameters<typeof reward>[1]) => void;
   nextDay: () => void;
   toggleItem: (id: Extra) => void;
@@ -326,11 +344,17 @@ export const useGame = create<Game>()(
           }));
           return true;
         },
+        decorateTree: kind => update(p => ({
+          treeDecorations: [...new Set([...p.treeDecorations, kind])],
+        })),
         finish: (task) => {
           const { profiles, active } = get();
           if (profiles[active].ageMode === "junior" && isAdvanced(task)) return;
           update((p) => ({
-            ...(task === "tree" && { treeLevel: Math.min(3, p.treeLevel + 1) }),
+            ...(task === "tree" && {
+              treeLevel: Math.min(3, p.treeLevel + 1),
+              treeDecorations: [...new Set([...p.treeDecorations, "star" as const])],
+            }),
             wallet: credit(p.wallet, reward(p.ageMode, task)),
             actionsToday: p.actionsToday + 1,
             stats: { ...p.stats, choresCompleted: p.stats.choresCompleted + 1 },
@@ -399,7 +423,7 @@ export const useGame = create<Game>()(
           },
         };
       }),
-      version: 3,
+      version: 4,
       migrate: (saved, version) => {
         const old = saved as Partial<Game>;
         if (version >= 1 || !old.settings) return old;
@@ -419,7 +443,7 @@ export const useGame = create<Game>()(
         const profiles = Array.isArray(old.profiles) && old.profiles.length
           ? old.profiles.map(child => restoreCollection({
               ...child,
-              treeLevel: Number.isInteger(child.treeLevel) ? Math.min(3, Math.max(0, child.treeLevel)) : 0,
+              ...restoreTree(child),
               stats: { ...initialStats, ...child.stats },
             }))
           : current.profiles;

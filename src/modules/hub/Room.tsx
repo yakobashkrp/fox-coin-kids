@@ -5,11 +5,14 @@ import { audio } from "../../core/audio";
 import { Fir, Snow } from "../../components/ui/Fir";
 import { playFestive, playSfx } from "../../core/audio/sfx";
 import {
-  itemNames, dreamNames, type DreamId, type Extra, type ItemId,
+  itemNames, dreamNames, type DreamId, type Extra,
 } from "../../core/data/catalog";
 import "./room.css";
+import type { TreeDecoration } from "../../core/data/types";
 
-function DreamSpot({ id, level }: { id: DreamId | "tree"; level?: number }) {
+type RoomToy = "want_ball" | "want_car" | "want_helicopter" | "need_umbrella";
+
+function RoomSpot({ id, decorations }: { id: DreamId | RoomToy | "tree"; decorations?: TreeDecoration[] }) {
   const [playing, setPlaying] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -20,21 +23,29 @@ function DreamSpot({ id, level }: { id: DreamId | "tree"; level?: number }) {
       setPlaying(false);
       timer.current = 0;
     }, 1500);
-    if (id === "tree") {
-      playFestive("tree");
-      audio.speak("tree_play");
-    } else if (id === "dream_bike" || id === "dream_rocket" || id === "dream_castle") {
-      if (id === "dream_bike") playSfx("bell");
-      else playFestive(id === "dream_rocket" ? "rocket" : "castle");
-      audio.speak(`${id}_play`);
-    } else playSfx("tap");
+    if (id === "tree") playFestive("tree");
+    else if (id === "dream_bike") playSfx("bell");
+    else if (id === "dream_rocket" || id === "dream_castle")
+      playFestive(id === "dream_rocket" ? "rocket" : "castle");
+    else playSfx("tap");
+    audio.speak(`${id}_play`);
   }
+  const toy = id === "want_ball" || id === "want_car" || id === "want_helicopter" || id === "need_umbrella";
+  const label = id === "tree" ? "Новогодняя ёлка" : toy ? itemNames[id] : dreamNames[id];
   return (
-    <button className={`dream-spot focus:outline-none ${id}`} aria-label={id === "tree" ? "Новогодняя ёлка" : dreamNames[id]} onClick={play} data-playing={playing}>
+    <button className={`dream-spot focus:outline-none ${id}`} aria-label={label} onClick={play} data-playing={playing}>
       {id === "tree" ? <>
-        <Fir level={level} lit={playing} />
+        <Fir decorations={decorations} />
         {playing && <Snow />}
-      </> : <DreamIcon id={id} />}
+      </> : toy ? <ItemIcon id={id} /> : <DreamIcon id={id} />}
+      {playing && id === "need_umbrella" && (
+        <svg className="raindrops" viewBox="0 0 120 110" aria-hidden>
+          {[12, 32, 86, 108].map((x, i) => (
+            <path key={x} style={{ animationDelay: i * .12 + "s" }}
+              d={`M${x} 10q-12 17 0 17t0-17`} fill="#35baff" stroke="white" strokeWidth="2" />
+          ))}
+        </svg>
+      )}
       {playing && id === "dream_bike" && (
         <svg className="joy-star" viewBox="0 0 100 100" aria-hidden><Star /></svg>
       )}
@@ -84,27 +95,29 @@ function Garland({ lights, flags }: { lights: boolean; flags: boolean }) {
 }
 
 export function Room({
-  treeLevel,
+  treeDecorations,
   ownedItems,
   equipped,
   completedDreams,
 }: {
-  treeLevel: number;
+  treeDecorations: TreeDecoration[];
   ownedItems: string[];
   equipped: Extra[];
   completedDreams: DreamId[];
 }) {
-  function place(id: ItemId) {
-    const extra = id.startsWith("decor_");
-    if (extra ? !equipped.some(item => item === id) : !ownedItems.includes(id)) return null;
+  function toy(id: RoomToy) {
+    return ownedItems.includes(id) && <RoomSpot id={id} />;
+  }
+  function place(id: Extra) {
+    if (!equipped.includes(id)) return null;
     return (
-      <span className={`${extra ? "interior" : "decoration"} ${id}`} role="img" aria-label={itemNames[id]}>
+      <span className={`interior ${id}`} role="img" aria-label={itemNames[id]}>
         <ItemIcon id={id} stretch={id === "decor_rug"} />
       </span>
     );
   }
   function dream(id: DreamId) {
-    return completedDreams.includes(id) && <DreamSpot id={id} />;
+    return completedDreams.includes(id) && <RoomSpot id={id} />;
   }
   return (
     <>
@@ -135,13 +148,13 @@ export function Room({
           <path fill="#91d686" d="M28 193Q100 94 292 179V245H28Z" />
           <path fill="#5abc88" d="M28 214Q150 141 292 162V247H28Z" />
           <path fill="#a4de70" d="M28 212Q193 175 292 210V247H28Z" />
-          {!completedDreams.includes("dream_castle") && (
+          {!completedDreams.some(id => id === "dream_castle" || id === "dream_treehouse" || id === "dream_swing") && (
             <path stroke="#fff4d2" strokeWidth="9" d="M160 23V244M30 61H290" />
           )}
           {[false, true].map((mirror) => (
             <g
               key={String(mirror)}
-              transform={mirror ? "translate(320 0) scale(-1 1)" : ""}
+              transform={mirror ? "translate(320 0) scale(-.64 1)" : "scale(.64 1)"}
             >
               <path
                 fill="#218e88"
@@ -155,7 +168,11 @@ export function Room({
           <rect y="240" width="320" height="24" rx="10" fill="#d27c43" />
           <rect y="240" width="320" height="10" rx="5" fill="#ffc57b" />
         </svg>
-        {dream("dream_castle")}
+        <div className="panorama">
+          {dream("dream_treehouse")}
+          {dream("dream_castle")}
+          {dream("dream_swing")}
+        </div>
       </div>
       <div className="room-cabinet">
         <svg viewBox="0 0 240 190" preserveAspectRatio="xMidYMid meet" aria-hidden>
@@ -244,21 +261,19 @@ export function Room({
           <rect y="83" width="240" height="13" rx="6" fill="#b2633b" />
           <rect y="81" width="240" height="7" rx="4" fill="#ffc479" />
         </svg>
-        {place("want_helicopter")}
+        {toy("want_helicopter")}
         {place("decor_picture")}
       </div>
-      {place("need_umbrella")}
-      <DreamSpot id="tree" level={treeLevel} />
+      {toy("need_umbrella")}
+      <RoomSpot id="tree" decorations={treeDecorations} />
       {dream("dream_bike")}
-      {dream("dream_rocket")}
       <div className="play-row">
         {dream("dream_scooter")}
-        {place("want_ball")}
-        {place("want_car")}
+        {toy("want_ball")}
       </div>
-      <div className="play-row garden">
-        {dream("dream_treehouse")}
-        {dream("dream_swing")}
+      <div className="play-row right-toys">
+        {toy("want_car")}
+        {dream("dream_rocket")}
       </div>
     </>
   );

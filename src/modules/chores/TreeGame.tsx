@@ -5,6 +5,7 @@ import { audio } from "../../core/audio";
 import { playSfx } from "../../core/audio/sfx";
 import { branches, canPlace, prices, remaining, type Ornament } from "../../core/economy/tree";
 import { useDeferSleep } from "../../core/store/session";
+import { useGame } from "../../core/store";
 import "./tree.css";
 
 const names = {
@@ -49,6 +50,7 @@ export function TreeGame({ senior, idle, win }: { senior: boolean; idle: boolean
         win();
         return;
       }
+      useGame.getState().decorateTree(kind === "star" ? "branchStar" : kind);
       playSfx("success");
       if (step === branches - 1) audio.speak("tree_top");
     } else {

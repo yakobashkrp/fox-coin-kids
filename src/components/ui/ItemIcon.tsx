@@ -243,7 +243,7 @@ const pictures = {
       <rect x="6" y="50" width="108" height="33" rx="14" fill="#ce4227" />
       <rect x="6" y="48" width="108" height="27" rx="13" fill="#ff7549" />
       <path d="M13 62H96" stroke="#ffce55" strokeWidth="6" />
-      <rect x="100" y="56" width="14" height="11" rx="5" fill="#fffbca" />
+      <rect className="headlamp" x="100" y="56" width="14" height="11" rx="5" fill="#fffbca" />
       <rect x="3" y="73" width="114" height="9" rx="4" fill="#ffb547" />
       {[30, 88].map((x) => (
         <g key={x}>
@@ -289,7 +289,7 @@ const pictures = {
         stroke="#3b466b"
         strokeWidth="6"
       />
-      <path d="M20 17h85" stroke="#318fc6" strokeWidth="8" />
+      <path className="rotor" d="M20 17h85" stroke="#318fc6" strokeWidth="8" />
       <circle cx="63" cy="17" r="7" fill="#ff6956" />
       <path fill="#ec5341" d="M50 53 9 36 6 51 43 70" />
       <path

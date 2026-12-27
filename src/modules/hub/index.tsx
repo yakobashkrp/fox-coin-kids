@@ -217,7 +217,7 @@ function GameScreen() {
     <main inert={album} aria-hidden={album} className="room relative h-dvh overflow-hidden select-none">
       <Room
         key={child.id}
-        treeLevel={child.treeLevel}
+        treeDecorations={child.treeDecorations}
         ownedItems={child.ownedItems}
         equipped={child.equipped}
         completedDreams={child.completedDreams}

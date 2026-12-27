@@ -1,5 +1,8 @@
 import type { DreamId, ExpenseId, Extra } from "./catalog";
 import type { Sticker } from "../store/collection";
+import type { Ornament } from "../economy/tree";
+
+export type TreeDecoration = Ornament | "branchStar";
 
 export type AgeMode = "junior" | "senior";
 export type CoinDenomination = 1 | 2 | 5;
@@ -21,6 +24,7 @@ export interface ChildProfile {
   piggyBank: WalletCoins;
   selectedDreamId: DreamId | null;
   treeLevel: number;
+  treeDecorations: TreeDecoration[];
   completedDreams: DreamId[];
   pendingStories?: number;
   lastStory?: number;

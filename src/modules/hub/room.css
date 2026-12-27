@@ -10,8 +10,8 @@
 .room header button, .room nav button, .room .dream-spot { pointer-events: auto; }
 .room .tim {
   overflow: visible;
-  width: 32%;
-  left: 34%;
+  width: 29%;
+  left: 35.5%;
   top: max(18%, 92px);
   height: calc(68% - max(18%, 92px));
 }
@@ -27,31 +27,32 @@
   filter: drop-shadow(0 5px 2px #923e2929);
 }
 .room-window {
-  left: 2%;
-  width: 29%;
+  left: .5%;
+  width: 33%;
   top: max(16%, 81px);
-  height: min(37%, 29vw, 53% - max(16%, 81px));
+  height: min(35%, 29vw, 47% - max(16%, 81px));
 }
 .room-shelf, .room-cabinet {
   width: var(--wood);
   right: calc(10.5% - var(--wood) / 2);
 }
-.room-shelf { top: max(16%, 84px); aspect-ratio: 240/104; }
+.room-shelf { top: max(16%, 100px); aspect-ratio: 240/104; }
 .room-cabinet { bottom: 32%; aspect-ratio: 240/190; }
 .decor_flower, .decor_lamp { width: 38%; height: 44%; bottom: 55%; left: 7%; }
 .decor_lamp { left: 56%; }
-.want_helicopter { left: 3%; width: 46%; bottom: 10%; height: 95%; }
+.want_helicopter { left: 0; width: 46%; bottom: 10%; height: 95%; }
 .decor_picture { right: 5%; width: 41%; height: 86%; bottom: 14%; }
 .decor_rug { inset: 55% 24% 22%; }
 .need_umbrella {
   width: min(9vw, 15dvh);
   aspect-ratio: 1;
-  left: 73%;
+  left: 72%;
   translate: -50%;
-  top: max(17%, 80px);
+  bottom: 32%;
 }
 .need_umbrella::after {
   content: "";
+  pointer-events: none;
   position: absolute;
   inset: 71% 44% 4% 14%;
   background: linear-gradient(95deg, #58e2cf, #138e99);
@@ -75,48 +76,62 @@
 }
 .room button.dream-spot:focus { outline: none; }
 .room .dream-spot:focus-visible { filter: drop-shadow(0 0 6px white); }
-.dream_castle { inset: auto 17% 24%; height: 70%; }
-.dream-spot.tree { bottom: 27%; left: 1%; width: 11%; height: 23%; }
-.dream_bike { bottom: 27%; left: 14%; width: 17%; height: 23%; }
-.dream_rocket { bottom: 29%; left: 68.2%; width: 12%; height: 30%; }
+.panorama {
+  position: absolute;
+  width: max(79%, 224px);
+  left: 50%;
+  translate: -50%;
+  bottom: 11%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.panorama .dream-spot { position: relative; width: 100%; aspect-ratio: 1; }
+.dream_treehouse { grid-column: 1; }
+.dream_castle { grid-column: 2; bottom: min(4dvh, 3vw); }
+.dream_swing { grid-column: 3; }
+.dream-spot.tree { bottom: 27%; left: 1%; width: 14%; height: 23%; }
+.dream_bike { bottom: 27%; left: 17%; width: 16%; height: 23%; }
+.tree .fir { overflow: visible; }
 .dream_rocket > svg { overflow: visible; }
 .play-row, .bonus-chest { bottom: 5%; }
 .play-row {
-  left: 1%;
+  left: 4%;
   display: flex;
   align-items: end;
   gap: 16px;
 }
 .play-row > *, .bonus-chest { width: var(--toy); height: var(--toy); }
 .play-row > * { position: relative; }
-.play-row .decoration, .want_helicopter {
+.play-row .dream-spot, .want_helicopter {
   filter: drop-shadow(0 1px 0 #71354e) drop-shadow(0 4px 3px #682b5238);
 }
-.play-row .want_ball { width: calc(var(--toy) * .74); height: calc(var(--toy) * .74); }
-.garden { left: auto; right: calc(1% + var(--toy) + 16px); }
+.want_ball { padding: calc(var(--toy) * .07); }
+.right-toys { left: auto; right: calc(1% + var(--toy) + 16px); }
+.play-row .dream_rocket { width: max(var(--toy), 9vw); height: max(var(--toy), min(10vw, 21dvh)); }
 .bonus-chest { right: 1%; }
 .bonus-chest svg { filter: drop-shadow(0 0 9px #fffc95); }
 @media (orientation: landscape) {
   .room nav { gap: clamp(20px, 3vw, 45px); }
-  .room nav .tile { width: clamp(76px, min(13.4vw, 20dvh), 170px); }
+  .room nav .tile { width: clamp(76px, min(12.5vw, 20dvh), 170px); }
+}
+@media (orientation: landscape) and (max-width: 920px) {
+  .room nav .tile { width: clamp(76px, min(10vw, 20dvh), 92px); }
 }
 @media (orientation: portrait) {
-  .room { --wood: 34vw; --toy: clamp(64px, 14vw, 90px); }
+  .room { --wood: 30vw; --toy: clamp(64px, 15vw, 90px); }
   .room .tim { left: 27%; width: 46%; top: 37%; height: 27%; }
-  .room-window { top: 15%; width: 56%; height: 21%; }
+  .room-window { top: 15%; width: 64%; height: 21%; }
   .room-shelf { top: 15%; right: 3%; }
-  .room-cabinet { right: 3%; bottom: 63%; }
+  .room-cabinet { right: 2%; bottom: 37%; width: 23%; }
   .garland { inset: max(10%, 82px) 4% auto; height: 5%; }
-  .dream_bike, .dream_rocket { bottom: 39%; height: 17%; width: 22%; }
-  .dream-spot.tree { bottom: 53%; left: 1%; width: 21%; height: 10%; }
-  .dream_bike { left: 1%; height: 11%; }
-  .dream_rocket { left: 77%; }
-  .need_umbrella { left: 86%; top: 37%; width: min(14vw, 7dvh); }
+  .dream-spot.tree { bottom: 51%; left: 1%; width: 21%; height: 10%; }
+  .dream_bike { bottom: 37%; left: 1%; width: 21%; height: 11%; }
+  .need_umbrella { left: 86%; bottom: 26%; }
   .decor_rug { inset: 54% 10% 29%; }
-  .play-row, .bonus-chest { bottom: 20%; }
+  .play-row, .bonus-chest { bottom: 16%; }
   .room nav { bottom: 4%; }
-  .play-row .decoration { width: 10vw; height: 10vw; }
-  .play-row:not(.garden) { gap: 5px; }
+  .play-row:not(.right-toys) { left: 0; }
 }
 .fireworks, .joy-star { position: absolute; }
 .fireworks { width: 100%; left: 0; bottom: 55%; overflow: visible; }
@@ -128,7 +143,28 @@
 [data-playing=true] .rocket-light { animation: flash .23s 6; }
 [data-playing=true] .rocket-fire { animation: flame 1.4s; }
 [data-playing=true] .rocket-smoke { transform-origin: 80px 132px; animation: puff 1.2s; }
-.play-row [data-playing=true] svg { animation: bounce .7s 2; }
+.dream_scooter[data-playing=true] svg { animation: scoot .72s ease-in-out 2; }
+.want_ball[data-playing=true] svg { animation: ball-hop .72s ease-in-out 2; }
+.want_car[data-playing=true] svg { animation: drive .72s ease-in-out 2; }
+[data-playing=true] .headlamp, [data-playing=true] .house-window { animation: glow .7s 2; }
+[data-playing=true] .headlamp { animation-duration: .35s; animation-iteration-count: 4; }
+.want_helicopter[data-playing=true] svg { animation: hover-toy 1.45s ease-in-out; }
+[data-playing=true] .rotor { transform-origin: 63px 17px; animation: rotor .12s linear 12; }
+.need_umbrella[data-playing=true] svg:first-child { transform-origin: 36% 80%; animation: sway .72s 2; }
+.raindrops { position: absolute; inset: 0; width: 100%; height: 100%; }
+.raindrops path { animation: drip .52s ease-in 2 both; }
+[data-playing=true] .house-flag { animation: wave .35s 4; }
+[data-playing=true] .swing-seat { transform-origin: 80px 30px; animation: sway 1.45s ease-in-out; }
+[data-playing=true] .fir-crown { transform-origin: 150px 41px; animation: shine .72s 2; }
+@keyframes shine { 50% { transform: scale(1.18) rotate(9deg); filter: brightness(1.35) drop-shadow(0 0 16px #fff34a); } }
+@keyframes glow { 25%, 75% { fill: #fff889; filter: drop-shadow(0 0 6px #ffb300) brightness(1.5); } }
+@keyframes sway { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@keyframes drip { from { opacity: 0; } 30% { opacity: 1; } to { transform: translateY(65px); opacity: 0; } }
+@keyframes rotor { 50% { transform: scaleX(.08); } }
+@keyframes hover-toy { 35%, 65% { transform: translateY(-22%) rotate(-5deg); } }
+@keyframes drive { 35% { transform: translateX(14%) rotate(-4deg); } }
+@keyframes ball-hop { 50% { transform: translateY(-52%) rotate(180deg); } to { transform: rotate(360deg); } }
+@keyframes scoot { 40% { transform: translate(15%, -13%) rotate(-11deg); } }
 @keyframes spin { to { transform: rotate(720deg); } }
 @keyframes wave { 50% { transform: skewY(-12deg) scaleX(.8); } }
 @keyframes burst {
@@ -147,7 +183,6 @@
 @keyframes flash { 50% { fill: #40ffff; } }
 @keyframes flame { 25%, 75% { opacity: 1; } }
 @keyframes puff { 40% { opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
-@keyframes bounce { 50% { transform: translateY(-10%) rotate(-6deg); } }
 .belly-rub {
   transform-origin: 90px 237px;
   animation: rub 1.8s ease-in-out infinite;
