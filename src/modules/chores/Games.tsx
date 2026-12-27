@@ -13,7 +13,14 @@ import { ItemIcon, Bin, Pie, names, type Item } from "./Art";
 import { playSfx } from "../../core/audio/sfx";
 
 type Props = { senior: boolean; idle: boolean; win: () => void };
-type Goal = Item | "plate";
+const targets = {
+  apple: "Корзина для яблок",
+  carrot: "Корзина для моркови",
+  ball: "Коробка для игрушек",
+  book: "Коробка для книг",
+  plate: "Тарелка",
+};
+type Goal = keyof typeof targets;
 export const recipe: Item[] = ["base", "jam", "berry"];
 export function HarvestGame(props: Props) {
   return (
@@ -51,19 +58,21 @@ export function KitchenGame(props: Props) {
   );
 }
 function goalFor(item: Item): Goal {
-  if (recipe.includes(item)) return "plate";
-  return item === "bear" ? "ball" : item;
+  if (item === "bear") return "ball";
+  return item === "base" || item === "jam" || item === "berry" ? "plate" : item;
 }
 function Piece({
   id,
   item,
   pulse,
+  selected,
   choose,
   disabled,
 }: {
   id: number;
   item: Item;
   pulse: boolean;
+  selected: boolean;
   choose: () => void;
   disabled: boolean;
 }) {
@@ -75,6 +84,7 @@ function Piece({
       {...attributes}
       {...listeners}
       aria-label={names[item]}
+      aria-pressed={selected}
       disabled={disabled}
       className="piece"
       data-piece={id}
@@ -95,31 +105,33 @@ function Piece({
 }
 function Target({
   goal,
-  sharedToys,
+  choose,
   contents,
   pulse,
 }: {
   goal: Goal;
-  sharedToys: boolean;
+  choose: () => void;
   contents: Item[];
   pulse: boolean;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: goal });
   return (
-    <div
+    <button
       ref={setNodeRef}
+      aria-label={targets[goal]}
+      onClick={choose}
       data-goal={goal}
       className="destination"
       style={{ scale: isOver ? "1.06" : "1" }}
     >
-      <div className={pulse ? "pulse" : ""}>
+      <span className={pulse ? "pulse" : ""}>
         {goal === "plate" ? (
           <Pie step={contents.length} />
         ) : (
-          <Bin kind={sharedToys ? "toys" : goal} contents={contents} />
+          <Bin kind={goal === "ball" ? "toys" : goal} contents={contents} />
         )}
-      </div>
-    </div>
+      </span>
+    </button>
   );
 }
 function Board({
@@ -129,6 +141,7 @@ function Board({
   win,
 }: Props & { items: Item[]; goals: Goal[] }) {
   const [done, setDone] = useState<number[]>([]);
+  const [selected, setSelected] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const board = useRef<HTMLDivElement>(null);
@@ -143,60 +156,83 @@ function Board({
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { distance: 8 } }),
   );
-  function move(id: number, drop?: string) {
+  function retry(id: number) {
+    playSfx("wrong");
+    // Вращение не мешает возврату перетащенного предмета через transform.
+    board.current
+      ?.querySelector(`[data-piece="${id}"]`)
+      ?.animate(
+        { rotate: ["0deg", "-7deg", "6deg", "-3deg", "0deg"] },
+        { duration: 370, easing: "ease-in-out" },
+      );
+    if (cooking)
+      board.current
+        ?.querySelector(".recipe .current")
+        ?.animate(
+          { scale: [1, 1.14, 1], opacity: [1, 0.65, 1] },
+          { duration: 440, easing: "ease-in-out" },
+        );
+  }
+  function choose(id: number) {
+    if (lock.current) return;
+    if (selected === id) return setSelected(null);
+    if (cooking && id !== next) {
+      setSelected(null);
+      retry(id);
+      return;
+    }
+    setSelected(id);
+    playSfx("pickup");
+  }
+  function move(id: number, drop: string) {
     if (lock.current || done.includes(id) || !board.current) return;
+    const goal = goalFor(items[id]);
+    if ((cooking && id !== next) || drop !== goal) return retry(id);
+    lock.current = true;
+    playSfx("success");
+    setBusy(true);
     const piece = board.current.querySelector<HTMLElement>(
       `[data-piece="${id}"]`,
     )!;
-    const goal = goalFor(items[id]);
-    if ((cooking && id !== next) || (drop !== undefined && drop !== goal)) {
-      playSfx("wrong");
-      if (drop === undefined)
-        piece.animate(
-          [{ translate: "0" }, { translate: "0 -8px" }, { translate: "0" }],
-          { duration: 350 },
-        );
-      return;
-    }
-    lock.current = true;
-    if (drop === undefined) playSfx("tap");
-    setBusy(true);
     const dest = board.current
       .querySelector<HTMLElement>(`[data-goal="${goal}"]`)!
       .getBoundingClientRect();
     const start = piece.getBoundingClientRect();
     // При отпускании указателя прямоугольник уже смещён на величину перетаскивания.
-    const offset = new DOMMatrix(
-      getComputedStyle(piece).transform === "none"
-        ? undefined
-        : getComputedStyle(piece).transform,
-    );
+    const transform = getComputedStyle(piece).transform;
+    const offset =
+      transform && transform !== "none"
+        ? new DOMMatrix(transform)
+        : { e: 0, f: 0 };
     const dx = offset.e + dest.x + dest.width / 2 - start.x - start.width / 2;
     const dy = offset.f + dest.y + dest.height / 2 - start.y - start.height / 2;
     piece.style.zIndex = "6";
     piece.animate(
       [
-        { transform: getComputedStyle(piece).transform },
+        { transform },
         { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: 0 },
       ],
       { duration: 340, easing: "ease-in", fill: "forwards" },
     );
     timer.current = window.setTimeout(() => {
+      setSelected(null);
       setDone([...done, id]);
       if (done.length + 1 === items.length) {
         win();
         return;
       }
       lock.current = false;
-      playSfx("drop");
       setBusy(false);
-    }, 350);
+    }, 400);
   }
   return (
     <DndContext
       sensors={sensors}
       collisionDetection={pointerWithin}
-      onDragStart={() => playSfx("pickup")}
+      onDragStart={() => {
+        setSelected(null);
+        playSfx("pickup");
+      }}
       onDragEnd={({ active, over }) =>
         move(Number(active.id), String(over?.id))
       }
@@ -226,8 +262,9 @@ function Board({
                 id={i}
                 item={item}
                 disabled={busy}
-                pulse={idle && i === next}
-                choose={() => move(i)}
+                selected={selected === i}
+                pulse={idle && selected === null && i === next}
+                choose={() => choose(i)}
               />
             ),
           )}
@@ -237,8 +274,10 @@ function Board({
             <Target
               key={goal}
               goal={goal}
-              sharedToys={goal === "ball" && goals.length === 1}
-              pulse={idle && next >= 0 && goal === goalFor(items[next])}
+              choose={() => selected !== null && move(selected, goal)}
+              pulse={
+                idle && next >= 0 && goal === goalFor(items[selected ?? next])
+              }
               contents={done
                 .map((i) => items[i])
                 .filter((item) => goalFor(item) === goal)}

@@ -1,7 +1,7 @@
 import { Howler } from "howler";
 import { useGame } from "../store";
 
-type Effect = "tap" | "pickup" | "drop" | "success" | "wrong" | "coin" | "victory";
+type Effect = "tap" | "pickup" | "drop" | "success" | "wrong" | "coin" | "victory" | "tilt";
 
 export async function playSfx(effect: Effect) {
   if (!useGame.getState().settings.sfxEnabled) return;
@@ -48,6 +48,9 @@ export async function playSfx(effect: Effect) {
         break;
       case "wrong":
         tone(240, 0.25, 0.085, 0, 125);
+        break;
+      case "tilt":
+        tone(315, 0.29, 0.045, 0, 460);
         break;
       case "coin":
         tone(1175, 0.15, 0.045);

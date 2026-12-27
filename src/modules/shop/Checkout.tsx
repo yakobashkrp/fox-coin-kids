@@ -28,6 +28,7 @@ import {
   coinStacks,
   credit,
   debit,
+  hasRedundantCoins,
   paymentReady,
   total,
 } from "../../core/economy";
@@ -65,7 +66,7 @@ function Counter({
           stack={stack}
           inTray={false}
           disabled={disabled}
-          pulse={hint && i === stacks.length - 1}
+          pulse={hint}
           move={move}
         />
       ))}
@@ -117,7 +118,7 @@ export function Checkout({
   const tray = receipt ? child.wallet : debit(child.wallet, paid);
   const hint = idle && enough && !ready && !receipt;
   const paidAmount = total(paid);
-  const overpaid = !ready && canAfford(paid, price);
+  const overpaid = !receipt && hasRedundantCoins(paid, price);
 
   // При тапе монета летит между лотком и прилавком, при броске — от пальца.
   useLayoutEffect(() => {
@@ -148,7 +149,14 @@ export function Checkout({
     };
     setPaid(next);
     playSfx("coin");
-    if (fromTray) audio.enqueue({ key: "shop_count", value: total(next) });
+    // Подсказываем один раз, даже если ребёнок продолжает добавлять монеты.
+    if (hasRedundantCoins(next, price)) {
+      if (!overpaid) audio.speak("shop_too_many");
+    } else if (overpaid) {
+      audio.stop();
+    } else if (fromTray) {
+      audio.enqueue({ key: "shop_count", value: total(next) });
+    }
   };
 
   function buy() {
@@ -204,16 +212,22 @@ export function Checkout({
           <Counter
             paid={receipt ? coins() : paid}
             slots={receipt ? 0 : child.ageMode === "junior" ? price : 1}
-            hint={hint && overpaid}
+            hint={overpaid}
             disabled={!!receipt}
             move={move}
           />
-          {child.ageMode === "senior" && !receipt && paidAmount > 0 && (
-            <span className="paid-amount" aria-label="Внесено">
-              <Icon id="coin" />
-              {paidAmount}
-            </span>
-          )}
+          {(child.ageMode === "senior" || overpaid) &&
+            !receipt &&
+            paidAmount > 0 && (
+              <span
+                className="paid-amount"
+                data-overpaid={overpaid}
+                aria-label="Внесено"
+              >
+                <Icon id="coin" />
+                {paidAmount}
+              </span>
+            )}
           {receipt &&
             coinStacks(receipt.change).map((stack, i, all) => (
               <motion.div

@@ -1,0 +1,335 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  DndContext,
+  PointerSensor,
+  TouchSensor,
+  pointerWithin,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { Coin } from "../../components/ui/Coin";
+import { Money, type Move } from "../../components/ui/Money";
+import { ItemIcon } from "../../components/ui/ItemIcon";
+import { ItemIcon as Toy } from "./Art";
+import { Checkmark, Price } from "../shop/Display";
+import { audio } from "../../core/audio";
+import { playSfx } from "../../core/audio/sfx";
+import {
+  changeFor,
+  coins,
+  coinStacks,
+  credit,
+  debit,
+  type AdvancedTask,
+} from "../../core/economy";
+import {
+  bestDeal,
+  cashierRounds,
+  checkCoins,
+  dealRounds,
+  exchangeRounds,
+} from "../../core/economy/rounds";
+import type { WalletCoins } from "../../core/data/types";
+import "./finance.css";
+
+type Props = { idle: boolean; win: () => void };
+
+function useRounds(game: AdvancedTask, win: () => void) {
+  const [variant] = useState(() => Math.floor(Math.random() * 12));
+  const [round, setRound] = useState(0);
+  const [feedback, setFeedback] = useState<"right" | "retry" | null>(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function answer(correct: boolean) {
+    if (timer.current) return;
+    const result = correct ? "right" : "retry";
+    setFeedback(result);
+    playSfx(correct ? "success" : "wrong");
+    if (game === "cashier" && correct) audio.enqueue({ key: "cashier_right" });
+    else audio.speak(`${game}_${result}`);
+    timer.current = window.setTimeout(
+      () => {
+        if (correct && round === 2) return win();
+        timer.current = 0;
+        setFeedback(null);
+        if (correct) {
+          setRound(round + 1);
+          if (game === "deal" && round === 1)
+            audio.enqueue({ key: "deal_bundle" });
+        }
+      },
+      correct ? 600 : 450,
+    );
+  }
+  const progress = (
+    <div className="round-dots" aria-label={`Раунд ${round + 1} из 3`}>
+      {[0, 1, 2].map((i) => (
+        <i
+          key={i}
+          data-lit={i < round || (i === round && feedback === "right")}
+          data-current={i === round}
+        />
+      ))}
+    </div>
+  );
+  return { variant, round, feedback, answer, progress };
+}
+
+function AnswerTray({
+  selected,
+  move,
+  disabled,
+  idle,
+  sum,
+}: {
+  selected: WalletCoins;
+  move: Move;
+  disabled: boolean;
+  idle: boolean;
+  sum: number;
+}) {
+  const { setNodeRef, isOver, node } = useDroppable({ id: "answer", disabled });
+  useEffect(() => {
+    const tray = node.current!;
+    // После быстрого броска Chrome может пропустить click следующего тапа.
+    // Обрабатываем отпускание на самой монете и отменяем дублирующий click.
+    function returnCoin(event: TouchEvent) {
+      if (!event.cancelable || event.changedTouches.length !== 1) return;
+      const button = (event.target as Element).closest("button");
+      const { clientX, clientY } = event.changedTouches[0];
+      if (!button?.contains(document.elementFromPoint(clientX, clientY)))
+        return;
+      event.preventDefault();
+      button.click();
+    }
+    tray.addEventListener("touchend", returnCoin, { passive: false });
+    return () => tray.removeEventListener("touchend", returnCoin);
+  }, [node]);
+  return (
+    <div
+      className="dish answer-dish"
+      ref={setNodeRef}
+      data-over={isOver}
+      aria-label="Лоток выдачи"
+    >
+      {coinStacks(selected, 4).map((stack, i) => (
+        <Money
+          key={i}
+          stack={stack}
+          index={i}
+          inTray={false}
+          move={move}
+          disabled={disabled}
+          pulse={idle}
+        />
+      ))}
+      {sum === 0 ? (
+        <span className="coin-slot" aria-hidden />
+      ) : (
+        <strong className="tray-total" aria-label="Сумма">
+          {sum}
+        </strong>
+      )}
+    </div>
+  );
+}
+
+function CoinRound({
+  paid,
+  price,
+  round,
+  feedback,
+  answer,
+  idle,
+}: Pick<ReturnType<typeof useRounds>, "round" | "feedback" | "answer"> & {
+  paid: WalletCoins;
+  price?: number;
+  idle: boolean;
+}) {
+  const exchange = price === undefined;
+  const [selected, setSelected] = useState(coins());
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { distance: 8 } }),
+  );
+  const { sum, difference, correct } = checkCoins(paid, selected, price);
+  const move: Move = (value, add) => {
+    if (feedback || (!add && !selected[value])) return;
+    const next = (add ? credit : debit)(selected, changeFor(value));
+    const check = checkCoins(paid, next, price);
+    if (check.sum > 20) {
+      playSfx("wrong");
+      audio.speak("shop_too_many");
+      return;
+    }
+    setSelected(next);
+    playSfx("coin");
+    if (exchange) {
+      if (check.correct || check.difference > 0) answer(check.correct);
+      else playSfx("tilt");
+    } else if (add) audio.enqueue({ key: "shop_count", value: check.sum });
+    else audio.stop();
+  };
+  const tilt = Math.max(-1, Math.min(1, difference / 8));
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={pointerWithin}
+      onDragStart={() => playSfx("pickup")}
+      onDragEnd={({ active, over }) => {
+        const start = active.rect.current.translated;
+        if (over?.id === "answer" && start)
+          move(active.data.current?.value, true, start);
+        else playSfx("wrong");
+      }}
+    >
+      <div
+        className={exchange ? "balance" : "register-board"}
+        data-feedback={feedback}
+        style={{ "--tilt": tilt } as CSSProperties}
+      >
+        {exchange && (
+          <>
+            <div className="fulcrum" />
+            <div className="beam" />
+            <i className="balance-light" />
+          </>
+        )}
+        <div className="dish buyer">
+          {!exchange && (
+            <div className="customer">
+              <Toy id="bear" />
+              <div className="order">
+                <ItemIcon
+                  id={
+                    round === 0
+                      ? "want_ball"
+                      : round === 1
+                        ? "need_umbrella"
+                        : "food_apple"
+                  }
+                />
+                <Price price={price} />
+              </div>
+            </div>
+          )}
+          <div className="tender" aria-label="Монеты покупателя">
+            {coinStacks(paid)
+              .reverse()
+              .map(({ value }, i) => (
+                <span key={i}>
+                  <Coin value={value} />
+                </span>
+              ))}
+          </div>
+        </div>
+        <AnswerTray
+          selected={selected}
+          sum={sum}
+          idle={idle && difference > 0}
+          move={move}
+          disabled={!!feedback}
+        />
+      </div>
+      <div className="cash-drawer">
+        {(exchange ? ([1, 2] as const) : ([1, 2, 5] as const)).map(
+          (value, i) => (
+            <Money
+              key={value}
+              index={i}
+              stack={{ value, count: 3 }}
+              inTray
+              move={move}
+              disabled={!!feedback}
+              pulse={idle && difference < 0 && value === 1}
+            />
+          ),
+        )}
+        {!exchange && (
+          <button
+            aria-label="Отдать сдачу"
+            disabled={!!feedback}
+            className={idle && correct ? "give-change pulse" : "give-change"}
+            onClick={() => answer(correct)}
+          >
+            <Checkmark />
+          </button>
+        )}
+      </div>
+    </DndContext>
+  );
+}
+
+export function CashierGame({ win, idle }: Props) {
+  const state = useRounds("cashier", win);
+  return (
+    <div className="finance">
+      {state.progress}
+      <CoinRound
+        key={state.round}
+        {...state}
+        {...cashierRounds(state.variant)[state.round]}
+        idle={idle}
+      />
+    </div>
+  );
+}
+
+export function CoinExchangeGame({ win, idle }: Props) {
+  const state = useRounds("exchange", win);
+  return (
+    <div className="finance">
+      {state.progress}
+      <CoinRound
+        key={state.round}
+        {...state}
+        paid={exchangeRounds(state.variant)[state.round]}
+        idle={idle}
+      />
+    </div>
+  );
+}
+
+export function BestDealGame({ win, idle }: Props) {
+  const { variant, round, feedback, answer, progress } = useRounds("deal", win);
+  const [choice, choose] = useState(0);
+  const offers = dealRounds(variant)[round];
+  const best = bestDeal(offers);
+  return (
+    <div className="finance">
+      {progress}
+      <div className="offers" data-bundle={round === 2}>
+        {offers.map((prices, i) => (
+          <button
+            key={i}
+            aria-label={`Прилавок ${i + 1}`}
+            disabled={!!feedback}
+            className={idle && i === best ? "stall pulse" : "stall"}
+            data-feedback={choice === i ? feedback : null}
+            onClick={() => {
+              choose(i);
+              answer(i === best);
+            }}
+          >
+            {prices.map((price, j) => (
+              <span className="lot" key={j}>
+                <span className="lot-items">
+                  {round === 1 ? (
+                    <ItemIcon id="want_ball" />
+                  ) : (
+                    j === 0 && <ItemIcon id="food_apple" />
+                  )}
+                  {round === 2 && (prices.length === 1 || j === 1) && (
+                    <ItemIcon id="food_pie" />
+                  )}
+                </span>
+                <Price price={price} />
+              </span>
+            ))}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

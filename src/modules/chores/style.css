@@ -76,7 +76,7 @@
   box-shadow: none;
 }
 .piece span,
-.destination > div {
+.destination > span {
   display: block;
   height: 100%;
   width: 100%;
@@ -88,8 +88,15 @@
 .piece:active {
   cursor: grabbing;
 }
+.piece[aria-pressed="true"] {
+  translate: 0 -7px;
+  box-shadow:
+    0 0 0 4px #fff9de,
+    0 0 0 8px #ffba38,
+    0 9px 16px #ae62254d;
+}
 .piece svg,
-.destination > div {
+.destination > span {
   filter: drop-shadow(0 4px 1px #62311b24);
 }
 .destination {

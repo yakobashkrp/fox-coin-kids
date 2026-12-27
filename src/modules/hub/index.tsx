@@ -79,7 +79,7 @@ export function Hub() {
     showRepair(null);
     open(name);
     playSfx("tap");
-    audio.speak(cues[name]);
+    audio.speak(name === "Дела" && child.ageMode === "senior" ? "chores_senior" : cues[name]);
   }
   function greet() {
     smile(true);
@@ -94,7 +94,7 @@ export function Hub() {
     );
   }
   const caption = import.meta.env.DEV && subtitle && (
-    <output className="absolute bottom-0 w-full text-center text-xs bg-white/90 pointer-events-none">
+    <output className="subtitle fixed inset-x-0 z-50 px-3 py-1 text-center text-xs bg-white/90 pointer-events-none">
       {subtitle}
     </output>
   );

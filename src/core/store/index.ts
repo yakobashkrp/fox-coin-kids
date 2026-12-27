@@ -21,6 +21,7 @@ import type {
 import {
   coins,
   initialWallet,
+  isAdvanced,
   credit,
   reward,
   transfer,
@@ -229,13 +230,16 @@ export const useGame = create<Game>()(
           }));
           return true;
         },
-        finish: (task) =>
+        finish: (task) => {
+          const { profiles, active } = get();
+          if (profiles[active].ageMode === "junior" && isAdvanced(task)) return;
           update((p) => ({
             wallet: credit(p.wallet, reward(p.ageMode, task)),
             actionsToday: p.actionsToday + 1,
             stats: { ...p.stats, choresCompleted: p.stats.choresCompleted + 1 },
             ...((p.stats.choresCompleted + 1) % 2 === 0 ? hunger(p) : {}),
-          })),
+          }));
+        },
         nextDay: () =>
           update((p) => ({
             ...hunger(p),

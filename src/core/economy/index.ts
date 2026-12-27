@@ -6,7 +6,14 @@ export const coins = (ones = 0, twos = 0, fives = 0): WalletCoins => ({
 });
 export const initialWallet = (mode: AgeMode) =>
   coins(2, mode === "senior" ? 1 : 0);
-export function reward(mode: AgeMode, task: "harvest" | "tidy" | "kitchen") {
+export type AdvancedTask = "cashier" | "exchange" | "deal";
+export type Task = "harvest" | "tidy" | "kitchen" | AdvancedTask;
+export function isAdvanced(task: Task): task is AdvancedTask {
+  return task === "cashier" || task === "exchange" || task === "deal";
+}
+export function reward(mode: AgeMode, task: Task) {
+  if (isAdvanced(task))
+    return mode === "junior" ? coins() : coins(task === "cashier" ? 1 : 0, 2);
   return mode === "junior"
     ? coins(task === "kitchen" ? 3 : 2)
     : { harvest: coins(1, 1), tidy: coins(0, 2), kitchen: coins(0, 0, 1) }[
@@ -24,10 +31,16 @@ export function total(w: WalletCoins) {
 export function canAfford(w: WalletCoins, price: number) {
   return total(w) >= amount(price);
 }
+export function hasRedundantCoins(paid: WalletCoins, price: number) {
+  // Если можно убрать любую монету, то можно убрать и самую маленькую.
+  const change = total(paid) - amount(price);
+  const smallest = ([1, 2, 5] as const).find((value) => paid[value] > 0);
+  return smallest !== undefined && change >= smallest;
+}
 export function paymentReady(mode: AgeMode, paid: WalletCoins, price: number) {
   return mode === "junior"
     ? total(paid) === amount(price) && paid[2] === 0 && paid[5] === 0
-    : canAfford(paid, price);
+    : canAfford(paid, price) && !hasRedundantCoins(paid, price);
 }
 
 // На маленьком экране лишние монеты складываем стопками одного номинала.
@@ -88,9 +101,12 @@ export function pay(
   price: number,
 ) {
   checkMode(mode, w);
-  const extra = amount(total(paid) - amount(price));
-  if (mode === "junior" && extra) throw new RangeError("Нужна точная оплата");
-  const change = changeFor(extra);
+  if (!paymentReady(mode, paid, price))
+    throw new RangeError("Проверьте сумму и состав монет на прилавке");
+  return settle(w, paid, price);
+}
+function settle(w: WalletCoins, paid: WalletCoins, price: number) {
+  const change = changeFor(total(paid) - price);
   return { wallet: credit(debit(w, paid), change), change };
 }
 export function transfer(
@@ -112,6 +128,7 @@ export function transfer(
 // необходимости размениваем одну крупную монету в том же месте.
 export function spend(mode: AgeMode, funds: WalletCoins, price: number) {
   if (!canAfford(funds, price)) return null;
+  checkMode(mode, funds);
   const paid = coins();
   let remaining = price;
   for (const value of [5, 2, 1] as const) {
@@ -119,7 +136,7 @@ export function spend(mode: AgeMode, funds: WalletCoins, price: number) {
     remaining -= paid[value] * value;
   }
   if (remaining) paid[funds[2] > paid[2] ? 2 : 5]++;
-  return pay(mode, funds, paid, price).wallet;
+  return settle(funds, paid, price).wallet;
 }
 
 export function repairSource(

@@ -297,6 +297,19 @@
 .paid-amount svg {
   width: 1em;
 }
+.paid-amount[data-overpaid="true"] {
+  animation: too-many 0.5s ease-in-out;
+}
+@keyframes too-many {
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
 .tray {
   position: relative;
   grid-column: 1/-1;

@@ -35,7 +35,7 @@ export default defineConfig({
   ],
   test: {
     coverage: {
-      include: ["src/core/economy/index.ts"],
+      include: ["src/core/economy/index.ts", "src/core/economy/rounds.ts"],
       thresholds: { 100: true },
     },
   },

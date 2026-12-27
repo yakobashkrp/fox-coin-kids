@@ -5,7 +5,10 @@ import { Mascot } from "../../components/mascot/Mascot";
 import { audio } from "../../core/audio";
 import { playSfx } from "../../core/audio/sfx";
 import { useGame } from "../../core/store";
-import { reward, total } from "../../core/economy";
+import { isAdvanced, reward, total } from "../../core/economy";
+import { Star } from "../../components/ui/ItemIcon";
+import { CashierGame, CoinExchangeGame, BestDealGame } from "./FinanceGames";
+import { Register, Scales } from "./FinanceArt";
 import { HarvestGame, TidyGame, KitchenGame } from "./Games";
 import { Bin, Pie } from "./Art";
 import "./style.css";
@@ -26,6 +29,17 @@ const games = {
     Game: KitchenGame,
     image: <Pie step={3} />,
   },
+  cashier: { label: "Я — кассир!", Game: CashierGame, image: <Register /> },
+  exchange: {
+    label: "Размен монет",
+    Game: CoinExchangeGame,
+    image: <Scales />,
+  },
+  deal: {
+    label: "Выгодная покупка",
+    Game: BestDealGame,
+    image: <Icon id="Магазин" />,
+  },
 };
 type Task = keyof typeof games;
 export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
@@ -37,7 +51,8 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
   const landing = useRef({ x: 0, y: 0 });
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const Game = task && games[task].Game;
+  const senior = child.ageMode === "senior";
+  const Game = task && (senior || !isAdvanced(task)) && games[task].Game;
   function win() {
     if (!task || locked.current) return;
     locked.current = true;
@@ -49,7 +64,8 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
     celebrate(true);
     useGame.getState().finish(task);
     playSfx("victory");
-    audio.speak("chore_done");
+    if (isAdvanced(task)) audio.enqueue({ key: "chore_done" });
+    else audio.speak("chore_done");
     timer.current = window.setTimeout(() => {
       select(null);
       celebrate(false);
@@ -85,26 +101,43 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
       {Game ? (
         <Game senior={child.ageMode === "senior"} idle={idle} win={win} />
       ) : (
-        <section className="choices">
+        <section className="choices" data-senior={senior}>
           <div className="guide">
             <Mascot avatarId={child.avatarId} mood="happy" />
           </div>
           <div className="cards">
-            {(Object.keys(games) as Task[]).map((key) => (
-              <motion.button
-                key={key}
-                className={`tile ${idle && key === "harvest" ? "pulse" : ""}`}
-                whileTap={{ scale: 0.95 }}
-                aria-label={games[key].label}
-                onClick={() => {
-                  select(key);
-                  playSfx("tap");
-                  audio.speak(`chore_start_${key}`);
-                }}
-              >
-                {games[key].image}
-              </motion.button>
-            ))}
+            {(Object.keys(games) as Task[])
+              .filter((key) => senior || !isAdvanced(key))
+              .map((key) => (
+                <motion.button
+                  key={key}
+                  className={`tile ${idle && key === "harvest" ? "pulse" : ""}`}
+                  whileTap={{ scale: 0.95 }}
+                  aria-label={games[key].label}
+                  onClick={() => {
+                    select(key);
+                    playSfx("tap");
+                    audio.speak(`chore_start_${key}`);
+                  }}
+                >
+                  {games[key].image}
+                  {isAdvanced(key) && (
+                    <>
+                      <svg
+                        className="advanced-star"
+                        viewBox="0 0 100 100"
+                        aria-hidden
+                      >
+                        <Star />
+                      </svg>
+                      <span className="reward-tag">
+                        <Icon id="coin" />
+                        {total(reward(child.ageMode, key))}
+                      </span>
+                    </>
+                  )}
+                </motion.button>
+              ))}
           </div>
         </section>
       )}

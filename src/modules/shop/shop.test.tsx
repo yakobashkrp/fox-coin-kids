@@ -44,6 +44,7 @@ it("junior может вернуть монету, отменить выбор �
   expect(button("Оплатить").disabled).toBe(false);
   tap("Положить монету 1");
   expect(button("Оплатить").disabled).toBe(true);
+  expect(screen.getByText(AUDIO_SCRIPT.shop_too_many)).toBeTruthy();
   tap("Вернуть монету 1");
   expect(button("Оплатить").disabled).toBe(false);
   tap("К витрине");
@@ -63,6 +64,33 @@ it("junior может вернуть монету, отменить выбор �
   expect(button("Оплатить").disabled).toBe(true);
 });
 
+it("senior убирает лишние монеты с 16 до 5, покупает за 4 и получает 1", () => {
+  const wallet = coins(0, 3, 2);
+  useGame.setState({ profiles: [{ ...child(), ageMode: "senior", wallet }] });
+  render(<Hub />);
+  tap("Магазин");
+  tap("Зонтик от дождя");
+  const speak = vi.spyOn(audio, "speak");
+  for (const value of [2, 2, 2, 5, 5]) tap(`Положить монету ${value}`);
+  expect(screen.getByLabelText("Внесено").textContent).toBe("16");
+  expect(button("Оплатить").disabled).toBe(true);
+  expect(document.querySelectorAll(".counter .pulse")).toHaveLength(5);
+  expect(speak).toHaveBeenCalledExactlyOnceWith("shop_too_many");
+  speak.mockRestore();
+  tap("Оплатить");
+  expect(child().wallet).toEqual(wallet);
+  for (const value of [5, 2, 2]) {
+    tap(`Вернуть монету ${value}`);
+    expect(button("Оплатить").disabled).toBe(true);
+  }
+  tap("Вернуть монету 2");
+  expect(button("Оплатить").disabled).toBe(false);
+  expect(document.querySelector(".counter .pulse")).toBeNull();
+  tap("Оплатить");
+  expect(document.querySelector('.change-coin[data-value="1"]')).toBeTruthy();
+  expect(child().wallet).toEqual(coins(1, 3, 1));
+});
+
 it("senior слышит накопительный счёт, сдачу и благодарность по очереди", () => {
   const speak = vi.fn();
   vi.stubGlobal("speechSynthesis", {
@@ -78,23 +106,23 @@ it("senior слышит накопительный счёт, сдачу и бл�
   );
   useGame.setState({
     profiles: [
-      { ...child(), ageMode: "senior", wallet: coins(1, 0, 1), satiety: 0 },
+      { ...child(), ageMode: "senior", wallet: coins(0, 2), satiety: 0 },
     ],
   });
   render(<Hub />);
   tap("Магазин");
   tap("Яркий мячик");
   speak.mockClear();
-  tap("Положить монету 1");
-  tap("Положить монету 5");
+  tap("Положить монету 2");
+  tap("Положить монету 2");
   tap("Оплатить");
-  expect(child().wallet).toEqual(coins(1, 1));
-  expect(screen.getByLabelText("Кошелёк").textContent).toBe("3");
-  expect(document.querySelectorAll(".change-coin")).toHaveLength(2);
+  expect(child().wallet).toEqual(coins(1));
+  expect(screen.getByLabelText("Кошелёк").textContent).toBe("1");
+  expect(document.querySelectorAll(".change-coin")).toHaveLength(1);
   for (const text of [
-    "Один!",
-    "Шесть!",
-    "Отлично! А вот твоя сдача — три монетки!",
+    "Два!",
+    "Четыре!",
+    "Отлично! А вот твоя сдача — одна монетка!",
     AUDIO_SCRIPT.shop_bought_want,
     AUDIO_SCRIPT.hungry_hint,
   ]) {

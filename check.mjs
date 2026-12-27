@@ -283,15 +283,42 @@ try {
       }
       if (kitchen) {
         await page.getByLabel("Украшение").tap();
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(500);
+        assert.equal(await pieces.count(), 3);
+        await named("Начинка").dragTo(named("Тарелка"), { steps: 12 });
+        await page.waitForTimeout(500);
         assert.equal(await pieces.count(), 3);
       }
+      if (game === "Порядок в комнате") {
+        const toys = named("Коробка для игрушек");
+        assert.equal(await toys.locator("span > svg > svg").count(), 2);
+        if (senior) {
+          await named("Мишка").first().tap();
+          await named("Коробка для книг").tap();
+          await page.waitForTimeout(500);
+          assert.equal(await pieces.count(), count);
+        }
+      }
+      const goals = {
+        Яблоко: "apple",
+        Морковь: "carrot",
+        Мишка: "ball",
+        Мяч: "ball",
+        Книга: "book",
+      };
       while (count) {
         const item = kitchen
           ? page.getByLabel(["Украшение", "Начинка", "Основа"][count - 1])
           : pieces.first();
-        if (count === 1) await item.dblclick();
-        else await item.tap();
+        const goal = kitchen
+          ? "plate"
+          : goals[await item.getAttribute("aria-label")];
+        const destination = page.locator(`[data-goal="${goal}"]`);
+        await item.tap();
+        assert.equal(await item.getAttribute("aria-pressed"), "true");
+        assert.equal(await pieces.count(), count);
+        if (count === 1) await destination.dblclick();
+        else await destination.tap();
         await page.waitForFunction(
           (n) => document.querySelectorAll(".piece").length === n,
           --count,
@@ -443,6 +470,36 @@ try {
   assert.deepEqual(await furniture(), before);
   await checkLayout();
   console.log("Профили, сундук, сдача за мечту и мебель senior OK");
+  for (const [width, height] of viewports.slice(0, 2)) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => {
+      const data = JSON.parse(localStorage.getItem("fox-coin-kids"));
+      const child = data.state.profiles[data.state.active];
+      child.wallet = { 1: 0, 2: 3, 5: 2 };
+      child.ownedItems = child.ownedItems.filter(
+        (id) => id !== "need_umbrella",
+      );
+      localStorage.setItem("fox-coin-kids", JSON.stringify(data));
+    });
+    await page.reload();
+    await named("Магазин").tap();
+    await named("Зонтик от дождя").tap();
+    for (const value of [2, 2, 2, 5, 5])
+      await named(`Положить монету ${value}`).first().tap();
+    await checkLayout();
+    assert.equal(await named("Внесено").textContent(), "16");
+    assert.ok(await named("Оплатить").isDisabled());
+    assert.equal(await page.locator(".counter .pulse").count(), 5);
+    for (const value of [2, 2, 2, 5])
+      await named(`Вернуть монету ${value}`).first().tap();
+    assert.equal(await named("Внесено").textContent(), "5");
+    assert.ok(await named("Оплатить").isEnabled());
+    await named("Оплатить").tap();
+    await page.locator('.change-coin[data-value="1"]').waitFor();
+    assert.equal(await named("Кошелёк").textContent(), "12");
+    console.log("Зонтик за 4, проверка 16, 5 и сдачи 1", width, height);
+    await named("Домой").tap();
+  }
   // Заполняем все места в отдельном тестовом хранилище Chrome.
   await page.evaluate(() => {
     const data = JSON.parse(localStorage.getItem("fox-coin-kids"));

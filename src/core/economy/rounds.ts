@@ -1,0 +1,46 @@
+import type { WalletCoins } from "../data/types";
+import { changeFor, total } from "./index";
+
+export function cashierRounds(variant: number) {
+  return [5, 7, 10].map((amount, i) => ({
+    paid: changeFor(amount),
+    price: (variant % 2 ? [2, 3, 4] : [3, 4, 3])[i],
+  }));
+}
+
+export function exchangeRounds(variant: number) {
+  return [5, 6, 7 + (variant % 2)].map(changeFor);
+}
+
+export function checkCoins(
+  paid: WalletCoins,
+  answer: WalletCoins,
+  price?: number,
+) {
+  const target = total(paid) - (price ?? 0);
+  const sum = total(answer);
+  return {
+    sum,
+    difference: sum - target,
+    correct: sum === target && (price !== undefined || answer[5] === 0),
+  };
+}
+
+export function dealRounds(variant: number) {
+  const offers = [
+    [[3], [2]],
+    [[4], [5], [3]],
+    [[variant % 2 ? 7 : 4], [2, 4]],
+  ];
+  return offers.map((row, i) => {
+    const offset = Math.floor(variant / (i === 2 ? 2 : 1)) % row.length;
+    return row.slice(offset).concat(row.slice(0, offset));
+  });
+}
+
+export function bestDeal(offers: number[][]) {
+  const totals = offers.map((prices) =>
+    prices.reduce((sum, price) => sum + price, 0),
+  );
+  return totals.indexOf(Math.min(...totals));
+}

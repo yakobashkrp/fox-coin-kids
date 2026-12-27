@@ -13,6 +13,9 @@ it.each([
   ["senior", "harvest", coins(3, 2)],
   ["senior", "tidy", coins(2, 3)],
   ["senior", "kitchen", coins(2, 1, 1)],
+  ["senior", "cashier", coins(3, 3)],
+  ["senior", "exchange", coins(2, 3)],
+  ["senior", "deal", coins(2, 3)],
 ] as const)("%s: награда за %s", (mode, task, wallet) => {
   game().addProfile("Лисёнок", mode, "fox");
   game().finish(task);
@@ -23,6 +26,11 @@ it.each([
     satiety: 3,
   });
   expect(game().profiles[0]).toEqual(useGame.getInitialState().profiles[0]);
+});
+it("младший профиль не получает наград и статистики за старшие игры", () => {
+  const before = game().profiles[0];
+  game().finish("deal");
+  expect(game().profiles[0]).toEqual(before);
 });
 it.each(["junior", "senior"] as const)(
   "%s: сытость снижается через каждые два дела до нуля и можно продолжать",

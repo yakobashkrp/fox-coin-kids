@@ -3,6 +3,7 @@ import {
   coins,
   total,
   canAfford,
+  hasRedundantCoins,
   paymentReady,
   coinStacks,
   changeFor,
@@ -38,6 +39,28 @@ it("цена набрана точно у младших, с возможной 
   expect(paymentReady("junior", coins(0, 0, 1), 5)).toBe(false);
   expect(paymentReady("senior", coins(0, 1), 3)).toBe(false);
   expect(paymentReady("senior", coins(0, 0, 1), 3)).toBe(true);
+});
+it.each([
+  [4, coins(0, 3, 2), false],
+  [4, coins(0, 0, 1), true],
+  [4, coins(0, 1, 1), false],
+  [4, coins(0, 2), true],
+  [4, coins(1, 2), false],
+  [6, coins(0, 1, 1), true],
+  [6, coins(1, 1, 1), false],
+] as const)("senior, цена %i, прилавок %o, оплата %s", (price, paid, ready) => {
+  expect(paymentReady("senior", paid, price)).toBe(ready);
+  if (ready) {
+    expect(total(pay("senior", paid, paid, price).change)).toBe(
+      total(paid) - price,
+    );
+  } else {
+    expect(() => pay("senior", paid, paid, price)).toThrow(RangeError);
+  }
+});
+it("на пустом прилавке нет лишних монет", () => {
+  expect(hasRedundantCoins(coins(), 4)).toBe(false);
+  expect(paymentReady("senior", coins(), 4)).toBe(false);
 });
 it("стопки сохраняют все номиналы даже в большом кошельке", () => {
   expect(coinStacks(coins())).toEqual([]);

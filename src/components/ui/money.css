@@ -45,6 +45,14 @@
 }
 .money {
   cursor: grab;
+  border-radius: 50%;
+}
+:is(.money, .withdraw):focus:not(:focus-visible) {
+  outline: none;
+}
+:is(.money, .withdraw):focus-visible {
+  outline: 4px solid #374fa3;
+  outline-offset: 3px;
 }
 .money:active {
   cursor: grabbing;

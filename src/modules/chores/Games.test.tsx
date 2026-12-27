@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { playSfx } from "../../core/audio/sfx";
+import { HarvestGame, TidyGame, KitchenGame } from "./Games";
+
+vi.mock("../../core/audio/sfx", () => ({ playSfx: vi.fn() }));
+const button = (name: string) => screen.getAllByRole("button", { name })[0];
+const tap = (name: string) => fireEvent.click(button(name));
+const waitForFlight = () => act(() => vi.advanceTimersByTime(500));
+const animate = vi.fn();
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  Object.defineProperty(Element.prototype, "animate", {
+    configurable: true,
+    value: animate,
+  });
+});
+afterEach(() => {
+  cleanup();
+  Reflect.deleteProperty(Element.prototype, "animate");
+  vi.clearAllMocks();
+  vi.useRealTimers();
+});
+
+it.each([
+  [HarvestGame, "Яблоко", "Корзина для моркови", "Корзина для яблок"],
+  [TidyGame, "Мишка", "Коробка для книг", "Коробка для игрушек"],
+] as const)(
+  "%s: выбор и ошибка не дают прогресса, верная цель засчитывается один раз",
+  (Game, name, wrong, right) => {
+    const win = vi.fn();
+    render(<Game senior idle={false} win={win} />);
+    const item = button(name);
+    tap(name);
+    waitForFlight();
+    expect(item.getAttribute("aria-pressed")).toBe("true");
+    expect(playSfx).toHaveBeenCalledExactlyOnceWith("pickup");
+    tap(wrong);
+    waitForFlight();
+    expect(playSfx).toHaveBeenLastCalledWith("wrong");
+    expect(animate.mock.contexts).toEqual([item]);
+    expect(document.querySelectorAll(".piece")).toHaveLength(6);
+    expect(win).not.toHaveBeenCalled();
+    tap(right);
+    tap(right);
+    waitForFlight();
+    expect(item.isConnected).toBe(false);
+    expect(document.querySelectorAll(".piece")).toHaveLength(5);
+    expect(playSfx).toHaveBeenLastCalledWith("success");
+  },
+);
+
+it("junior выбирает, меняет и снимает выбор даже с одной коробкой", () => {
+  render(<TidyGame senior={false} idle={false} win={vi.fn()} />);
+  tap("Мишка");
+  tap("Мяч");
+  expect(button("Мишка").getAttribute("aria-pressed")).toBe("false");
+  expect(button("Мяч").getAttribute("aria-pressed")).toBe("true");
+  tap("Мяч");
+  tap("Коробка для игрушек");
+  waitForFlight();
+  expect(document.querySelectorAll(".piece")).toHaveLength(4);
+  tap("Мишка");
+  tap("Коробка для игрушек");
+  waitForFlight();
+  expect(document.querySelectorAll(".piece")).toHaveLength(3);
+});
+
+it.each([false, true])(
+  "кухня senior=%s: ошибка подсказывает шаг, для успеха нужна тарелка",
+  (senior) => {
+    const win = vi.fn();
+    render(<KitchenGame senior={senior} idle={false} win={win} />);
+    tap("Украшение");
+    expect(playSfx).toHaveBeenLastCalledWith("wrong");
+    expect(animate.mock.contexts).toEqual([
+      button("Украшение"),
+      document.querySelector(".recipe .current"),
+    ]);
+    tap("Тарелка");
+    waitForFlight();
+    expect(document.querySelector(".made")).toBeNull();
+    for (const name of ["Основа", "Начинка", "Украшение"]) {
+      const item = button(name);
+      tap(name);
+      waitForFlight();
+      expect(item.isConnected).toBe(true);
+      expect(item.getAttribute("aria-pressed")).toBe("true");
+      tap("Тарелка");
+      tap("Тарелка");
+      waitForFlight();
+      expect(item.isConnected).toBe(false);
+    }
+    expect(win).toHaveBeenCalledOnce();
+  },
+);
