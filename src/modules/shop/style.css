@@ -324,6 +324,7 @@
   }
 }
 .tray {
+  flex-wrap: nowrap;
   position: relative;
   grid-column: 1/-1;
   background: linear-gradient(#69b7df, #98e2f0);

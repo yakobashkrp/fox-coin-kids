@@ -57,7 +57,7 @@ export function Money({
       ref={setNodeRef}
       {...(inTray ? attributes : {})}
       {...listeners}
-      className="money"
+      className="money focus:outline-none focus-visible:outline-4"
       data-draggable={inTray}
       data-value={value}
       aria-label={`${inTray ? "Положить" : "Вернуть"} монету ${value}`}

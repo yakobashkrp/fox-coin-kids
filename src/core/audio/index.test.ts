@@ -4,7 +4,7 @@ import { dilemmas } from "../data/dilemmas";
 import { dreamIds } from "../data/catalog";
 import { stickers } from "../store/collection";
 import {
-  AUDIO_SCRIPT, phrase, variants, voiceFile, voiceScript,
+  AUDIO_SCRIPT, phrase, pronunciation, variants, voiceFile, voiceScript,
   type Cue, type Line, type Speaker,
 } from "../data/script";
 import { Howler } from "howler";
@@ -132,6 +132,15 @@ it("выбирает разные реплики и освобождает оч�
   expect(audio.busy).toBe(false);
 });
 
+it("ударение леденца остаётся только в озвучке", () => {
+  expect(pronunciation("Леденец, леденца, леденцу, леденцом, леденцы!")).toBe(
+    "Ледене́ц, леденца́, леденцу́, леденцо́м, леденцы́!");
+  for (const key of ["lunch", "lunch_candy"] as const) {
+    expect(phrase({ key })).toMatch(/леденец/i);
+    expect(voiceScript()[key + ".mp3"]).toMatch(/ледене́ц/i);
+  }
+});
+
 it("ударение в пицце получает только генератор записи", () => {
   const text = phrase({ key: "pizza_intro" });
   expect(text).toContain("На тесто");
@@ -146,7 +155,7 @@ it("генератор покрывает все реплики, вариант�
     const entry = AUDIO_SCRIPT[line.key];
     expect(expected.has(name), name).toBe(false);
     expected.add(name);
-    expect(files[name], name).toBe(typeof entry !== "string" && "ttsText" in entry ? entry.ttsText : phrase(line));
+    expect(files[name], name).toBe(typeof entry !== "string" && "ttsText" in entry ? entry.ttsText : pronunciation(phrase(line)));
     expect(files[name]).not.toMatch(/[{}]|^\s*$/);
     expect(speakers[name], name).toBe(typeof entry === "string" ? "fox" : entry.speaker);
   }

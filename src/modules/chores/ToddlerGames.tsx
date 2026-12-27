@@ -11,6 +11,8 @@ import { everydayChoices, toddlerRound } from "../../core/economy/learning";
 import { useGame } from "../../core/store";
 import { HarvestGame, KitchenGame, TidyGame } from "./Games";
 import { Colors, Counting, Shapes } from "./Discovery";
+import { CleanGame } from "./CleanGame";
+import { Animals, Logic } from "./NewLessons";
 import { Register } from "./FinanceArt";
 import { BalanceArt, MemoryGame, useTurn } from "./LearningGames";
 
@@ -22,6 +24,9 @@ const toyNames = { red: "Красный шар", blue: "Синий шар", bow:
 
 export function ToddlerGame({ task, ...props }: Props & { task: Task }) {
   switch (task) {
+    case "clean": return <CleanGame {...props} senior={false} toddler />;
+    case "animals": return <Animals {...props} senior={false} toddler />;
+    case "logic": return <Logic {...props} senior={false} toddler />;
     case "colors": return <Colors {...props} senior={false} toddler />;
     case "counting": return <Counting {...props} senior={false} toddler />;
     case "shapes": return <Shapes {...props} senior={false} toddler />;

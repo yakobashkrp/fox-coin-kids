@@ -1,5 +1,5 @@
 import { Howl, Howler } from "howler";
-import { variants, phrase, voiceFile, type Cue, type Line } from "../data/script";
+import { variants, phrase, pronunciation, voiceFile, type Cue, type Line } from "../data/script";
 import { useGame } from "../store";
 declare const __AUDIO_FILES__: string[];
 
@@ -106,7 +106,7 @@ export class AudioService {
           .getVoices()
           .find((v) => v.localService && v.lang.replace("_", "-") === "ru-RU");
         if (!voice) return silent();
-        const line = new SpeechSynthesisUtterance(text);
+        const line = new SpeechSynthesisUtterance(pronunciation(text));
         line.lang = "ru-RU";
         line.voice = voice;
         line.volume = 0.6;

@@ -6,21 +6,23 @@ import { ItemIcon } from "./Art";
 import { shuffle, useTurn } from "./LearningGames";
 import "./discovery.css";
 
-type Props = { senior: boolean; toddler?: boolean; idle: boolean; win: () => void };
-type Round = {
+export type Props = { senior: boolean; toddler?: boolean; idle: boolean; win: () => void };
+export type Round = {
   cue: Exclude<Cue, "shop_count" | "shop_change">;
-  prompt: (solved: boolean) => ReactNode;
+  prompt: (solved: boolean, placed: number) => ReactNode;
   choices: { name: string; art: ReactNode }[];
-  answer: string;
+  answer: string | string[];
   jump?: boolean;
 };
 
-function Quiz({ rounds, idle, win }: Props & { rounds: Round[] }) {
+export function Quiz({ rounds, idle, win }: Props & { rounds: Round[] }) {
   const [index, advance] = useState(0);
+  const [placed, setPlaced] = useState(0);
   const [help, showHelp] = useState(false);
   const { busy, pause } = useTurn();
   const target = useRef<HTMLDivElement>(null);
   const round = rounds[index];
+  const answers = typeof round.answer === "string" ? [round.answer] : round.answer;
   const [orders] = useState(() => rounds.map(r => shuffle(r.choices.map((_, i) => i))));
   useEffect(() => {
     if (round.cue === "count_many") audio.enqueue({ key: round.cue });
@@ -36,6 +38,10 @@ function Quiz({ rounds, idle, win }: Props & { rounds: Round[] }) {
     }
     showHelp(false);
     playSfx("success");
+    if (placed + 1 < answers.length) {
+      setPlaced(placed + 1);
+      return;
+    }
     if (round.jump && target.current) {
       const from = button.getBoundingClientRect();
       const to = target.current.getBoundingClientRect();
@@ -48,21 +54,23 @@ function Quiz({ rounds, idle, win }: Props & { rounds: Round[] }) {
       ], { duration: 420 });
     }
     const last = index === rounds.length - 1;
-    pause(last ? win : () => advance(index + 1), 550, last);
+    pause(last ? win : () => { setPlaced(0); advance(index + 1); }, 550, last);
   }
 
   return <section className="lesson discovery" aria-label={`Раунд ${index + 1} из ${rounds.length}`}>
     <div className="lesson-progress" aria-hidden>
       {rounds.map((_, i) => <i key={i} data-filled={i < index || (busy && i === index)} />)}
     </div>
-    <div className="lesson-prompt" ref={target}>{round.prompt(busy)}</div>
+    <div className="lesson-prompt" ref={target}>{round.prompt(busy, placed + Number(busy))}</div>
     <div className="lesson-row" key={index}>
       {orders[index].map(i => {
         const { name, art } = round.choices[i];
-        const correct = name === round.answer;
-        return <button key={name} aria-label={name} disabled={busy}
+        const correct = name === answers[placed];
+        const done = answers.slice(0, placed).includes(name);
+        return <button key={name} aria-label={name} disabled={busy || done}
           className={correct && (idle || help) ? "pulse" : ""}
-          data-solved={busy && correct} onClick={e => choose(e.currentTarget, correct)}>
+          data-next={round.cue === "shapes_build" && correct && !busy}
+          data-solved={done || (busy && correct)} onClick={e => choose(e.currentTarget, correct)}>
           {art}
         </button>;
       })}
@@ -200,8 +208,9 @@ const parts: [Shape, number, number, number, string][] = [
 function House({ step }: { step: number }) {
   return <svg viewBox="0 0 180 180" aria-hidden>
     {parts.map(([shape,x,y,size,color],i) => <svg key={i} x={x} y={y} width={size} height={size}
-      viewBox="0 0 100 100" fill={i < step ? color : i === step ? "#98694d" : "#ffe9bc"}
-      stroke={i === step ? "white" : "#874a34"} strokeWidth="4" strokeLinejoin="round">
+      className={i === step ? "active-part" : undefined}
+      viewBox="0 0 100 100" fill={i < step ? color : i === step ? "#edffffe6" : "#ffe9bc"}
+      stroke={i === step ? "#5320ae" : "#874a34"} strokeWidth="4" strokeLinejoin="round">
       {figures[shape]}
     </svg>)}
   </svg>;

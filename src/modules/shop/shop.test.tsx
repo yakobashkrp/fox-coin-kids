@@ -10,7 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { audio } from "../../core/audio";
 import { AUDIO_SCRIPT, variants } from "../../core/data/script";
 import { isFood, isWant, priceFor, shopItems } from "../../core/data/catalog";
-import { coins } from "../../core/economy";
+import { coins, total } from "../../core/economy";
 import { useGame } from "../../core/store";
 import { Hub } from "../hub";
 
@@ -34,6 +34,21 @@ afterEach(() => {
   audio.stop();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+it("картину за 9 можно оплатить точно из пяти пятёрок", () => {
+  useGame.setState({ profiles: [{ ...child(), ageMode: "senior", wallet: coins(0, 0, 5) }] });
+  render(<Hub />);
+  tap("Магазин");
+  tap("Комната");
+  tap("Картина");
+  for (let i = 0; i < 4; i++) tap("Положить монету 2");
+  expect(screen.getByLabelText("Внесено").textContent).toBe("8");
+  expect(document.querySelectorAll(".tray .money")).toHaveLength(3);
+  tap("Положить монету 1");
+  tap("Оплатить");
+  expect(total(child().wallet)).toBe(16);
+  expect(child().ownedItems).toContain("decor_picture");
 });
 
 it("во вкладке зверят можно примерить наряд и вернуться с новым другом", () => {

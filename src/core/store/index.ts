@@ -35,7 +35,7 @@ import {
   reward,
   transfer,
   total,
-  pay,
+  checkoutPayment,
   coinsFor,
   payDream,
   payRepair,
@@ -405,7 +405,7 @@ export const useGame = create<Game>()(
           const { profiles, active } = get();
           const child = profiles[active];
           if (!isFood(id) && child.ownedItems.includes(id)) return null;
-          const { wallet, change } = pay(
+          const { wallet, change } = checkoutPayment(
             child.ageMode,
             child.wallet,
             c,

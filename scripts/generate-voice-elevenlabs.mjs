@@ -101,6 +101,7 @@ async function main() {
     throw new Error("--test можно сочетать только с --dry-run");
   }
   const speakers = {};
+  // Словарь ударений применяется в voiceScript только к тексту для записи.
   const script = voiceScript(speakers);
   if (
     opts.speaker !== undefined &&

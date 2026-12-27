@@ -24,6 +24,7 @@ import type { WalletCoins } from "../../core/data/types";
 import {
   canAfford,
   changeFor,
+  checkoutTray,
   coins,
   coinStacks,
   credit,
@@ -116,7 +117,7 @@ export function Checkout({
   const price = priceFor(id, child.ageMode);
   const enough = canAfford(child.wallet, price);
   const ready = !receipt && enough && paymentReady(child.ageMode, paid, price);
-  const tray = receipt ? child.wallet : debit(child.wallet, paid);
+  const tray = checkoutTray(child.ageMode, child.wallet, receipt ? coins() : paid);
   const hint = idle && enough && !ready && !receipt;
   const paidAmount = total(paid);
   const overpaid = !receipt && hasRedundantCoins(paid, price);
@@ -267,7 +268,7 @@ export function Checkout({
           </span>
         </button>
         <section className="tray" aria-label="Лоток">
-          {coinStacks(tray, child.ageMode === "toddler" ? 2 : 5).map((stack, i) => (
+          {coinStacks(tray).map((stack, i) => (
             <Money
               key={i}
               index={i}

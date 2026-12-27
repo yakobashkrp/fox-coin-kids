@@ -32,6 +32,20 @@ export const AUDIO_SCRIPT = {
   shapes_intro: "Выбери фигуру, которая подходит по форме.",
   shapes_object: "На какую фигуру похож предмет?",
   shapes_build: "Собери домик по образцу. Найди подсвеченную деталь.",
+  clean_touch: "Проведи пальчиком по пылинкам и мусору!",
+  clean_tools: "Вытри пятна губкой, а мусор отправь в ведро!",
+  clean_sweep: "Выбери губку, веник или ведро. Наведём порядок!",
+  clean_hint: "Попробуй другой инструмент!",
+  clean_won: "Как чисто! Спасибо тебе!",
+  animal_sound: "Послушай, кто так говорит?",
+  animal_food: "Чем угостим нашего друга?",
+  animal_home: "Где живёт этот зверёк?",
+  logic_bear: "Покажи большого мишку!",
+  logic_car: "Покажи маленькую машинку!",
+  logic_apple: "Где большое яблоко?",
+  logic_order: "Нажимай по порядку, от маленького к большому!",
+  logic_odd: "Найди лишний предмет!",
+  logic_next: "Что будет дальше?",
   goat_hello: "Ме-е-е! Привет! Попрыгаем вместе?",
   goat_horns: "Смотри, какие у меня рожки! Как два месяца!",
   goat_grass: "Ме-е-е! А ты любишь щекотать нос травинкой?",
@@ -266,6 +280,18 @@ export function voiceFile(line: Line) {
   return `${prefix}_${line.value}.mp3`;
 }
 
+const stress: Record<string, string> = {
+  леденец: "ледене́ц", леденца: "леденца́", леденцу: "леденцу́",
+  леденцом: "леденцо́м", леденцы: "леденцы́",
+};
+
+export function pronunciation(text: string) {
+  return text.replace(/\p{L}+/gu, word => {
+    const key = word.toLowerCase();
+    return Object.hasOwn(stress, key) ? word[0] + stress[key].slice(1) : word;
+  });
+}
+
 export function voiceScript(speakers: Record<string, Speaker> = {}) {
   const files: Record<string, string> = {};
   for (const key of Object.keys(AUDIO_SCRIPT) as Cue[]) {
@@ -280,7 +306,7 @@ export function voiceScript(speakers: Record<string, Speaker> = {}) {
       }
       // У шаблонов файл с именем ключа содержит пример для одной монеты.
       files[key + ".mp3"] = phrase({ key, value: 1 });
-    } else files[voiceFile({ key })] = typeof entry === "string" ? entry : entry.ttsText ?? entry.text;
+    } else files[voiceFile({ key })] = pronunciation(typeof entry === "string" ? entry : entry.ttsText ?? entry.text);
   }
   return files;
 }

@@ -17,8 +17,14 @@ import { TreeGame } from "./TreeGame";
 import { ToddlerGame } from "./ToddlerGames";
 import { Colors, Counting, Shapes, LessonIcon } from "./Discovery";
 import "./style.css";
+import { CleanGame, CleaningIcon } from "./CleanGame";
+import { Animals, Logic, Sizes } from "./NewLessons";
+import { WorldIcon } from "./WorldIcon";
 
 const games = {
+  clean: { label: "Чистюля", Game: CleanGame, image: <CleaningIcon kind="Губка" /> },
+  animals: { label: "Живой мир", Game: Animals, image: <WorldIcon name="Котик" /> },
+  logic: { label: "Логика и размеры", Game: Logic, image: <Sizes item="bear" placed={3} /> },
   harvest: {
     label: "Собери урожай",
     Game: HarvestGame,
@@ -55,8 +61,8 @@ const games = {
 };
 type Task = keyof typeof games;
 const groups = {
-  Дела: ["harvest", "tidy", "kitchen", "tree"],
-  Учимся: ["balance", "memory", "packing", "colors", "counting", "shapes"],
+  Дела: ["harvest", "tidy", "kitchen", "tree", "clean"],
+  Учимся: ["balance", "memory", "packing", "colors", "counting", "shapes", "animals", "logic"],
   Монетки: ["cashier", "exchange", "deal"],
 } as const satisfies Record<string, readonly Task[]>;
 type Group = keyof typeof groups;
@@ -89,7 +95,8 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
     celebrate(true);
     useGame.getState().finish(task);
     playSfx("victory");
-    if (toddler) audio.speak("toddler_won");
+    if (task === "clean") audio.speak("clean_won");
+    else if (toddler) audio.speak("toddler_won");
     else if (task === "tree") audio.speak("tree_won");
     else if (isAdvanced(task)) audio.enqueue({ key: "chore_done" });
     else audio.speak("chore_done");
@@ -155,6 +162,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
                 onClick={() => {
                   select(key);
                   playSfx("tap");
+                  if (key === "clean" || key === "animals" || key === "logic") return;
                   if (key === "colors" || key === "counting" || key === "shapes") return;
                   if (toddler) {
                     if (key === "harvest" || key === "tidy" || key === "kitchen" || key === "tree" || key === "memory")

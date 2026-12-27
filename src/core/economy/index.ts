@@ -7,7 +7,7 @@ export const coins = (ones = 0, twos = 0, fives = 0): WalletCoins => ({
 export const initialWallet = (mode: AgeMode) =>
   coins(2, mode === "senior" ? 1 : 0);
 export type AdvancedTask = "cashier" | "exchange" | "deal";
-export type Task = "harvest" | "tidy" | "kitchen" | "tree" | "balance" | "memory" | "packing" | "colors" | "counting" | "shapes" | AdvancedTask;
+export type Task = "harvest" | "tidy" | "kitchen" | "tree" | "balance" | "memory" | "packing" | "colors" | "counting" | "shapes" | "clean" | "animals" | "logic" | AdvancedTask;
 export function isAdvanced(task: Task): task is AdvancedTask {
   return task === "cashier" || task === "exchange" || task === "deal";
 }
@@ -17,7 +17,8 @@ export function reward(mode: AgeMode, task: Task) {
     return mode !== "senior" ? coins() : coins(task === "cashier" ? 1 : 0, 2);
   return mode !== "senior"
     ? coins(task === "kitchen" ? 3 : 2)
-    : { colors: coins(0, 2), counting: coins(0, 2), shapes: coins(0, 2),
+    : { clean: coins(0, 2), animals: coins(0, 2), logic: coins(0, 2),
+        colors: coins(0, 2), counting: coins(0, 2), shapes: coins(0, 2),
         balance: coins(0, 2), memory: coins(0, 2), packing: coins(0, 2),
         tree: coins(0, 2), harvest: coins(1, 1), tidy: coins(0, 2), kitchen: coins(0, 0, 1) }[
         task
@@ -97,6 +98,23 @@ function checkMode(mode: AgeMode, c: WalletCoins) {
   if (mode !== "senior" && (c[2] !== 0 || c[5] !== 0))
     throw new RangeError("Только единички");
 }
+// Кнопки размена показывают варианты одной монеты, а не остатки по номиналам.
+export function checkoutTray(mode: AgeMode, wallet: WalletCoins, paid: WalletCoins) {
+  const left = amount(total(wallet) - total(paid));
+  return coins(Number(left >= 1), Number(mode === "senior" && left >= 2),
+    Number(mode === "senior" && left >= 5));
+}
+
+export function checkoutPayment(mode: AgeMode, wallet: WalletCoins, paid: WalletCoins, price: number) {
+  // Сохраняем исходные номиналы, если размен не нужен.
+  if (mode === "senior" && (paid[1] > wallet[1] || paid[2] > wallet[2] || paid[5] > wallet[5])) {
+    const rest = spend(mode, wallet, total(paid));
+    if (!rest) throw new RangeError("Недостаточно монет");
+    wallet = credit(rest, paid);
+  }
+  return pay(mode, wallet, paid, price);
+}
+
 export function pay(
   mode: AgeMode,
   w: WalletCoins,

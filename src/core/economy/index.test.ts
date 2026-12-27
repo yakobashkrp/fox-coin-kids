@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import {
   coins,
+  checkoutTray,
+  checkoutPayment,
   total,
   canAfford,
   hasRedundantCoins,
@@ -16,6 +18,27 @@ import {
   initialWallet,
   reward,
 } from "./index";
+it.each(["toddler", "junior", "senior"] as const)("лоток %s позволяет добрать любую цену", mode => {
+  const wallet = mode === "senior" ? coins(0,0,5) : coins(25);
+  for (let price = 1; price <= total(wallet); price++) {
+    for (let paid = 0; paid < price; paid++) {
+      const tray = checkoutTray(mode, wallet, coins(paid));
+      expect(tray).toEqual(coins(1, Number(mode === "senior" && paid <= 23), Number(mode === "senior" && paid <= 20)));
+    }
+    expect(checkoutTray(mode, wallet, coins(25))).toEqual(coins());
+    const result = checkoutPayment(mode, wallet, coins(price), price);
+    expect(total(result.wallet)).toBe(25 - price);
+    expect(result.change).toEqual(coins());
+  }
+});
+
+it("размен при цене 9 и внесённых 8, защита от перерасхода", () => {
+  const wallet = coins(0,0,5);
+  expect(checkoutTray("senior", wallet, coins(0,4))[1]).toBe(1);
+  expect(total(checkoutPayment("senior", wallet, coins(1,4), 9).wallet)).toBe(16);
+  expect(total(checkoutPayment("senior", wallet, coins(0,1), 2).wallet)).toBe(23);
+  expect(() => checkoutPayment("senior", coins(1), coins(0,0,1), 5)).toThrow();
+});
 it("мечта списывает точную цену, весь остаток возвращается в кошелёк", () => {
   expect(payDream("junior", coins(1), coins(5), 6)).toBeNull();
   expect(payDream("junior", coins(2), coins(7), 6)).toEqual({
