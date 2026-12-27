@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { ItemIcon, Star } from "../../components/ui/ItemIcon";
 import { DreamIcon } from "../../components/ui/DreamIcon";
 import { audio } from "../../core/audio";
+import { SeasonTree, treeNames } from "../../components/ui/SeasonTree";
+import type { Season } from "../../core/data/room";
+import { Weather, useRoomTime } from "./Weather";
 import { Fir, Snow } from "../../components/ui/Fir";
 import { playFestive, playSfx } from "../../core/audio/sfx";
 import {
@@ -12,17 +15,33 @@ import type { TreeDecoration } from "../../core/data/types";
 
 type RoomToy = "want_ball" | "want_car" | "want_helicopter" | "need_umbrella";
 
-function RoomSpot({ id, decorations }: { id: DreamId | RoomToy | "tree"; decorations?: TreeDecoration[] }) {
+function useSceneEffect(duration: number) {
   const [playing, setPlaying] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
-  function play() {
-    if (timer.current) return;
+  function start() {
+    if (timer.current) return false;
     setPlaying(true);
     timer.current = window.setTimeout(() => {
       setPlaying(false);
       timer.current = 0;
-    }, 1500);
+    }, duration);
+    return true;
+  }
+  return { playing, start };
+}
+
+function RoomSpot({ id, decorations, season = "winter" }: {
+  id: DreamId | RoomToy | "tree"; decorations?: TreeDecoration[]; season?: Season;
+}) {
+  const { playing, start } = useSceneEffect(1500);
+  function play() {
+    if (!start()) return;
+    if (id === "tree" && season !== "winter") {
+      playSfx("tap");
+      audio.speak(`tree_${season}`);
+      return;
+    }
     if (id === "tree") playFestive("tree");
     else if (id === "dream_bike") playSfx("bell");
     else if (id === "dream_rocket" || id === "dream_castle")
@@ -31,10 +50,10 @@ function RoomSpot({ id, decorations }: { id: DreamId | RoomToy | "tree"; decorat
     audio.speak(`${id}_play`);
   }
   const toy = id === "want_ball" || id === "want_car" || id === "want_helicopter" || id === "need_umbrella";
-  const label = id === "tree" ? "Новогодняя ёлка" : toy ? itemNames[id] : dreamNames[id];
+  const label = id === "tree" ? treeNames[season] : toy ? itemNames[id] : dreamNames[id];
   return (
     <button className={`dream-spot focus:outline-none ${id}`} aria-label={label} onClick={play} data-playing={playing}>
-      {id === "tree" ? <>
+      {id === "tree" ? season !== "winter" ? <SeasonTree season={season} /> : <>
         <Fir decorations={decorations} />
         {playing && <Snow />}
       </> : toy ? <ItemIcon id={id} /> : <DreamIcon id={id} />}
@@ -105,6 +124,10 @@ export function Room({
   equipped: Extra[];
   completedDreams: DreamId[];
 }) {
+  const { season, evening } = useRoomTime();
+  const magic = useSceneEffect(2200);
+  const hasPanorama = completedDreams.some(id =>
+    id === "dream_castle" || id === "dream_treehouse" || id === "dream_swing");
   function toy(id: RoomToy) {
     return ownedItems.includes(id) && <RoomSpot id={id} />;
   }
@@ -121,14 +144,16 @@ export function Room({
   }
   return (
     <>
-      <Garland lights={ownedItems.includes("want_lights")} flags={equipped.includes("decor_flags")} />
+      {evening && <div className="dusk" aria-hidden />}
+      <Garland lights={evening || ownedItems.includes("want_lights")} flags={equipped.includes("decor_flags")} />
       {place("decor_rug") || <div className="rug absolute rounded-[100%]" />}
-      <div className="room-window">
+      <div className="room-window" data-season={season} data-evening={evening}>
         <svg viewBox="0 0 320 270" preserveAspectRatio="none" aria-hidden>
           <defs>
+            <clipPath id="glass"><rect x="28" y="21" width="264" height="223" rx="25" /></clipPath>
             <linearGradient id="sky" x2="0" y2="1">
-              <stop stopColor="#66cbef" />
-              <stop offset="1" stopColor="#e3ffff" />
+              <stop stopColor={evening ? "#151b59" : "#66cbef"} />
+              <stop offset="1" stopColor={evening ? "#5963b3" : "#e3ffff"} />
             </linearGradient>
           </defs>
           <rect x="18" y="12" width="284" height="243" rx="35" fill="#ae5d35" />
@@ -140,15 +165,8 @@ export function Room({
             rx="25"
             fill="url(#sky)"
           />
-          <circle cx="210" cy="73" r="34" fill="#fff69b" />
-          <path
-            fill="white"
-            d="M48 102Q42 78 71 80Q94 29 120 78Q153 68 156 102Z M181 118Q180 108 196 106Q218 76 236 103Q260 100 261 118Z"
-          />
-          <path fill="#91d686" d="M28 193Q100 94 292 179V245H28Z" />
-          <path fill="#5abc88" d="M28 214Q150 141 292 162V247H28Z" />
-          <path fill="#a4de70" d="M28 212Q193 175 292 210V247H28Z" />
-          {!completedDreams.some(id => id === "dream_castle" || id === "dream_treehouse" || id === "dream_swing") && (
+          <Weather season={season} evening={evening} magic={magic.playing} />
+          {!hasPanorama && (
             <path stroke="#fff4d2" strokeWidth="9" d="M160 23V244M30 61H290" />
           )}
           {[false, true].map((mirror) => (
@@ -168,6 +186,18 @@ export function Room({
           <rect y="240" width="320" height="24" rx="10" fill="#d27c43" />
           <rect y="240" width="320" height="10" rx="5" fill="#ffc57b" />
         </svg>
+        <button className="sky-button focus:outline-none" aria-label="Чудо в окне"
+          data-panorama={hasPanorama}
+          onClick={() => {
+            if (magic.start()) audio.speak(`window_${season}`);
+          }}>
+          <svg className="sky-cloud" viewBox="0 0 64 64" aria-hidden>
+            <path d="M15 51C-2 51 0 26 14 26C15 4 48 4 48 25C66 23 66 51 50 51Z"
+              fill="#fffdf3" stroke="#70b9db" strokeWidth="4" />
+            <path d="M23 30V33M40 30V33M28 38Q32 42 36 38" fill="none"
+              stroke="#376389" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+        </button>
         <div className="panorama">
           {dream("dream_treehouse")}
           {dream("dream_castle")}
@@ -265,7 +295,7 @@ export function Room({
         {place("decor_picture")}
       </div>
       {toy("need_umbrella")}
-      <RoomSpot id="tree" decorations={treeDecorations} />
+      <RoomSpot key={season} id="tree" season={season} decorations={treeDecorations} />
       {dream("dream_bike")}
       <div className="play-row">
         {dream("dream_scooter")}

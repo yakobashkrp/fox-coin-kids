@@ -1,3 +1,4 @@
+import type { SeasonMode, TimeOfDayMode } from "./room";
 import type { DreamId, ExpenseId, Extra } from "./catalog";
 import type { Sticker } from "../store/collection";
 import type { Ornament } from "../economy/tree";
@@ -51,6 +52,8 @@ export interface ChildProfile {
 }
 
 export interface AppSettings {
+  seasonMode: SeasonMode;
+  timeOfDayMode: TimeOfDayMode;
   musicEnabled: boolean;
   voiceEnabled: boolean;
   sfxEnabled: boolean;

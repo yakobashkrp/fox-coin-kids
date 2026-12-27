@@ -51,6 +51,68 @@
   top: max(16%, 81px);
   height: calc(44% - max(16%, 81px));
 }
+.dusk {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 60% 0, #ff943322, #51234455 90%);
+  pointer-events: none;
+}
+.dusk + .garland .want_lights {
+  filter: brightness(1.2) drop-shadow(0 0 6px #ffff9c) drop-shadow(0 0 10px #ffac31);
+}
+.room-window[data-evening=true] :is(.house-window, .castle-window) {
+  fill: #ffef84;
+  filter: drop-shadow(0 0 5px #ffa41c);
+}
+.room-window[data-season=winter] .snow-cap { display: inline; }
+.room .sky-button {
+  position: absolute;
+  inset: 8% 10% 12%;
+  min-height: 64px;
+  border-radius: 12%;
+  pointer-events: auto;
+}
+.sky-cloud { display: none; }
+/* Над низким окном оставляем свободную цель 64×64 даже при трёх мечтах. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .room .sky-button[data-panorama=true] {
+    top: -80px;
+    border-radius: 0;
+    clip-path: polygon(0 88px, calc(100% - 64px) 88px, calc(100% - 64px) 0,
+      100% 0, 100% 100%, 0 100%);
+  }
+  .sky-cloud { position: absolute; top: 0; right: 0; width: 64px; height: 64px; }
+  [data-panorama=true] .sky-cloud { display: block; }
+  .sky-button:focus-visible .sky-cloud { outline: 3px solid #82451f; outline-offset: -4px; }
+}
+.room-window .panorama { pointer-events: none; }
+[data-playing=true] .canopy { transform-origin: 150px 254px; animation: rustle .7s ease-in-out 2; }
+@keyframes rustle { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.twinkle { animation: twinkle 2.5s ease-in-out alternate infinite; }
+@keyframes twinkle { to { opacity: .32; } }
+.drift { animation: drift 7s linear infinite; }
+@keyframes drift {
+  50% { transform: translate(17px, 119px) rotate(180deg); }
+  to { transform: translate(-6px, 238px) rotate(360deg); }
+}
+.flutter { animation: flutter 3s ease-in-out infinite alternate; }
+@keyframes flutter {
+  30% { transform: translate(11px, -14px) scaleX(.45); }
+  65% { transform: translate(25px, 4px); }
+  to { transform: translate(40px, -19px) scaleX(.6); }
+}
+.whirl { animation: whirl 1.8s ease-out both; }
+@keyframes whirl {
+  from { opacity: 0; transform: scale(.4); }
+  30% { opacity: 1; }
+  to { opacity: 0; transform: rotate(250deg) translateX(146px) scale(1.6); }
+}
+.rainbow { animation: rainbow 2.2s ease-in-out both; }
+@keyframes rainbow { 0%,100% { opacity: 0; } 22%,78% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .twinkle, .flutter { animation: none; }
+  .drift { animation-play-state: paused; }
+}
 .room-shelf, .room-cabinet {
   width: var(--wood);
   right: 1%;

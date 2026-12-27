@@ -36,6 +36,28 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it("комната встречает вечер, чудо не мешает мечтам, зимой возвращается звезда", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 6, 1, 18, 59, 59));
+  const speak = vi.spyOn(audio, "speak");
+  useGame.setState({ profiles: [{ ...useGame.getState().profiles[0],
+    treeDecorations: ["star"], completedDreams: ["dream_castle"] }] });
+  const { container } = render(<Hub />);
+  const pane = container.querySelector<HTMLElement>(".room-window")!;
+  expect(pane.dataset.evening).toBe("false");
+  act(() => vi.advanceTimersByTime(1000));
+  expect(pane.dataset.evening).toBe("true");
+  fireEvent.click(screen.getByLabelText("Чудо в окне"));
+  expect(pane.querySelector(".rainbow")).toBeTruthy();
+  expect(speak).toHaveBeenCalledWith("window_summer");
+  fireEvent.click(screen.getByLabelText(dreamNames.dream_castle));
+  expect(speak).toHaveBeenCalledWith("dream_castle_play");
+  fireEvent.click(screen.getByLabelText("Яблоня"));
+  expect(speak).toHaveBeenCalledWith("tree_summer");
+  act(() => useGame.getState().configure({ seasonMode: "winter" }));
+  expect(container.querySelector(".tree .fir-crown")).toBeTruthy();
+});
+
 it("декор пропускает касания, кнопки комнаты доступны", () => {
   const css = ["src/styles/main.css", "src/modules/hub/room.css"]
     .map(path => readFileSync(path, "utf8")).join("\n");
@@ -68,6 +90,7 @@ it("замочек в шапке открывается только после 
 it("все игрушки и мечты озвучиваются и проигрывают анимацию один раз за двойной тап", () => {
   vi.useFakeTimers();
   const speak = vi.spyOn(audio, "speak");
+  useGame.getState().configure({ seasonMode: "winter" });
   const dreamIds = Object.keys(dreams) as DreamId[];
   useGame.setState({ profiles: [{
     ...useGame.getState().profiles[0], ownedItems: [...extras, ...shopItems],
@@ -333,6 +356,7 @@ it("тап по зверьку сменяет приветствие, но не 
 });
 
 it("Козочка и ёлка реагируют отдельно, все фразы есть в сценарии", () => {
+  useGame.getState().configure({ seasonMode: "winter" });
   vi.useFakeTimers();
   const files = voiceScript();
   expect(variants.goat_hello).toHaveLength(4);

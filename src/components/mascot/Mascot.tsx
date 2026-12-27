@@ -225,14 +225,21 @@ export function Mascot({ avatarId, mood, equipped = [] }: {
     wear_glasses: "translate(159 130) scale(2.233 1.68) translate(-60 -55)",
     wear_scarf: "translate(69 201) scale(1.5 .93)",
   };
+  // У зайчонка голова вместе с головным убором уже уменьшена внутри группы SVG.
+  const roundFit = {
+    wear_cap: "translate(79 -10) scale(1.4 .98)",
+    wear_crown: "translate(92 -8) scale(1.12 .89)",
+    wear_bow: "translate(62 49) rotate(-18) scale(.76) translate(-60 -52)",
+  };
+  const animal = animalFor(avatarId);
+  const fit: Partial<typeof goatFit> = animal === "🐐" ? goatFit : animal === "🦊" ? {} : roundFit;
   function wear(id: Extract<Extra, `wear_${string}`>, transform: string) {
     return equipped.includes(id) && (
-      <g transform={avatarId === "🐐" ? goatFit[id] : transform}>
+      <g transform={fit[id] ?? transform}>
         <ItemArt id={id} />
       </g>
     );
   }
-  const animal = animalFor(avatarId);
   const coat = coats[animal];
   const gradient = useId();
   const fur = `url(#${gradient})`;

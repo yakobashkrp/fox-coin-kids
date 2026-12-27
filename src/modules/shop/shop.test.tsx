@@ -35,6 +35,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("во вкладке зверят можно примерить наряд и вернуться с новым другом", () => {
+  useGame.setState({ profiles: [{ ...child(), ownedItems: ["wear_cap"], equipped: ["wear_cap"] }] });
+  render(<Hub />);
+  tap("Магазин");
+  tap("Зверята");
+  expect(document.querySelectorAll(".pets [data-item=wear_cap]")).toHaveLength(5);
+  tap("Козочка");
+  expect(button("Козочка").getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByText(AUDIO_SCRIPT.hello)).toBeTruthy();
+  tap("Домой");
+  expect(button("Козочка").querySelector('[data-mood="happy"]')).toBeTruthy();
+  expect(screen.getByText(AUDIO_SCRIPT.hello_play)).toBeTruthy();
+});
+
 it("последняя покупка показывает галочки, даёт бонус один раз и обновляет список", () => {
   useGame.getState().finish("memory");
   render(<Hub />);

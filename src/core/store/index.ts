@@ -1,3 +1,4 @@
+import { seasons, lighting } from "../data/room";
 import { dilemmas } from "../data/dilemmas";
 import { prices } from "../economy/tree";
 import { checkPurchase, newList, restoreList } from "../economy/shopping";
@@ -101,6 +102,7 @@ interface Game {
   sleepNow: () => void;
   wake: () => void;
   dismissGrowth: () => void;
+  setAvatar: (avatarId: string) => void;
   addProfile: (name: string, mode: AgeMode, avatar: string) => void;
   select: (index: number) => void;
   removeProfile: (id: string) => void;
@@ -166,6 +168,8 @@ export const useGame = create<Game>()(
         profiles: [profile("1", "Тим", "junior", "🦊")],
         active: 0,
         settings: {
+          seasonMode: "auto",
+          timeOfDayMode: "auto",
           musicEnabled: true,
           voiceEnabled: true,
           sfxEnabled: true,
@@ -212,6 +216,9 @@ export const useGame = create<Game>()(
             settings: { ...s.settings, ...patch },
             ...(patch.sessionLimitMinutes === 0 && { sessionElapsedSec: 0 }),
           })),
+        setAvatar: (avatarId) => set(s => ({
+          profiles: s.profiles.map((child, i) => i === s.active ? { ...child, avatarId } : child),
+        })),
         select: (active) => set((s) => (s.profiles[active] && active !== s.active ? switchProfile(s.profiles, active) : s)),
         removeProfile: (id) =>
           set((s) => {
@@ -484,7 +491,13 @@ export const useGame = create<Game>()(
         return {
           ...current, ...old, profiles, active,
           ...(invalidSleep && switchProfile(profiles, active)),
-          settings: { ...current.settings, ...old.settings },
+          settings: {
+            ...current.settings, ...old.settings,
+            seasonMode: old.settings && Object.hasOwn(seasons, old.settings.seasonMode)
+              ? old.settings.seasonMode : "auto",
+            timeOfDayMode: old.settings && Object.hasOwn(lighting, old.settings.timeOfDayMode)
+              ? old.settings.timeOfDayMode : "auto",
+          },
         };
       },
     },

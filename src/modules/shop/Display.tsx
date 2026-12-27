@@ -1,3 +1,4 @@
+import { avatars, Mascot } from "../../components/mascot/Mascot";
 import { ItemIcon, Star } from "../../components/ui/ItemIcon";
 import { Icon } from "../../components/ui/Icon";
 import {
@@ -18,6 +19,7 @@ import { playSfx } from "../../core/audio/sfx";
 const tabs = [
   ["food", "Еда", "food_apple", "shop_welcome"],
   ["wear", "Одежда", "wear_cap", "shop_wear"],
+  ["pets", "Зверята", null, "shop_pets"],
   ["decor", "Комната", "decor_lamp", "shop_decor"],
 ] as const;
 export type Tab = typeof tabs[number][0];
@@ -32,7 +34,7 @@ export function Tabs({ tab, setTab }: { tab: Tab; setTab: (tab: Tab) => void }) 
             setTab(key);
             audio.speak(cue);
           }}>
-          <ItemIcon id={icon} />
+          {icon ? <ItemIcon id={icon} /> : <Mascot avatarId="🦊" mood="happy" />}
         </button>
       ))}
     </nav>
@@ -87,6 +89,29 @@ export function Display({
   idle: boolean;
   choose: (id: ItemId) => void;
 }) {
+  if (tab === "pets") {
+    const next = Object.keys(avatars).find(id => id !== child.avatarId);
+    return (
+      <section className="shop-display extras pets">
+        {Object.entries(avatars).map(([id, name]) => {
+          const active = child.avatarId === id;
+          return (
+            <button key={id} aria-label={name} aria-pressed={active}
+              onClick={() => {
+                if (active) return;
+                useGame.getState().setAvatar(id);
+                audio.speak("hello");
+              }}>
+              <span className={idle && id === next ? "product pulse" : "product"}>
+                <Mascot avatarId={id} equipped={child.equipped} mood={active ? "happy" : "neutral"} />
+              </span>
+              <span className="switch-item"><span>{active && <Checkmark />}</span></span>
+            </button>
+          );
+        })}
+      </section>
+    );
+  }
   if (tab !== "food") {
     const items = extras.filter(id => id.startsWith(tab));
     const wear = tab === "wear";

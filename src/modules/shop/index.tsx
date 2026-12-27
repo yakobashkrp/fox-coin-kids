@@ -30,7 +30,7 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
   useEffect(() => () => clearTimeout(timer.current), []);
   const hasMoney = (id: ItemId) =>
     canAfford(child.wallet, priceFor(id, child.ageMode));
-  const hintHome = idle && (item || tab === "food"
+  const hintHome = idle && tab !== "pets" && (item || tab === "food"
     ? !hasMoney("food_apple")
     : !extras.some(id => id.startsWith(tab) && (child.ownedItems.includes(id) || hasMoney(id))));
 

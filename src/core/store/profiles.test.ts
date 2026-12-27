@@ -1,11 +1,63 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it } from "vitest";
+import { eveningAt, seasonAt } from "../data/room";
 import { coins } from "../economy";
 import { useGame } from "./index";
 
 const game = useGame.getState;
 const child = () => game().profiles[game().active];
 beforeEach(() => useGame.setState(useGame.getInitialState(), true));
+
+it("смена зверька меняет только аватар активного профиля", async () => {
+  const first = child();
+  game().addProfile("Аня", "junior", "🐰");
+  game().finish("tree");
+  useGame.setState({ profiles: [first, {
+    ...child(), wallet: coins(12), ownedItems: ["wear_cap", "want_car"],
+    equipped: ["wear_cap"], completedDreams: ["dream_castle"],
+    treeDecorations: ["star", "red", "lights"],
+  }] });
+  const saved = child();
+  game().setAvatar("🐐");
+  expect(game().profiles).toEqual([first, { ...saved, avatarId: "🐐" }]);
+  await useGame.persist.rehydrate();
+  expect(child()).toMatchObject({
+    avatarId: "🐐", wallet: saved.wallet, equipped: saved.equipped, ownedItems: saved.ownedItems,
+    treeDecorations: saved.treeDecorations, completedDreams: saved.completedDreams, stats: saved.stats,
+  });
+});
+
+it("сезон по местному месяцу и ручной выбор", () => {
+  const months = Array.from({ length: 12 }, (_, month) => new Date(2026, month, 1));
+  expect(months.map(date => seasonAt("auto", date))).toEqual([
+    "winter", "winter", "spring", "spring", "spring", "summer",
+    "summer", "summer", "autumn", "autumn", "autumn", "winter",
+  ]);
+  expect(seasonAt("summer", months[0])).toBe("summer");
+  expect(seasonAt("winter", months[6])).toBe("winter");
+});
+
+it("вечер длится с 19:00 до 06:59, ручной режим имеет приоритет", () => {
+  for (const [hour, minute, evening] of [[6,59,true],[7,0,false],[18,59,false],[19,0,true],[0,0,true]] as const) {
+    const date = new Date(2026, 6, 1, hour, minute);
+    expect(eveningAt("auto", date)).toBe(evening);
+    expect(eveningAt("evening", date)).toBe(true);
+    expect(eveningAt("day", date)).toBe(false);
+  }
+});
+
+it("сохранение v5 без сезонов получает авто и сохраняет настройки и кошелёк", async () => {
+  game().configure({ seasonMode: "spring", timeOfDayMode: "day" });
+  localStorage.setItem("fox-coin-kids", JSON.stringify({
+    version: 5, state: { profiles: [{ ...child(), wallet: coins(13) }],
+      settings: { voiceEnabled: false, sessionLimitMinutes: 0 } },
+  }));
+  await useGame.persist.rehydrate();
+  expect(game().settings).toMatchObject({
+    seasonMode: "auto", timeOfDayMode: "auto", voiceEnabled: false, sessionLimitMinutes: 0,
+  });
+  expect(child().wallet).toEqual(coins(13));
+});
 
 it("сундук сохраняется до открытия, награда выдаётся один раз и только получателю", async () => {
   const { pendingBonus, ...legacy } = child();

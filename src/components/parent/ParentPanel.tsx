@@ -1,3 +1,4 @@
+import { seasons, lighting, type SeasonMode, type TimeOfDayMode } from "../../core/data/room";
 import { formatTime } from "../../core/store/session";
 import { useEffect, useRef, useState } from "react";
 import { audio } from "../../core/audio";
@@ -178,6 +179,13 @@ export function ParentPanel({
           <Reward key={child.id} child={child} />
           <section>
             <h3>Настройки профиля</h3>
+            <div className="flex gap-2 my-2" role="group" aria-label="Питомец">
+              {Object.entries(avatars).map(([id, name]) => (
+                <button key={id} aria-label={name} aria-pressed={child.avatarId === id}
+                  className="focus:outline-none focus-visible:outline-2 flex-1"
+                  onClick={() => game.setAvatar(id)}>{id}</button>
+              ))}
+            </div>
             <label>
               Режим
               <select
@@ -222,6 +230,21 @@ export function ParentPanel({
           </section>
         </div>
         <div className="grid gap-4 content-start">
+          <section className="grid gap-2">
+            <h3>Комната</h3>
+            <label>Сезон
+              <select aria-label="Сезон" value={game.settings.seasonMode}
+                onChange={e => game.configure({ seasonMode: e.target.value as SeasonMode })}>
+                {Object.entries(seasons).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </label>
+            <label>Освещение
+              <select aria-label="Освещение" value={game.settings.timeOfDayMode}
+                onChange={e => game.configure({ timeOfDayMode: e.target.value as TimeOfDayMode })}>
+                {Object.entries(lighting).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </label>
+          </section>
           <section className="grid gap-2">
             <h3>Профили детей</h3>
             {game.profiles.map((p, i) => (

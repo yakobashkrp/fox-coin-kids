@@ -62,6 +62,8 @@
   color: #075952;
   font-weight: 650;
 }
+.parent-panel :is(button, select):focus:not(:focus-visible) { outline: none; }
+.parent-panel :is(button, select):focus-visible { outline: 3px solid #08766c; outline-offset: 2px; }
 .parent-panel button:active {
   scale: 0.97;
 }

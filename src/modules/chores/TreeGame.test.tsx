@@ -14,7 +14,7 @@ const child = () => game().profiles[game().active];
 beforeEach(() => {
   vi.useFakeTimers();
   useGame.setState(useGame.getInitialState(), true);
-  game().configure({ sfxEnabled: false, voiceEnabled: false });
+  game().configure({ seasonMode: "winter", sfxEnabled: false, voiceEnabled: false });
 });
 afterEach(() => {
   cleanup();

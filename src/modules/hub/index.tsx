@@ -82,6 +82,14 @@ function GameScreen() {
     return () => audio.stop();
   }, [sleeping]);
   const reaction = useRef(0);
+  const lastPet = useRef({ id: child.id, avatar: child.avatarId });
+  const welcomePet = useEffectEvent(() => greet(false, true));
+  useEffect(() => {
+    if (parents || zone || sleeping || story !== null || repair) return;
+    const previous = lastPet.current;
+    lastPet.current = { id: child.id, avatar: child.avatarId };
+    if (previous.id === child.id && previous.avatar !== child.avatarId) welcomePet();
+  }, [parents, zone, sleeping, story, repair, child.id, child.avatarId]);
   const target =
     !child.satiety &&
     canAfford(child.wallet, priceFor("food_apple", child.ageMode))
@@ -139,7 +147,7 @@ function GameScreen() {
         : cues[name],
     );
   }
-  function greet(tapped = false) {
+  function greet(tapped = false, changed = false) {
     const goat = tapped && child.avatarId === "🐐";
     if (tapped && (audio.playingTip || (goat && happy))) return;
     surprise(goat && Math.random() < .4);
@@ -147,7 +155,7 @@ function GameScreen() {
     smile(true);
     clearTimeout(reaction.current);
     reaction.current = window.setTimeout(() => smile(false), 1300);
-    audio.speak(goat ? "goat_hello" : tapped ? "tip" : child.avatarId === "🦊" ? "welcome" : "friend_welcome");
+    audio.speak(changed ? "hello_play" : goat ? "goat_hello" : tapped ? "tip" : child.avatarId === "🦊" ? "welcome" : "friend_welcome");
   }
   const caption = import.meta.env.DEV && subtitle && (
     <output className="subtitle fixed inset-x-0 z-50 px-3 py-1 text-center text-xs bg-white/90 pointer-events-none">
@@ -204,7 +212,7 @@ function GameScreen() {
             earn={() => visit("Дела")}
             home={() => {
               open(null);
-              if (child.satiety && !child.pendingStories) greet();
+              if (child.satiety && !child.pendingStories && lastPet.current.avatar === child.avatarId) greet();
             }}
           />
         </Suspense>

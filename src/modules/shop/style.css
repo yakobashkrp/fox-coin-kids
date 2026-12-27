@@ -512,6 +512,8 @@
   border-radius: 4vmin;
   box-shadow: 0 7px #c17b49;
 }
+.pets [aria-pressed="true"] .product { animation: pet-jump .5s ease-in-out; }
+@keyframes pet-jump { 45% { transform: translateY(-12%) rotate(-5deg); } }
 .extras button[aria-pressed="true"] { background: #b0f2ce; }
 .extras .price-tag { padding: 0 5px; font-size: calc(var(--tag) * .68); }
 .switch-item {

@@ -151,6 +151,7 @@ function Treehouse() {
         strokeWidth="5"
         fill="none"
       />
+      <path className="snow-cap" display="none" d="M39 51L79 18L120 51" fill="none" stroke="white" strokeWidth="10" />
       <g transform="translate(79 3)">
         <path stroke="#93402b" strokeWidth="4" d="M0 0V19" />
         <path className="house-flag" fill="#f5476e" stroke="white" strokeWidth="2" d="M0 0H31L24 7L31 14H0Z" />
@@ -264,10 +265,11 @@ function Castle() {
           <path fill="#ef9978" stroke="none" d="M6 57H17V106H6Z" />
           <path fill="#9362e9" d="M-28 56Q-10 38 0 19Q10 38 28 56Z" />
           <path fill="#5b4ac4" stroke="none" d="M0 24L7 54H23Z" />
+          <path className="snow-cap" display="none" d="M-22 50L0 20L22 50" fill="none" stroke="white" strokeWidth="8" />
           <path d="M-15 49L-5 36" stroke="#ffd6ff" />
           <g className="dream-detail">
             <rect x="-26" y="55" width="52" height="8" rx="4" fill="#ffad41" />
-            <path d="M-6 85V74Q0 62 6 74V85Z" fill="#5b4083" />
+            <path className="castle-window" d="M-6 85V74Q0 62 6 74V85Z" fill="#5b4083" />
             <path d="M-2 80V75" stroke="#fff277" />
             <path d="M-16 91H-10M10 98H15" stroke="#dd8267" />
           </g>
