@@ -23,7 +23,7 @@
   container-type: size;
 }
 .clean-room[data-small=true] { grid-template-columns: repeat(3, 1fr); }
-.interior, .clean-friend {
+.clean-room > .interior, .clean-friend {
   position: absolute;
   width: 100%;
   height: 100%;

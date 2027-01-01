@@ -1,10 +1,11 @@
 import { ParentalGate } from "../../components/parent/ParentalGate";
 import { useSessionClock } from "../../core/store/session";
 import "./sleep.css";
-import { lazy, Suspense, useEffect, useEffectEvent, useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useState, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
 import { motion } from "framer-motion";
 import { Room } from "./Room";
+import { PlayerPicker } from "./PlayerPicker";
 import { Album, StickerToast } from "./Album";
 import { Workshop } from "../chores";
 import { Shop } from "../shop";
@@ -28,10 +29,24 @@ const cues = {
 } as const;
 type Zone = keyof typeof cues;
 export function Hub() {
-  return <><GameScreen /><StickerToast /></>;
+  // null — список, индекс — проверка замка, undefined — игра.
+  const [picker, setPicker] = useState<number | null | undefined>(() => {
+    const { profiles, settings, active } = useGame.getState();
+    const pinned = settings.pinProfileOnDevice
+      ? profiles.findIndex(p => p.id === settings.pinnedProfileId) : -1;
+    if (profiles.length > 1 && pinned < 0) return null;
+    const target = pinned < 0 ? active : pinned;
+    return target === active && profiles[target].lockMode === "none" ? undefined : target;
+  });
+  useLayoutEffect(() => {
+    if (typeof picker === "number" && useGame.getState().enterProfile(picker)) setPicker(undefined);
+  }, [picker]);
+  if (picker !== undefined) return <PlayerPicker initial={picker} done={() => setPicker(undefined)} />;
+  return <><GameScreen changePlayer={() => { audio.stop(); setPicker(null); }} /><StickerToast /></>;
 }
 
-function GameScreen() {
+function GameScreen({ changePlayer }: { changePlayer: () => void }) {
+  const multiple = useGame(s => s.profiles.length > 1);
   const child = useGame((s) => s.profiles[s.active]);
   const [zone, open] = useState<Zone | null>(null);
   const [parents, unlock] = useState(false);
@@ -234,7 +249,7 @@ function GameScreen() {
         equipped={child.equipped}
         completedDreams={child.completedDreams}
       />
-      <header className="absolute flex items-center gap-4 inset-x-[4%] top-[2%]">
+      <header className="absolute flex items-center gap-4 inset-x-[4%] top-[2%]" data-multiple={multiple}>
         <div
           className="pill"
           role="img"
@@ -255,7 +270,9 @@ function GameScreen() {
           </div>
           {total(child.wallet)}
         </div>
-        <button ref={albumButton} className="hud-button" aria-label="Альбом" aria-haspopup="dialog" onClick={() => {
+        {multiple && <button className="hud-button change-player focus:outline-none"
+          aria-label="Сменить игрока" onClick={changePlayer}>{child.avatarId}</button>}
+        <button ref={albumButton} className="hud-button focus:outline-none" aria-label="Альбом" aria-haspopup="dialog" onClick={() => {
           showAlbum(true);
           playSfx("tap");
           audio.speak("album");

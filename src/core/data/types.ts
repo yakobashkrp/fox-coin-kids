@@ -25,7 +25,11 @@ export interface WalletCoins {
   5: number;
 }
 
+export type LockMode = "none" | "picture" | "parent";
+
 export interface ChildProfile {
+  lockMode: LockMode;
+  picturePin?: string[];
   id: string;
   name: string;
   avatarId: string;
@@ -61,6 +65,8 @@ export interface ChildProfile {
 }
 
 export interface AppSettings {
+  pinProfileOnDevice: boolean;
+  pinnedProfileId?: string;
   seasonMode: SeasonMode;
   timeOfDayMode: TimeOfDayMode;
   musicEnabled: boolean;

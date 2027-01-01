@@ -62,8 +62,10 @@
   color: #075952;
   font-weight: 650;
 }
-.parent-panel :is(button, select):focus:not(:focus-visible) { outline: none; }
-.parent-panel :is(button, select):focus-visible { outline: 3px solid #08766c; outline-offset: 2px; }
+.parent-panel :is(button, select, input):focus:not(:focus-visible) { outline: none; }
+.parent-panel :is(button, select, input):focus-visible { outline: 3px solid #08766c; outline-offset: 2px; }
+.parent-panel .picture-pad button { padding: 0; min-height: 64px; font-size: 32px; }
+.parent-panel input[type="checkbox"] { flex-shrink: 0; }
 .parent-panel button:active {
   scale: 0.97;
 }

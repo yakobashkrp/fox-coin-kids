@@ -11,6 +11,24 @@ afterEach(() => {
   Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
 });
 
+it("родитель видит код, отменяет замену и снимает замок только у выбранного ребёнка", () => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
+  useGame.getState().addProfile("Зоя", "junior", "🐐");
+  render(<ParentPanel close={vi.fn()} countdown={null} />);
+  fireEvent.change(screen.getByLabelText("Защита профиля"), { target: { value: "picture" } });
+  for (const name of ["Машинка", "Цветок", "Шарик"]) fireEvent.click(screen.getByLabelText(name));
+  expect(screen.getByText("🚗 🌸 🎈")).toBeTruthy();
+  fireEvent.click(screen.getByText("Изменить код"));
+  fireEvent.click(screen.getByLabelText("Яблоко"));
+  fireEvent.click(screen.getByText("Отменить ввод"));
+  expect(useGame.getState().profiles[1].picturePin).toEqual(["🚗", "🌸", "🎈"]);
+  expect(useGame.getState().profiles[0].lockMode).toBe("none");
+  fireEvent.click(screen.getByText("Сбросить код и снять замок"));
+  expect(useGame.getState().profiles[1].picturePin).toBeUndefined();
+  expect(useGame.getState().profiles[1].lockMode).toBe("none");
+});
+
 it("родитель меняет режим активного профиля и создаёт отдельный профиль малыша", () => {
   // В jsdom нет методов открытия и закрытия нативного диалога.
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };

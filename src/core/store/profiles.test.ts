@@ -6,6 +6,31 @@ import { useGame } from "./index";
 
 const game = useGame.getState;
 const child = () => game().profiles[game().active];
+
+it("миграция v5 оставляет все профили открытыми и сохраняет прогресс", async () => {
+  game().addProfile("Аня", "senior", "🐰");
+  game().finish("kitchen");
+  const profiles = game().profiles.map(({ lockMode, ...legacy }) => legacy);
+  localStorage.setItem("fox-coin-kids", JSON.stringify({ version: 5, state: {
+    profiles, active: 1, settings: { voiceEnabled: false },
+  } }));
+  await useGame.persist.rehydrate();
+  expect(game().profiles).toEqual(profiles.map(p => ({ ...p, lockMode: "none" })));
+  expect(game().active).toBe(1);
+  expect(game().settings).toMatchObject({ pinProfileOnDevice: false, voiceEnabled: false });
+  expect(JSON.parse(localStorage.getItem("fox-coin-kids")!).version).toBe(6);
+});
+
+it("повреждённый код требует помощи родителя, закрепление принимается только как boolean", async () => {
+  localStorage.setItem("fox-coin-kids", JSON.stringify({ version: 6, state: {
+    profiles: [{ ...child(), lockMode: "picture", picturePin: ["🍎", "⭐", ""] }],
+    settings: { pinProfileOnDevice: "false" },
+  } }));
+  await useGame.persist.rehydrate();
+  expect(child().lockMode).toBe("parent");
+  expect(game().enterProfile(0)).toBe(false);
+  expect(game().settings.pinProfileOnDevice).toBe(false);
+});
 beforeEach(() => useGame.setState(useGame.getInitialState(), true));
 
 it("смена зверька меняет только аватар активного профиля", async () => {

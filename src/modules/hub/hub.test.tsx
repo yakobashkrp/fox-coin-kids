@@ -61,6 +61,31 @@ it("комната встречает вечер, чудо не мешает м�
   expect(container.querySelector(".tree .fir-crown")).toBeTruthy();
 });
 
+it("картина и ковёр находятся в непересекающихся областях по обе стороны плинтуса", () => {
+  useGame.setState({ profiles: [{ ...useGame.getState().profiles[0],
+    ownedItems: ["decor_picture", "decor_rug"], equipped: ["decor_picture", "decor_rug"] }] });
+  const css = ["src/styles/main.css", "src/modules/hub/room.css", "src/modules/chores/clean.css"]
+    .map(path => readFileSync(path, "utf8")).join("\n");
+  const { container } = render(<><style>{css}</style><Hub /></>);
+  const room = container.querySelector<HTMLElement>(".room")!;
+  const wall = room.querySelector(".room-wall")!;
+  const floor = room.querySelector(".room-floor")!;
+  expect(wall.querySelector(".decor_picture > svg > [data-item=decor_picture]")).toBeTruthy();
+  expect(floor.querySelector(".decor_rug > svg > [data-item=decor_rug]")).toBeTruthy();
+  expect(room.querySelectorAll("[data-item=decor_picture]")).toHaveLength(1);
+  for (const slot of [wall, floor]) {
+    expect(getComputedStyle(slot).overflow).toBe("hidden");
+    expect(getComputedStyle(slot).position).toBe("absolute");
+  }
+  for (const [width, height] of [[1024, 768], [844, 390], [390, 844]]) {
+    const share = width < height ? "50%" : "39%";
+    room.style.setProperty("--floor", share);
+    expect(getComputedStyle(wall).bottom).toBe(share);
+    expect(getComputedStyle(floor).height).toBe(share);
+    expect(getComputedStyle(floor).bottom).toBe("0px");
+  }
+});
+
 it("декор пропускает касания, кнопки комнаты доступны", () => {
   const css = ["src/styles/main.css", "src/modules/hub/room.css"]
     .map(path => readFileSync(path, "utf8")).join("\n");
@@ -71,6 +96,56 @@ it("декор пропускает касания, кнопки комнаты 
   for (const button of container.querySelectorAll(".room button")) {
     expect(getComputedStyle(button).pointerEvents).toBe("auto");
   }
+});
+
+it("свободный вход, смена через HUD, ошибка и повтор кода, родительское удержание", () => {
+  vi.useFakeTimers();
+  const game = useGame.getState();
+  game.addProfile("Зоя", "junior", "🐐");
+  game.setLock("picture", ["🍎", "⭐", "🎈"]);
+  game.addProfile("Лев", "junior", "🐻");
+  game.setLock("parent");
+  render(<Hub />);
+  const tap = (name: string) => fireEvent.click(screen.getByLabelText(name));
+  expect(screen.queryByLabelText("Кошелёк")).toBeNull();
+  tap("Тим");
+  expect(useGame.getState().active).toBe(0);
+  tap("Сменить игрока");
+  tap("Зоя");
+  ["Звёздочка", "Яблоко", "Шарик"].forEach(tap);
+  expect(useGame.getState().active).toBe(0);
+  act(() => vi.advanceTimersByTime(500));
+  ["Яблоко", "Звёздочка", "Шарик"].forEach(tap);
+  expect(useGame.getState().active).toBe(1);
+  tap("Сменить игрока");
+  tap("Лев");
+  const gate = screen.getByLabelText(/Вход с родителем/);
+  gate.setPointerCapture = vi.fn();
+  fireEvent.pointerDown(gate);
+  act(() => vi.advanceTimersByTime(2999));
+  expect(useGame.getState().active).toBe(1);
+  act(() => vi.advanceTimersByTime(1));
+  expect(useGame.getState().active).toBe(2);
+  expect(screen.getByLabelText("Кошелёк")).toBeTruthy();
+});
+
+it("закрепление пропускает список при запуске, сохраняя замок и ручную смену", async () => {
+  const game = useGame.getState();
+  game.addProfile("Зоя", "junior", "🐐");
+  game.configure({ pinProfileOnDevice: true });
+  game.setLock("picture", ["🦋", "🦋", "🌸"]);
+  await useGame.persist.rehydrate();
+  const first = render(<Hub />);
+  expect(screen.queryByLabelText("Тим")).toBeNull();
+  for (const name of ["Бабочка", "Бабочка", "Цветок", "Сменить игрока", "Тим"]) {
+    fireEvent.click(screen.getByLabelText(name));
+  }
+  expect(useGame.getState().active).toBe(0);
+  first.unmount();
+  await useGame.persist.rehydrate();
+  render(<Hub />);
+  expect(screen.getByLabelText("Бабочка")).toBeTruthy();
+  expect(screen.queryByLabelText("Кошелёк")).toBeNull();
 });
 
 it("замочек в шапке открывается только после непрерывного удержания три секунды", () => {
@@ -118,10 +193,10 @@ it("все игрушки и мечты озвучиваются и проигр
   room.style.removeProperty("--floor");
   expect(room.querySelectorAll(".play-row > button")).toHaveLength(3);
   expect(room.querySelector(".room-shelf > .want_helicopter")).toBeTruthy();
-  expect(room.querySelector(":scope > .decor_picture")).toBeTruthy();
+  expect(room.querySelector(".room-wall > .decor_picture")).toBeTruthy();
   expect(room.querySelector(".room-floor > .decor_rug")).toBeTruthy();
   expect(getComputedStyle(room.querySelector(".room-floor")!).overflow).toBe("hidden");
-  expect(room.querySelector(".room-cabinet > .decor_flower + .room-lamp")).toBeTruthy();
+  expect(room.querySelector(".room-cabinet > .cabinet-top > .decor_flower + .room-lamp")).toBeTruthy();
   for (const selector of [".garland", ".interior", ".decoration", ".play-row", ".room-window", ".room-cabinet", ".room-shelf", ".room svg"]) {
     const elements = container.querySelectorAll(selector);
     expect(elements.length, selector).toBeGreaterThan(0);
@@ -374,6 +449,7 @@ it("Козочка и ёлка реагируют отдельно, все фр�
   const speak = vi.spyOn(audio, "speak");
   useGame.getState().addProfile("Зоя", "junior", "🐐");
   render(<Hub />);
+  fireEvent.click(screen.getByLabelText("Зоя"));
   const tree = screen.getByRole("button", { name: "Новогодняя ёлка" });
   fireEvent.click(tree);
   fireEvent.click(tree);

@@ -140,7 +140,7 @@ export function Room({
     return ownedItems.includes(id) && <RoomSpot id={id} />;
   }
   const active = (id: Extra) => ownedItems.includes(id) && equipped.includes(id);
-  function place(id: Extra) {
+  function place(id: "decor_rug" | "decor_flower") {
     if (!active(id)) return null;
     return (
       <span className={`interior ${id}`} role="img" aria-label={itemNames[id]}>
@@ -155,6 +155,13 @@ export function Room({
     <>
       {evening && <div className="dusk" aria-hidden />}
       <Garland lights={ownedItems.includes("want_lights")} flags={active("decor_flags")} />
+      {active("decor_picture") && (
+        <div className="room-wall">
+          <span className="interior decor_picture" role="img" aria-label={itemNames.decor_picture}>
+            <ItemIcon id="decor_picture" />
+          </span>
+        </div>
+      )}
       <div className="room-floor">
         {place("decor_rug") || <div className="rug absolute rounded-[100%]" />}
       </div>
@@ -269,8 +276,10 @@ export function Room({
             </>
           )}
         </svg>
-        {place("decor_flower")}
-        {active("decor_lamp") && <Lamp key={String(evening)} evening={evening} />}
+        <div className="cabinet-top">
+          {place("decor_flower")}
+          {active("decor_lamp") && <Lamp key={String(evening)} evening={evening} />}
+        </div>
       </div>
       <div className="room-shelf">
         <svg viewBox="0 0 240 104" preserveAspectRatio="none" aria-hidden>
@@ -280,7 +289,6 @@ export function Room({
         </svg>
         {toy("want_helicopter")}
       </div>
-      {place("decor_picture")}
       {toy("need_umbrella")}
       <RoomSpot key={season} id="tree" season={season} decorations={treeDecorations} />
       {dream("dream_bike")}

@@ -9,6 +9,7 @@ import { avatars } from "../mascot/Mascot";
 import { Icon } from "../ui/Icon";
 import "./parent.css";
 import { UpdateRow } from "./UpdateRow";
+import { ProfileLock } from "./ProfileLock";
 
 function AgeOptions() {
   return Object.entries(ageLabels).map(([id, label]) => (
@@ -260,6 +261,12 @@ export function ParentPanel({
                 {p.avatarId} {p.name} · {ageLabels[p.ageMode]} {i === game.active && "✓"}
               </button>
             ))}
+            <ProfileLock key={child.id} child={child} />
+            <label>
+              <input type="checkbox" checked={game.settings.pinProfileOnDevice && game.settings.pinnedProfileId === child.id}
+                onChange={e => game.configure({ pinProfileOnDevice: e.target.checked })} />
+              Закрепить текущий профиль на этом устройстве
+            </label>
             {game.profiles.length > 1 &&
               (removing ? (
                 <div>

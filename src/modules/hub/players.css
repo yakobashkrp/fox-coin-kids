@@ -1,0 +1,73 @@
+.players {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vmin, 32px);
+  background: radial-gradient(ellipse at top, #fffbe4, #ffdb9f 80%);
+}
+.players::before { display: none; }
+.players button:focus:not(:focus-visible) { outline: none; }
+.players button:focus-visible { outline: 4px solid #82451f; outline-offset: 3px; }
+.players h1 { font: 800 clamp(21px, 5vmin, 40px)/1.2 system-ui; }
+.player-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(90%, 84dvh, 590px);
+  gap: max(16px, 3vmin);
+}
+.player-cards button {
+  --edge: #e77a38;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: min(42vw, 33dvh, 240px);
+  padding: 6px;
+  background: linear-gradient(white, #fff6cf);
+  border: 5px solid var(--edge);
+  border-radius: 22%;
+  box-shadow: 0 6px var(--edge);
+  font: bold clamp(16px, 3vmin, 24px) system-ui;
+}
+.player-cards button:nth-child(2) { --edge: #1cae98; }
+.player-cards button:nth-child(3) { --edge: #a27ae0; }
+.player-cards button:nth-child(4) { --edge: #ee759e; }
+.player-cards button:last-child:nth-child(odd) { grid-column: span 2; width: 48%; justify-self: center; }
+.player-cards strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.player-cards svg { width: 100%; height: 100%; min-width: 0; }
+.player-cards span { position: absolute; right: 4%; top: 4%; font-size: 25px; }
+.players > .parent-lock, .player-back, .picture-entry {
+  border-radius: 24px;
+  background: #fffaf0;
+  box-shadow: 0 5px #ad582f40;
+}
+.players > .parent-lock, .player-back {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 64px;
+  height: 64px;
+  padding: 8px;
+  font-size: 32px;
+}
+.player-back { left: 12px; }
+.player-avatar { font-size: clamp(52px, 10vmin, 88px); line-height: 1.15; }
+.player-avatar + .parent-lock { position: static; width: 112px; height: 112px; }
+.player-avatar + .parent-lock:active { transition: scale 3s linear; scale: 1.18; }
+.picture-entry { display: grid; gap: 16px; padding: 16px; }
+.picture-entry button {
+  width: clamp(68px, 19vmin, 112px);
+  aspect-ratio: 1;
+  font-size: clamp(38px, 10vmin, 62px);
+  border-radius: 28%;
+  background: #dcf4ed;
+  box-shadow: 0 4px #80cdbc;
+}
+.players button:active { scale: .96; }
+@media (prefers-reduced-motion: no-preference) {
+  .picture-entry[data-retry=true] { animation: pin-retry .48s ease-in-out; }
+  .players[data-idle=true] :is(.player-cards, .picture-pad, .player-avatar + .parent-lock) {
+    animation: hint 1.45s infinite ease-in-out;
+  }
+}
+@keyframes pin-retry { 25% { rotate: -3deg; } 75% { rotate: 3deg; } }

@@ -1,3 +1,4 @@
+import { canEnter, restoreLock, validPin } from "./locks";
 import { seasons, lighting } from "../data/room";
 import { dilemmas } from "../data/dilemmas";
 import { prices } from "../economy/tree";
@@ -72,6 +73,7 @@ function profile(
     name,
     ageMode,
     avatarId,
+    lockMode: "none",
     wallet: initialWallet(ageMode),
     pendingBonus: coins(),
     piggyBank: coins(),
@@ -105,6 +107,8 @@ interface Game {
   setAvatar: (avatarId: string) => void;
   addProfile: (name: string, mode: AgeMode, avatar: string) => void;
   select: (index: number) => void;
+  enterProfile: (index: number, proof?: string[] | "parent") => boolean;
+  setLock: (mode: ChildProfile["lockMode"], pin?: string[]) => void;
   removeProfile: (id: string) => void;
   setAgeMode: (mode: AgeMode) => void;
   addBonus: (value: CoinDenomination) => void;
@@ -168,6 +172,7 @@ export const useGame = create<Game>()(
         profiles: [profile("1", "Тим", "junior", "🦊")],
         active: 0,
         settings: {
+          pinProfileOnDevice: false,
           seasonMode: "auto",
           timeOfDayMode: "auto",
           musicEnabled: true,
@@ -213,19 +218,41 @@ export const useGame = create<Game>()(
         },
         configure: (patch) =>
           set((s) => ({
-            settings: { ...s.settings, ...patch },
+            settings: {
+              ...s.settings, ...patch,
+              ...(patch.pinProfileOnDevice !== undefined && {
+                pinnedProfileId: patch.pinProfileOnDevice ? s.profiles[s.active].id : undefined,
+              }),
+            },
             ...(patch.sessionLimitMinutes === 0 && { sessionElapsedSec: 0 }),
           })),
         setAvatar: (avatarId) => set(s => ({
           profiles: s.profiles.map((child, i) => i === s.active ? { ...child, avatarId } : child),
         })),
         select: (active) => set((s) => (s.profiles[active] && active !== s.active ? switchProfile(s.profiles, active) : s)),
+        enterProfile: (index, proof) => {
+          const state = get();
+          const child = state.profiles[index];
+          if (!child || !canEnter(child, proof)) return false;
+          state.select(index);
+          return true;
+        },
+        setLock: (lockMode, pin) => {
+          if (lockMode === "picture" && !validPin(pin)) return;
+          const picturePin = lockMode === "picture" ? pin?.slice() : undefined;
+          set(s => ({
+            profiles: s.profiles.map((child, i) => i === s.active
+              ? { ...child, lockMode, picturePin } : child),
+          }));
+        },
         removeProfile: (id) =>
           set((s) => {
             if (s.profiles.length === 1) return s;
             const profiles = s.profiles.filter((p) => p.id !== id);
             const active = Math.max(0, profiles.indexOf(s.profiles[s.active]));
-            return s.profiles[s.active].id === id ? switchProfile(profiles, active) : { profiles, active };
+            const next = s.profiles[s.active].id === id ? switchProfile(profiles, active) : { profiles, active };
+            if (s.settings.pinnedProfileId !== id) return next;
+            return { ...next, settings: { ...s.settings, pinProfileOnDevice: false, pinnedProfileId: undefined } };
           }),
         setAgeMode: (ageMode) =>
           set(s => {
@@ -451,7 +478,7 @@ export const useGame = create<Game>()(
           },
         };
       }),
-      version: 5,
+      version: 6,
       // После чтения записываем начисление и сброс таймера одной транзакцией.
       onRehydrateStorage: () => state => {
         if (state?.sleepUntil != null && state.sleepUntil <= Date.now()) state.wake();
@@ -478,6 +505,7 @@ export const useGame = create<Game>()(
                 ...child,
                 ageMode: readAgeMode(child.ageMode),
                 ...restoreTree(child),
+                ...restoreLock(child),
                 withdrewSinceSleep: child.withdrewSinceSleep === true,
                 growthNotice: child.growthNotice === true,
                 stats: { ...initialStats, ...child.stats },
@@ -486,7 +514,10 @@ export const useGame = create<Game>()(
             })
           : current.profiles;
         const requested = old.active ?? current.active;
-        const active = profiles[requested] ? requested : 0;
+        const active = Number.isInteger(requested) && profiles[requested] ? requested : 0;
+        const pinned = old.settings?.pinProfileOnDevice === true
+          ? profiles.find(p => p.id === (old.settings?.pinnedProfileId ?? profiles[active].id))
+          : undefined;
         const invalidSleep = old.sleepUntil != null &&
           (!Number.isFinite(old.sleepUntil) || old.sleepUntil <= 0 || requested !== active);
         return {
@@ -494,6 +525,8 @@ export const useGame = create<Game>()(
           ...(invalidSleep && switchProfile(profiles, active)),
           settings: {
             ...current.settings, ...old.settings,
+            pinProfileOnDevice: !!pinned,
+            pinnedProfileId: pinned?.id,
             seasonMode: old.settings && Object.hasOwn(seasons, old.settings.seasonMode)
               ? old.settings.seasonMode : "auto",
             timeOfDayMode: old.settings && Object.hasOwn(lighting, old.settings.timeOfDayMode)

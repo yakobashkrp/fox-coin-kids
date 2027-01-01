@@ -39,6 +39,8 @@ main:before {
   content: "";
   position: absolute;
   inset: 61% 0 0;
+}
+main:before, .room-floor {
   border-top: 2.5dvh solid #c9753d;
   box-shadow: 0 -7px #ffbd79;
   background: repeating-linear-gradient(
