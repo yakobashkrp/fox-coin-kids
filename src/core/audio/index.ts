@@ -1,6 +1,7 @@
 import { Howl, Howler } from "howler";
 import { variants, phrase, pronunciation, voiceFile, type Cue, type Line } from "../data/script";
 import { useGame } from "../store";
+import { createRewardDeck } from "./rewardDeck";
 declare const __AUDIO_FILES__: string[];
 
 // Готовим очередь заранее, не удерживая все декодированные записи в памяти.
@@ -35,6 +36,7 @@ function releaseClip(clip: ReturnType<typeof preload>) {
 }
 
 export class AudioService {
+  private nextReward = createRewardDeck();
   private sequence = 0;
   private queue: { key: Cue; line: Line; clip: ReturnType<typeof preload> }[] = [];
   private timer = 0;
@@ -65,6 +67,9 @@ export class AudioService {
   enqueue(line: Line) {
     if (!useGame.getState().settings.voiceEnabled) return;
     const key = line.key;
+    if (key === "chore_done" || key === "reward" || key === "well_done") {
+      line = { key: this.nextReward() };
+    }
     if (!("value" in line) && Object.hasOwn(variants, line.key)) {
       const options = variants[line.key as keyof typeof variants];
       line = { key: options[Math.floor(Math.random() * options.length)] };

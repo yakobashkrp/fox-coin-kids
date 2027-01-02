@@ -184,12 +184,12 @@ export default function PiggyBank({ home, idle, earn }: Props) {
       y,
       ...(deposit ? { bank: piggyBank } : { tray: wallet }),
     });
-    playSfx("coin");
     setPreview(false);
     const state = useGame.getState();
     const nextStage = price && deposit
       ? dreamStage(total(state.profiles[state.active].piggyBank), price)
       : null;
+    playSfx(nextStage === 100 && !ready ? "piggyGoal" : deposit ? "piggyDeposit" : "piggyWithdraw");
     if (nextStage === 100 && !ready) audio.speak("piggy_ready");
     else if (nextStage === 75 && stage < 75) audio.speak("piggy_almost");
     else audio.speak(deposit ? "piggy_drop" : "piggy_withdraw");
@@ -202,7 +202,7 @@ export default function PiggyBank({ home, idle, earn }: Props) {
   function claim() {
     if (timer.current || !id || !useGame.getState().claimDream()) return;
     setWon(id);
-    playSfx("victory");
+    playSfx("piggyGoal");
     const state = useGame.getState();
     const change = debit(state.profiles[state.active].wallet, wallet);
     if (total(change)) {

@@ -10,6 +10,9 @@
 
 ## Озвучка ElevenLabs
 
+- Сигналы награды `chore_done`, `reward`, `well_done` используют общую перемешанную колоду `reward_1`–`reward_8` в AudioService; старые MP3 сохраняются. Выборочная генерация без перезаписи: `npm run voice:missing -- --only reward_1,reward_2,reward_3,reward_4,reward_5,reward_6,reward_7,reward_8`.
+- Эффекты Копилки `piggyDeposit`, `piggyWithdraw`, `piggyGoal` синтезируются через общий контекст Howler и masterGain с учётом `sfxEnabled`. Пентатоника ограничена C6, пауза сброса 1800 мс, троттлинг 80 мс; логика вынесена в `src/core/audio/piggyMelody.ts`.
+
 - `npm run voice:all -- --dry-run` считает уникальные запросы с учётом голоса и текста без обращения к API. Для выборочной замены добавить `--only welcome,shop_welcome,cashier_right` или `--speaker fox`. Без `--dry-run` команда voice:all расходует кредиты. Стоимость каждого запроса берётся из заголовка character-cost.
 - В текущей сборке после синтеза отдельно применён FFmpeg к исходным MP3 один раз. Цепочка `asetrate=42336,aresample=44100,treble=g=-4.5:f=8000,volume=-2.5dB`, выход libmp3lame 128 кбит/с. Для customer частота 41454, для customer_count 40572. Для customer_count и customer_thanks фильтр `treble=g=-9:f=6800`. Генератор сам эту обработку не применяет. Не перекодировать повторно уже обработанные файлы.
 

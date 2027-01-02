@@ -1,7 +1,10 @@
 import { Howl, Howler } from "howler";
 import { useGame } from "../store";
+import { createPiggyMelody } from "./piggyMelody";
 
-type Effect = "tap" | "pickup" | "drop" | "success" | "wrong" | "coin" | "victory" | "tilt" | "bell" | "launch";
+const nextPiggyNote = createPiggyMelody();
+
+type Effect = "tap" | "pickup" | "drop" | "success" | "wrong" | "coin" | "victory" | "tilt" | "bell" | "launch" | "piggyDeposit" | "piggyWithdraw" | "piggyGoal";
 
 const fallback = { tree: "bell", castle: "victory", rocket: "launch" } as const;
 
@@ -59,6 +62,7 @@ export async function playSfx(effect: Effect) {
       const start = now + delay;
       const end = start + duration;
       const oscillator = context.createOscillator();
+      oscillator.type = "sine";
       const envelope = context.createGain();
       oscillator.frequency.setValueAtTime(frequency, start);
       oscillator.frequency.exponentialRampToValueAtTime(endFrequency, end);
@@ -69,9 +73,26 @@ export async function playSfx(effect: Effect) {
       oscillator.connect(envelope).connect(Howler.masterGain);
       oscillator.start(start);
       oscillator.stop(end);
+      oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
     }
 
     switch (effect) {
+      case "piggyDeposit":
+      case "piggyWithdraw":
+      case "piggyGoal": {
+        const frequency = nextPiggyNote(performance.now(), effect === "piggyDeposit");
+        if (frequency === null) return;
+        const pitch = 0.975 + Math.random() * 0.05;
+        const volume = 0.975 + Math.random() * 0.05;
+        if (effect === "piggyGoal") {
+          [261.63, 329.63, 392].forEach((note) => tone(note * pitch, 0.65, 0.028 * volume));
+        } else if (effect === "piggyWithdraw") {
+          tone(440 * pitch, 0.28, 0.035 * volume, 0, 293.66 * pitch);
+        } else {
+          tone(frequency * pitch, 0.3, 0.055 * volume);
+        }
+        break;
+      }
       case "tap":
       case "pickup":
         tone(490, 0.14, 0.09, 0, 220);

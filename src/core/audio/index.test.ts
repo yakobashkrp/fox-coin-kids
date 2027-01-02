@@ -45,6 +45,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("все сигналы награды используют общую колоду новых записей", () => {
+  for (let i = 0; i < 16; i++) {
+    audio.speak((["chore_done", "reward", "well_done"] as const)[i % 3]);
+  }
+  const files = Clip.clips.map(clip => clip.options.src[0]);
+  for (let i = 1; i < files.length; i++) expect(files[i]).not.toBe(files[i - 1]);
+  expect(new Set(files.slice(0, 8)).size).toBe(8);
+  expect(new Set(files.slice(8)).size).toBe(8);
+  expect(files.every(file => /reward_[1-8]\.mp3$/.test(file))).toBe(true);
+});
+
 it("разблокировка звука не отменяет касания", () => {
   const listen = vi.spyOn(window, "addEventListener");
   installAudioUnlock();
