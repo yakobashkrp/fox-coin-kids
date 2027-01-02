@@ -39,13 +39,21 @@ function Speck({ season }: { season: Season }) {
 
 export function Weather({ season, evening, magic }: { season: Season; evening: boolean; magic: boolean }) {
   const colors = {
-    winter: ["#e7f8ff", "#addefa", "#fffaff"],
-    spring: ["#bde88e", "#77c979", "#b6ec76"],
-    summer: ["#80d458", "#32b478", "#95dc43"],
-    autumn: ["#ffd267", "#e97437", "#ffad3b"],
+    winter: ["#d9ebf4", "#a9cddd", "#fffaf2", "#60969a"],
+    spring: ["#cfe39f", "#83bb8c", "#b8dc89", "#ed9e99"],
+    summer: ["#bada87", "#58ac88", "#9dce76", "#378e79"],
+    autumn: ["#f3d28a", "#d68b5c", "#f7b762", "#cc6241"],
   }[season];
   return <g clipPath="url(#glass)">
+    <defs>
+      <radialGradient id="skyHalo">
+        <stop stopColor="#fff5c3" stopOpacity=".72" />
+        <stop offset="1" stopColor="#fff6ca" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    <circle cx="210" cy="73" r="77" fill="url(#skyHalo)" />
     {evening ? <>
+      <path d="M37 99q17 -14 33 -10q20 -30 44 0q25 -5 34 10ZM184 112q28 -9 48 -6q24 -18 50 6Z" fill="#ffdec9" opacity=".27" />
       <path fill="#fff6bd" d="M222 40A34 34 0 1 0 244 96A40 40 0 0 1 222 40" />
       {[78,108,145,173,245,264,119,200].map((x,i) =>
         <path key={x} className="twinkle" style={{ animationDelay: -i*.41+"s" }}
@@ -60,13 +68,24 @@ export function Weather({ season, evening, magic }: { season: Season; evening: b
         <path key={stroke} d={`M58 ${148+i*8}a102 102 0 0 1 204 0`} fill="none" stroke={stroke} strokeWidth="9" />)}
     </g>}
     <g opacity={evening ? .61 : 1}>
+      <path d="M28 148Q71 91 113 137L133 119Q146 104 167 129L187 143Q238 90 292 147V204H28Z" fill={evening ? "#736c95" : "#91bdca"} />
+      <path d="M118 133L134 117Q146 105 165 127L151 122L144 127L135 123Z" fill="#fff9ed" opacity=".8" />
       <path fill={colors[0]} d="M28 193Q100 94 292 179V245H28Z" />
       <path fill={colors[1]} d="M28 214Q150 141 292 162V247H28Z" />
-      {season === "autumn" && [55,83,245,269].map((x,i) => <g key={x}>
-        <ellipse cx={x} cy={149-i%2*19} rx="19" ry="35" fill={i%2 ? "#ff952b" : "#cf4826"} />
-        <path d={`M${x} 144V215`} stroke="#8c4225" strokeWidth="5" />
-      </g>)}
+      {[[45,190,.7],[68,198,1],[96,191,.56],[222,184,.64],[249,194,1],[276,188,.74]].map(([x,y,k]) =>
+        <g key={x} transform={`translate(${x} ${y}) scale(${k})`}>
+          <path stroke="#865c48" strokeWidth="5" d="M0 5V-39" />
+          {season === "winter" ? <>
+            <path fill={colors[3]} d="M0 -71L-23 -14Q0 -7 23 -14Z" />
+            <path fill="#fffdf8" d="M0 -73L-16 -38Q-9 -34 0 -41Q7 -34 16 -38ZM-19 -25Q-6 -21 0 -29Q10 -23 19 -25L23 -16Q0 -10 -23 -16Z" />
+          </> : <>
+            <ellipse cy="-41" rx="20" ry="33" fill={colors[3]} />
+            <path d="M-15 -43Q-11 -64 0 -66M-15 -32v3" stroke="#fff1b4" strokeWidth="6" strokeLinecap="round" opacity=".46" fill="none" />
+          </>}
+        </g>)}
       <path fill={colors[2]} d="M28 212Q193 175 292 210V247H28Z" />
+      <path d="M186 194Q124 202 175 211T154 247H91Q192 224 147 214T186 194Z" fill={colors[0]} />
+      <path d="M71 215l-5 -6m8 6 3 -8m141 16 -5 -7m10 6 5 -11m25 2 4 -5" fill="none" stroke={colors[1]} strokeLinecap="round" strokeWidth="4" />
       {season === "autumn" && [53,76].map((x,i) => <g key={x} transform={`translate(${x} 232) scale(${1-i*.35})`}>
         <rect x="-5" y="-18" width="10" height="19" rx="4" fill="#fff2d7" />
         <path d="M-16 -12Q0 -46 16 -12Z" fill="#d64032" />

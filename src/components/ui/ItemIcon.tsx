@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { ItemId } from "../../core/data/catalog";
 
 export function Star() {
@@ -12,6 +13,32 @@ export function Star() {
       <path fill="#fff59c" d="M50 15 55 39 16 43 39 38Z" />
     </g>
   );
+}
+
+function LampArt() {
+  const halo = useId();
+  return <>
+    <defs>
+      <radialGradient id={halo}>
+        <stop stopColor="#fffde1" />
+        <stop offset=".58" stopColor="#ffe781" stopOpacity=".78" />
+        <stop offset="1" stopColor="#ffba52" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    <circle cx="60" cy="50" r="50" fill={`url(#${halo})`} />
+    <ellipse cx="60" cy="101" rx="35" ry="5" fill="#84432c" opacity=".22" />
+    <g stroke="#804841" strokeWidth="4">
+      <rect x="54" y="52" width="12" height="43" rx="6" fill="#e99f57" />
+      <path d="M29 98Q31 88 47 88Q37 68 60 68Q83 68 73 88Q89 88 91 98Q61 105 29 98Z" fill="#59b5ac" />
+      <path d="M39 14Q60 8 81 14L104 61Q60 72 16 61Z" fill="#f2974f" />
+    </g>
+    <path d="M46 15Q60 12 74 15L86 62Q60 66 34 62Z" fill="#ffce6c" />
+    <path d="M55 15H65L70 63H49Z" fill="#ffeda4" />
+    <circle cx="60" cy="44" r="33" fill={`url(#${halo})`} />
+    <path d="M20 58Q60 67 100 58M41 18Q60 14 79 18M50 80Q51 74 57 74M39 94H50" stroke="#fff1bc" strokeWidth="4" fill="none" />
+    <path d="M83 67V78" stroke="#86503e" strokeWidth="3" />
+    <ellipse cx="83" cy="79" rx="4" ry="5" fill="#d76a44" />
+  </>;
 }
 
 const pictures = {
@@ -55,24 +82,33 @@ const pictures = {
     <g fill="#ffdc55"><circle cx="10" cy="31" r="7"/><circle cx="110" cy="31" r="7"/><circle cx="60" cy="14" r="8"/></g>
   </g>,
   decor_rug: <>
-    <ellipse cx="60" cy="55" rx="57" ry="36" fill="#9d58c9"/>
-    <ellipse cx="60" cy="55" rx="47" ry="26" fill="#f799ca" stroke="#ffed96" strokeWidth="5"/>
-    <path fill="#fff3ac" d="M27 55L60 36 93 55 60 74Z"/>
+    <ellipse cx="60" cy="60" rx="59" ry="39" fill="#85432d" opacity=".22" />
+    <ellipse cx="60" cy="56" rx="58" ry="39" fill="#935268" />
+    <ellipse cx="60" cy="53" rx="57" ry="37" fill="#d87878" />
+    <ellipse cx="60" cy="53" rx="54" ry="34" fill="none" stroke="#ffdbaa" strokeDasharray="1 3" strokeWidth="1.6" />
+    <ellipse cx="60" cy="53" rx="48" ry="29" fill="#f7b190" stroke="#fff1ba" strokeWidth="3" />
+    <path fill="#f7d8aa" d="M15 53Q36 49 42 39Q60 49 78 39Q84 49 105 53Q84 57 78 67Q60 57 42 67Q36 57 15 53Z" />
+    {[27,43,60,77,93].map(x => <path key={x} transform={`translate(${x} 53)`} fill="#579e95" d="M-5 0L0 -6L5 0L0 6Z" />)}
+    {[31,74].map(y => <path key={y} d={`M40 ${y}q20 ${y < 50 ? -7 : 7} 40 0`} fill="none" stroke="#fff1cf" strokeWidth="2" strokeDasharray="2 3" />)}
   </>,
-  decor_lamp: <>
-    <circle cx="60" cy="48" r="48" fill="#fff796" opacity=".62"/>
-    <path stroke="#7349a5" strokeWidth="11" d="M60 43V94M36 96H84"/>
-    <path fill="#ff922c" d="M39 10H81L104 63H16Z"/>
-    <path fill="#ffe35c" d="M48 10H70L81 63H33Z"/>
-    <path stroke="#de5250" strokeWidth="7" d="M15 62H105"/>
-  </>,
+  decor_lamp: <LampArt />,
   decor_picture: <>
-    <rect x="7" y="12" width="106" height="86" rx="9" fill="#ffdd87" stroke="#a6583f" strokeWidth="7"/>
-    <path fill="#76d9f6" d="M18 22H102V88H18Z"/>
-    <circle cx="78" cy="40" r="12" fill="#fff07b"/>
-    <path fill="#5768b1" d="M18 79L49 35 86 88H18Z"/>
-    <path fill="white" d="M36 54L49 35 63 55 47 49Z"/>
-    <path fill="#43be83" d="M18 71Q42 92 102 57V88H18Z"/>
+    <rect x="6" y="10" width="108" height="90" rx="8" fill="#d99056" stroke="#804932" strokeWidth="5" />
+    <path d="M10 15H110L99 25H20V84L10 95Z" fill="#ffcf8d" />
+    <path d="M10 95L20 84H99L110 95Z" fill="#b46a41" />
+    <path d="M10 14L110 96M10 96L110 14" stroke="#985839" strokeWidth="2" />
+    <rect x="18" y="22" width="84" height="66" fill="#88cbdb" stroke="#ffedbd" strokeWidth="5" />
+    <circle cx="79" cy="42" r="16" fill="#ffe59a" />
+    <circle cx="79" cy="42" r="12" fill="#ffbf5b" />
+    <path fill="#fff7df" d="M21 43Q24 35 30 37Q37 24 45 37Q59 35 61 43ZM67 53Q72 45 81 48Q90 38 99 50V53Z" />
+    <path fill="#7998af" d="M21 70L47 36L67 60L77 51L99 72V85H21Z" />
+    <path fill="#566e8b" d="M47 36L51 58L43 73H76Z" />
+    <path fill="#fff7e6" d="M34 53L47 36L61 53L50 49L45 54L41 49Z" />
+    <path fill="#3c9086" d="M21 63Q60 80 99 57V85H21Z" />
+    <path fill="#9cc469" d="M21 80Q63 59 99 76V85H21Z" />
+    <path fill="#fff0bd" d="M59 70Q39 76 60 79L48 85H69Q78 79 58 76Q51 74 59 70Z" />
+    <path fill="#fff" opacity=".22" d="M47 25H61L21 75V57ZM69 25H75L27 85H21Z" />
+    <path d="M20 15H69M12 25V53" stroke="#fff1c6" strokeWidth="3" />
   </>,
   decor_flags: <>
     <path d="M4 22Q60 81 116 22" fill="none" stroke="#82488a" strokeWidth="5"/>
@@ -80,14 +116,22 @@ const pictures = {
       <path key={fill} fill={fill} transform={`translate(${12+i*24} ${52-5*i**2+20*i-20}) rotate(${40-i*20})`} d="M-12 0H12L0 41Z"/>)}
   </>,
   decor_flower: <>
-    <path fill="#289977" d="M60 86Q18 83 16 51Q49 48 60 82Q67 48 105 52Q93 82 60 86"/>
-    <path stroke="#25936a" strokeWidth="7" d="M60 37V89"/>
-    {[0,60,120,180,240,300].map(a => <circle key={a} transform={`rotate(${a} 60 35)`} cx="60" cy="15" r="13" fill="#fb5784"/>)}
-    <circle cx="60" cy="35" r="15" fill="#ffe260"/>
-    <path fill="#5957bc" d="M31 77H89L83 101Q60 110 37 101Z"/>
-    <rect x="27" y="74" width="66" height="11" rx="5" fill="#a793ff"/>
-    <path stroke="#e9daff" strokeWidth="4" d="M36 78H53M43 90L45 97"/>
-    <ellipse cx="55" cy="30" rx="6" ry="4" fill="#fff8ba"/>
+    <ellipse cx="60" cy="103" rx="32" ry="5" fill="#743e29" opacity=".24" />
+    <path stroke="#39785a" strokeWidth="7" d="M60 37V84" />
+    {[false,true].map(mirror => <g key={String(mirror)} transform={mirror ? "translate(120 -4) scale(-1 1)" : undefined}>
+      <path fill="#52ad78" stroke="#367558" strokeWidth="3" d="M57 78Q20 83 14 49Q45 46 57 78Z" />
+      <path d="M23 56Q39 63 49 73M30 60L40 60" fill="none" stroke="#c3e790" strokeWidth="3" />
+    </g>)}
+    {[0,60,120,180,240,300].map(a => <g key={a} transform={`rotate(${a} 60 35)`}>
+      <path fill="#f8818d" stroke="#bc505c" strokeWidth="3" d="M60 35C25 -2 95 -9 60 35Z" />
+      <path d="M54 15Q55 10 60 10" stroke="#ffd5ba" fill="none" strokeWidth="4" />
+    </g>)}
+    <circle cx="60" cy="35" r="14" fill="#ffce51" stroke="#c87532" strokeWidth="3" />
+    <ellipse cx="55" cy="30" rx="6" ry="4" fill="#fff8ba" />
+    <path fill="#8575bc" stroke="#664768" strokeWidth="4" d="M31 77H89L83 101Q60 110 37 101Z" />
+    <path fill="#b6a1e2" d="M37 84H74L71 102Q52 105 41 100Z" />
+    <rect x="27" y="74" width="66" height="11" rx="5" fill="#c6abe5" stroke="#664768" strokeWidth="3" />
+    <path stroke="#fff1d2" fill="none" strokeWidth="3" d="M36 78H53M44 91Q52 102 60 91Q68 102 76 91" />
   </>,
   food_apple: (
     <>
@@ -196,10 +240,12 @@ const pictures = {
     </>
   ),
   need_umbrella: (
+    <>
+    <ellipse cx="42" cy="104" rx="35" ry="5" fill="#84432c" opacity=".21" />
     <g transform="rotate(18 60 55)">
       <path
         d="M60 9V85a11 11 0 1 1-22 0"
-        stroke="#554586"
+        stroke="#704849"
         strokeWidth="7"
         fill="none"
       />
@@ -210,16 +256,20 @@ const pictures = {
         fill="none"
       />
       <path
-        fill="#4566cc"
+        stroke="#694753" strokeWidth="4" fill="#36789c"
         d="M6 60Q12 14 60 14T114 60Q101 50 87 60Q60 51 33 60Q21 49 6 60"
       />
       <path
-        fill="#2eaae7"
+        fill="#46a8b7"
         d="M6 58Q11 15 60 14Q38 25 33 58Q22 47 6 58M114 58Q108 15 60 14Q82 25 87 58Q98 47 114 58"
       />
       <path fill="#71dcea" d="M33 58Q38 24 60 14Q82 23 87 58Q60 43 33 58" />
-      <path stroke="#c8fcff" strokeWidth="5" d="M45 40q3-10 9-14" />
+      <path fill="#318599" d="M60 14Q96 29 107 52Q94 47 87 56Q81 24 60 14Z" />
+      <path stroke="#fff4cc" strokeWidth="3" fill="none" d="M8 56Q20 46 33 56Q60 43 87 56Q100 46 112 56" />
+      <path stroke="#d4fff2" strokeWidth="5" d="M45 40q3-10 9-14M22 39l7 -7" />
+      <path fill="#ffdb75" d="M64 29l3 6 6 1 -5 4 1 6 -6 -3 -5 3 1 -6 -5 -4 7 -1Z" />
     </g>
+    </>
   ),
   want_ball: (
     <g transform="rotate(-24 60 55)">
@@ -235,27 +285,32 @@ const pictures = {
         opacity=".2"
         d="M12 64Q74 121 108 46A49 49 0 0 1 12 64"
       />
+      <circle cx="60" cy="55" r="48" stroke="#884443" strokeWidth="3" fill="none" />
+      <path d="M22 35Q40 7 73 15" fill="none" stroke="#fff6d8" strokeWidth="5" opacity=".55" />
       <ellipse cx="50" cy="28" rx="11" ry="8" fill="#fff9ed" />
       <ellipse cx="32" cy="39" rx="7" ry="4" fill="#fff" opacity=".65" />
     </g>
   ),
   want_car: (
     <>
-      <path fill="#e65532" d="M24 59 32 32Q35 21 49 21H65Q76 21 84 36L96 54Z" />
+      <path stroke="#80413a" strokeWidth="4" fill="#e65532" d="M24 59 32 32Q35 21 49 21H65Q76 21 84 36L96 54Z" />
       <path
         fill="#a2eef8"
         stroke="#ffb44c"
         strokeWidth="4"
         d="M35 52 40 33Q41 30 48 30H55V52ZM64 30Q72 28 84 52H64Z"
       />
-      <rect x="6" y="50" width="108" height="33" rx="14" fill="#ce4227" />
+      <path stroke="#fffde7" strokeWidth="4" d="M41 45L48 35M69 36L74 43" />
+      <rect x="6" y="48" width="108" height="35" rx="14" fill="#ce4227" stroke="#80413a" strokeWidth="4" />
       <rect x="6" y="48" width="108" height="27" rx="13" fill="#ff7549" />
+      <path d="M16 54H58M66 54H74" stroke="#ffdbad" strokeWidth="4" />
       <path d="M13 62H96" stroke="#ffce55" strokeWidth="6" />
       <rect className="headlamp" x="100" y="56" width="14" height="11" rx="5" fill="#fffbca" />
-      <rect x="3" y="73" width="114" height="9" rx="4" fill="#ffb547" />
+      <rect x="3" y="73" width="114" height="9" rx="4" fill="#ffb547" stroke="#924936" strokeWidth="3" />
       {[30, 88].map((x) => (
         <g key={x}>
-          <circle cx={x} cy="81" r="18" fill="#343950" />
+          <circle cx={x} cy="81" r="18" fill="#51404a" />
+          <path d={`M${x-13} 80q2 -12 16 -12`} fill="none" stroke="#958086" strokeWidth="3" />
           <circle cx={x} cy="81" r="10" fill="#fff0b5" />
           <circle cx={x} cy="81" r="5" fill="#cf7845" />
         </g>
@@ -294,14 +349,17 @@ const pictures = {
       <path
         d="M44 75l-5 15m33-15 5 15M27 91h60l9-6M63 17v17"
         fill="none"
-        stroke="#3b466b"
+        stroke="#62444b"
         strokeWidth="6"
       />
-      <path className="rotor" d="M20 17h85" stroke="#318fc6" strokeWidth="8" />
+      <g className="rotor">
+        <path d="M20 17h85" stroke="#644853" strokeWidth="10" />
+        <path d="M20 16h85" stroke="#6cc9c0" strokeWidth="5" />
+      </g>
       <circle cx="63" cy="17" r="7" fill="#ff6956" />
-      <path fill="#ec5341" d="M50 53 9 36 6 51 43 70" />
+      <path fill="#ec5341" stroke="#824938" strokeWidth="4" d="M50 53 9 36 6 51 43 70" />
       <path
-        fill="#fba027"
+        fill="#fba027" stroke="#824938" strokeWidth="4"
         d="M50 30H70C111 30 133 80 96 80H52Q29 80 29 56Q29 30 50 30"
       />
       <path
@@ -323,7 +381,8 @@ const pictures = {
         stroke="#2783b6"
         strokeWidth="4"
       />
-      <path d="M7 34l15 22M5 52l19-15" stroke="#366592" strokeWidth="7" />
+      <path d="M45 48l4 -3M43 69h21" stroke="#fff9cd" strokeWidth="4" />
+      <path d="M7 34l15 22M5 52l19-15" stroke="#66484b" strokeWidth="7" />
       <circle cx="14" cy="45" r="6" fill="#ffcf41" />
     </>
   ),

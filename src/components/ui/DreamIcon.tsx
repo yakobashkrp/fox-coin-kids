@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { DreamId } from "../../core/data/catalog";
 
 function Scooter() {
@@ -11,7 +12,8 @@ function Scooter() {
       />
       {[31, 128].map((x) => (
         <g key={x}>
-          <circle cx={x} cy="126" r="19" fill="#34395a" />
+          <circle cx={x} cy="126" r="19" fill="#51404a" />
+          <path d={`M${x-14} 124q2 -13 17 -13`} stroke="#94818b" strokeWidth="3" fill="none" />
           <circle cx={x} cy="126" r="12" fill="#87eff0" />
           <circle cx={x} cy="126" r="6" fill="#1888ae" />
           <circle cx={x - 2} cy="124" r="3" fill="white" />
@@ -181,7 +183,7 @@ function Treehouse() {
 
 function Bike() {
   return (
-    <g fill="none" stroke="#36406d" strokeWidth="4">
+    <g fill="none" stroke="#58404a" strokeWidth="4">
       {[36, 124].map(x => (
         <g key={x} transform={`translate(${x} 110)`}>
           <g className="bike-wheel">
@@ -190,7 +192,7 @@ function Bike() {
             {[0, 30, 60, 90, 120, 150].map(a =>
               <path key={a} transform={`rotate(${a})`} d="M0 -24V24" stroke="#75afcc" strokeWidth="1.7" />
             )}
-            <path d="M-27 -13Q-20 -27 -7 -29" stroke="#858baf" strokeWidth="3" />
+            <path d="M-27 -13Q-20 -27 -7 -29" stroke="#a48c8c" strokeWidth="3" />
             <circle cx="17" cy="-10" r="4" fill="#ffbe22" stroke="none" />
           </g>
         </g>
@@ -198,6 +200,7 @@ function Bike() {
       <g className="dream-detail">
         <path d="M36 110L59 70Q83 89 111 69L77 110H36M77 110L50 49M124 110L101 38" strokeWidth="10" />
         <path d="M36 110L59 70Q83 89 111 69L77 110H36M77 110L50 49M124 110L101 38" stroke="#ff505c" strokeWidth="6" />
+        <path d="M110 57L120 91M55 56L66 82" stroke="#ffe0a2" strokeWidth="2" />
         <path d="M65 72Q84 83 102 72M47 109H65" stroke="#ffc671" strokeWidth="3" />
         <path d="M38 42Q30 43 37 53Q44 59 65 50Q70 43 57 43Z" fill="#2fcbb9" />
         <path d="M40 46H50" stroke="#aeffdd" strokeWidth="3" />
@@ -206,10 +209,12 @@ function Bike() {
         <circle cx="36" cy="110" r="5" fill="#ffce32" />
         <circle cx="124" cy="110" r="5" fill="#ffce32" />
         <circle cx="77" cy="110" r="12" fill="#ffcc39" />
+        <circle cx="77" cy="110" r="6" fill="#ffefaf" stroke="#dc9449" strokeWidth="2" />
         <path d="M77 110L85 125H95" strokeWidth="5" />
       </g>
       <g className="dream-trim">
         <path d="M113 42H148L143 65Q129 72 118 65Z" fill="#ffb736" />
+        <path fill="#d9853e" stroke="none" d="M139 45H145L141 64L133 66Z" />
         <path d="M117 49H145M120 58H142M127 47V63M136 47V63" stroke="#fff19c" strokeWidth="3" />
         <path d="M115 33Q120 21 125 33Z" fill="#ffce32" strokeWidth="3" />
         <path d="M118 35H107" />
@@ -221,8 +226,8 @@ function Bike() {
 
 function Rocket() {
   return (
-    <g stroke="#403e7a" strokeWidth="4">
-      <path d="M23 144L31 131H129L137 144Z" fill="#5376be" />
+    <g stroke="#62414c" strokeWidth="4">
+      <path d="M23 144L31 131H129L137 144Z" fill="#568da4" />
       <path d="M36 136H124" stroke="#9cf6ff" />
       <g className="rocket-smoke" opacity="0" fill="#fff" stroke="none">
         {[40, 55, 75, 96, 119].map(x => <circle key={x} cx={x} cy={132 - x % 11} r={9 + x % 7} />)}
@@ -233,20 +238,22 @@ function Rocket() {
           <path d="M72 119L80 145 88 119Z" fill="#ffed4e" />
         </g>
         <path d="M65 106H95L101 124H59Z" fill="#6489be" />
-        <path d="M58 72Q24 85 33 131L65 105M102 72Q136 85 127 131L95 105" fill="#ff4966" />
+        <path d="M58 72Q24 85 33 131L65 105M102 72Q136 85 127 131L95 105" fill="#eb5956" />
         <path d="M54 84Q41 95 40 107M107 84L115 93" stroke="#ffad89" fill="none" />
         <path d="M57 110Q35 46 80 7Q125 46 103 110Z" fill="#fff9e6" />
         <g className="dream-detail">
-          <path d="M87 21Q107 62 88 108H101Q117 59 87 21" fill="#addbf3" stroke="none" />
-          <path d="M56 40Q64 20 80 7Q96 20 104 40Q79 33 56 40Z" fill="#ff4663" />
+          <path d="M87 21Q107 62 88 108H101Q117 59 87 21" fill="#afd9dc" stroke="none" />
+          <path d="M56 40Q64 20 80 7Q96 20 104 40Q79 33 56 40Z" fill="#f35f54" />
           <path d="M69 29L78 19" stroke="#ffb28d" />
           <circle cx="80" cy="66" r="21" fill="#ffbd31" />
+          <path d="M65 56Q72 45 85 49" stroke="#ffed99" fill="none" strokeWidth="3" />
           <circle cx="80" cy="66" r="15" fill="#219cdb" />
           <path d="M68 68Q68 54 82 54Q96 54 90 64Z" fill="#66edf1" stroke="none" />
+          <path d="M58 48Q52 72 61 88" stroke="#fff" strokeWidth="5" fill="none" />
           <path d="M72 64L78 59" stroke="white" />
         </g>
         <g className="dream-trim">
-          <rect x="54" y="96" width="52" height="15" rx="7" fill="#6950bd" />
+          <rect x="54" y="96" width="52" height="15" rx="7" fill="#8466a5" />
           {[66, 80, 94].map(x => <circle className="rocket-light" key={x} cx={x} cy="103" r="4" fill="#fff164" stroke="none" />)}
         </g>
       </g>
@@ -299,6 +306,7 @@ const pictures = {
 };
 export function DreamIcon({ id }: { id: DreamId }) {
   const Picture = pictures[id];
+  const shadow = useId();
   return (
     <svg
       aria-hidden
@@ -308,7 +316,13 @@ export function DreamIcon({ id }: { id: DreamId }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <ellipse cx="80" cy="143" rx="70" ry="9" fill="#326476" opacity=".18" />
+      <defs>
+        <radialGradient id={shadow}>
+          <stop stopColor="#783e2d" stopOpacity=".34" />
+          <stop offset="1" stopColor="#783e2d" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="80" cy="143" rx="79" ry="11" fill={`url(#${shadow})`} />
       <Picture />
     </svg>
   );
