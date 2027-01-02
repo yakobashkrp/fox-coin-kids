@@ -92,7 +92,7 @@ function Garland({ lights, flags }: { lights: boolean; flags: boolean }) {
     <div className="garland" role="img"
       aria-label={flags ? itemNames.decor_flags : itemNames.want_lights}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        <path d="M0 0Q50 120 100 0" fill="none" stroke="#8c5274" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+        <path d="M0 0Q50 120 100 0" fill="none" stroke="#ab785d" strokeWidth="2" vectorEffect="non-scaling-stroke" />
       </svg>
       {Array.from({ length: 13 }, (_, i) => {
         const t = (i + 1) / 14;
@@ -103,7 +103,10 @@ function Garland({ lights, flags }: { lights: boolean; flags: boolean }) {
             style={{ left: t * 100 + "%", top: 240 * t * (1 - t) + "%" }}>
             <svg viewBox="0 0 100 100">
               <g data-item={id}>
-                {star ? <Star /> : <path fill={["#ff6074", "#21b9ad", "#8657db"][i%3]} d="M6 0H94L50 100Z" />}
+                {star ? <Star /> : <>
+                  <path fill={["#e98171", "#56b6a6", "#a48ac9"][i%3]} d="M6 0H94L54 91Q50 99 46 91Z" />
+                  <path stroke="#fff4d5" strokeWidth="5" strokeLinecap="round" d="M22 14H78" />
+                </>}
               </g>
             </svg>
           </span>
@@ -153,6 +156,9 @@ export function Room({
   }
   return (
     <>
+      <div className="room-floor">
+        {place("decor_rug") || <div className="rug absolute rounded-[100%]" />}
+      </div>
       {evening && <div className="dusk" aria-hidden />}
       <Garland lights={ownedItems.includes("want_lights")} flags={active("decor_flags")} />
       {active("decor_picture") && (
@@ -162,19 +168,17 @@ export function Room({
           </span>
         </div>
       )}
-      <div className="room-floor">
-        {place("decor_rug") || <div className="rug absolute rounded-[100%]" />}
-      </div>
       <div className="room-window" data-season={season} data-evening={evening}>
         <svg viewBox="0 0 320 270" preserveAspectRatio="none" aria-hidden>
           <defs>
             <clipPath id="glass"><rect x="28" y="21" width="264" height="223" rx="25" /></clipPath>
             <linearGradient id="sky" x2="0" y2="1">
-              <stop stopColor={evening ? "#151b59" : "#66cbef"} />
+              <stop stopColor={evening ? "#252d68" : "#8ad4eb"} />
               <stop offset="1" stopColor={evening ? "#5963b3" : "#e3ffff"} />
             </linearGradient>
           </defs>
-          <rect x="18" y="12" width="284" height="243" rx="35" fill="#ae5d35" />
+          <rect x="15" y="10" width="290" height="245" rx="34" fill="#b87950" />
+          <rect x="20" y="14" width="280" height="236" rx="30" fill="#fff0cc" />
           <rect
             x="28"
             y="21"
@@ -185,7 +189,7 @@ export function Room({
           />
           <Weather season={season} evening={evening} magic={magic.playing} />
           {!hasPanorama && (
-            <path stroke="#fff4d2" strokeWidth="9" d="M160 23V244M30 61H290" />
+            <path stroke="#fff4d8" strokeWidth="8" d="M160 21V244M28 119H292" />
           )}
           {[false, true].map((mirror) => (
             <g
@@ -193,16 +197,19 @@ export function Room({
               transform={mirror ? "translate(320 0) scale(-.64 1)" : "scale(.64 1)"}
             >
               <path
-                fill="#218e88"
-                d="M7 17H100Q97 82 41 123L52 236Q24 247 6 237Z"
+                fill="#458f89"
+                d="M7 17H100Q97 82 41 123Q57 170 52 236Q24 247 6 237Z"
               />
-              <path fill="#51bcac" d="M7 18H65Q63 90 26 122L32 239H7Z" />
-              <path stroke="#ffbf49" strokeWidth="15" d="M5 124H45" />
+              <path fill="#72c1b2" d="M7 18H72Q63 90 26 122Q40 183 32 239H7Z" />
+              <path fill="none" stroke="#abe2cb" strokeWidth="7" strokeLinecap="round" d="M42 25Q39 63 25 94M21 148Q26 191 20 224" />
+              <rect x="2" y="116" width="47" height="16" rx="7" fill="#ffce76" />
+              <path stroke="#ffecb9" strokeWidth="4" d="M8 120H42" />
             </g>
           ))}
-          <rect y="5" width="320" height="15" rx="7" fill="#aa5c36" />
-          <rect y="240" width="320" height="24" rx="10" fill="#d27c43" />
-          <rect y="240" width="320" height="10" rx="5" fill="#ffc57b" />
+          <rect y="5" width="320" height="15" rx="7" fill="#ae704a" />
+          <rect y="5" width="320" height="6" rx="3" fill="#e6ab72" />
+          <rect y="240" width="320" height="24" rx="10" fill="#bb7950" />
+          <rect y="240" width="320" height="12" rx="6" fill="#ffd198" />
         </svg>
         <button className="sky-button focus:outline-none" aria-label="Чудо в окне"
           data-panorama={hasPanorama}
@@ -233,14 +240,14 @@ export function Room({
             fill="#753d28"
           />
           <path
-            stroke="#8b4e33"
+            stroke="#965f43"
             strokeWidth="15"
             strokeLinecap="round"
             d="M29 157L25 178M211 157L215 178"
           />
-          <rect x="12" y="90" width="216" height="80" rx="12" fill="#b65d34" />
-          <rect x="4" y="84" width="232" height="22" rx="9" fill="#ef9e55" />
-          <rect x="4" y="84" width="232" height="9" rx="5" fill="#ffd188" />
+          <rect x="12" y="90" width="216" height="80" rx="12" fill="#ad6946" />
+          <rect x="4" y="84" width="232" height="22" rx="9" fill="#c88353" />
+          <rect x="4" y="84" width="232" height="10" rx="5" fill="#ffd198" />
           {[22, 124].map((x) => (
             <g key={x}>
               <rect
@@ -249,10 +256,11 @@ export function Room({
                 width="94"
                 height="48"
                 rx="8"
-                fill="#f4ac61"
+                fill="#edac71"
               />
-              <circle cx={x + 47} cy="136" r="9" fill="#a75730" />
-              <circle cx={x + 47} cy="133" r="7" fill="#ffda88" />
+              <path d={`M${x + 9} 116h76`} stroke="#ffd19a" strokeWidth="4" strokeLinecap="round" />
+              <circle cx={x + 47} cy="136" r="10" fill="#ac6542" />
+              <circle cx={x + 47} cy="133" r="8" fill="#ffe1a0" />
             </g>
           ))}
           {!active("decor_lamp") && (
@@ -283,9 +291,9 @@ export function Room({
       </div>
       <div className="room-shelf">
         <svg viewBox="0 0 240 104" preserveAspectRatio="none" aria-hidden>
-          <path stroke="#965332" strokeWidth="14" d="M27 90V104M210 90V104" />
-          <rect y="83" width="240" height="13" rx="6" fill="#b2633b" />
-          <rect y="81" width="240" height="7" rx="4" fill="#ffc479" />
+          <path fill="#965f43" d="M22 90H55L31 104H22ZM218 90H185L209 104H218Z" />
+          <rect y="83" width="240" height="13" rx="6" fill="#bb7950" />
+          <rect y="81" width="240" height="7" rx="4" fill="#ffd198" />
         </svg>
         {toy("want_helicopter")}
       </div>
