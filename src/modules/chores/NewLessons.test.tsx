@@ -178,13 +178,21 @@ it.each(["junior", "senior"] as const)("Касса %s — возврат, оши
   const senior = mode === "senior";
   const confirm = senior ? "Отдать сдачу" : "Подтвердить сумму";
   expect(!!screen.queryByLabelText("Монеты покупателя")).toBe(senior);
+  expect(document.querySelectorAll(".unit-row i")).toHaveLength(senior ? 4 : 6);
   tap("Положить монету 5");
   tap(confirm);
+  expect(document.querySelector(senior ? ".return-coin" : ".missing-unit")).toBeTruthy();
   expect(audio.speak).toHaveBeenLastCalledWith("register_retry");
   wait();
   tap("Вернуть монету 5");
   expect(screen.getByLabelText("Сумма").textContent).toBe("0");
   for (const row of senior ? [[2,2], [5,1], [2]] : [[5,1], [5,2,1], [2,1]]) {
+    if (senior && row[0] === 5) {
+      expect(document.querySelectorAll(".unit-row i")).toHaveLength(0);
+      tap(confirm);
+      expect(document.querySelectorAll(".missing-unit")).toHaveLength(6);
+      wait();
+    }
     for (const coin of row) tap("Положить монету " + coin);
     tap(confirm);
     tap(confirm);

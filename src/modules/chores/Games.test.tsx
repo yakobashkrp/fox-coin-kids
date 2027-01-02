@@ -77,41 +77,29 @@ it("junior выбирает, меняет и снимает выбор с тре
   expect(document.querySelectorAll(".piece")).toHaveLength(5);
 });
 
-it.each([false, true])(
-  "кухня senior=%s: ошибка подсказывает шаг, для успеха нужна тарелка",
-  (senior) => {
-    const win = vi.fn();
-    render(<KitchenGame senior={senior} idle={false} win={win} />);
-    tap("Украшение");
-    expect(playSfx).toHaveBeenLastCalledWith("wrong");
-    expect(animate.mock.contexts).toEqual([
-      button("Украшение"),
-      document.querySelector(".recipe .current"),
-    ]);
-    tap("Тарелка");
+it.each([false, true])("Кафе senior=%s — подсказка, один тап и одна награда", senior => {
+  const win = vi.fn();
+  render(<KitchenGame senior={senior} idle={false} win={win} />);
+  const steps = [...document.querySelectorAll(".recipe span")].map(el => el.getAttribute("data-food")!);
+  expect(steps).toHaveLength(senior ? 4 : 3);
+  tap(steps[1]);
+  expect(playSfx).toHaveBeenLastCalledWith("wrong");
+  expect(animate.mock.contexts).toContain(document.querySelector(".recipe .current"));
+  expect(document.querySelector(".made")).toBeNull();
+  vi.mocked(Math.random).mockReturnValue(.9);
+  for (const name of steps) {
+    tap(name);
+    tap(name);
     waitForFlight();
-    expect(document.querySelector(".made")).toBeNull();
-    for (const name of ["Основа", "Начинка", "Украшение"]) {
-      const item = button(name);
-      tap(name);
-      waitForFlight();
-      expect(item.isConnected).toBe(true);
-      expect(item.getAttribute("aria-pressed")).toBe("true");
-      tap("Тарелка");
-      tap("Тарелка");
-      waitForFlight();
-      expect(item.isConnected).toBe(false);
-    }
-    expect(win).toHaveBeenCalledOnce();
-  },
-);
+  }
+  expect(document.querySelectorAll(".made")).toHaveLength(steps.length);
+  expect(win).toHaveBeenCalledOnce();
+});
 
 it.each([
   [HarvestGame, 0.4, "Груша", "Корзина для фруктов"],
   [HarvestGame, 0.9, "Тыква", "Корзина для овощей"],
   [TidyGame, 0.9, "Паровоз", "Коробка для транспорта"],
-  [KitchenGame, 0.4, "Яблоко", "Тарелка"],
-  [KitchenGame, 0.9, "Основа", "Тарелка"],
 ] as const)("набор %s при %s сохраняется до конца хода", (Game, roll, item, goal) => {
   vi.mocked(Math.random).mockReturnValue(roll);
   render(<Game senior idle={false} win={vi.fn()} />);
@@ -121,18 +109,4 @@ it.each([
   tap(goal);
   waitForFlight();
   expect(piece.isConnected).toBe(false);
-  if (Game === KitchenGame) expect(button(roll > 0.5 ? "Помидор" : "Груша")).toBeTruthy();
-});
-
-it.each([false, true])("пицца senior=%s требует рецепт по порядку без гриба", senior => {
-  vi.mocked(Math.random).mockReturnValue(.9);
-  const win = vi.fn();
-  render(<KitchenGame senior={senior} idle={false} win={win} />);
-  for (const item of ["Гриб", "Сыр", "Основа", "Помидор", "Сыр"]) {
-    tap(item);
-    tap("Тарелка");
-    waitForFlight();
-  }
-  expect(button("Гриб")).toBeTruthy();
-  expect(win).toHaveBeenCalledOnce();
 });

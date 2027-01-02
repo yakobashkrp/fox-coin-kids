@@ -1,0 +1,89 @@
+.workshop:is([data-game="register"],[data-game="kitchen"]) {
+  background: radial-gradient(ellipse at top,#fff9db,#ffda9d);
+}
+:is(.cafe,.book-register) button { -webkit-tap-highlight-color: transparent; }
+:is(.cafe,.book-register) button:focus:not(:focus-visible) { outline:none; }
+:is(.cafe,.book-register) button:focus-visible { outline:4px solid #753b22; outline-offset:3px; }
+.cafe.board {
+  --size:clamp(64px,min(15vw,18dvh),110px);
+  min-height:0;
+  padding-bottom:10px;
+}
+.cafe .pieces { order:3; gap:16px; display:flex; }
+.cafe .destination { width:min(80vw,50dvh); height:min(36dvh,63vw); }
+.cafe .recipe,.cafe .piece,.sale-story div,.green-mat,.till {
+  border:3px solid #884a2b;
+  background:linear-gradient(#fffef2,#ffe7b4);
+  box-shadow:inset 0 4px #ffffff91,0 5px #a55a32,0 9px 10px #87421929;
+}
+.cafe .recipe .made:after {
+  content:""; position:absolute; right:-3px; bottom:0; width:37%; height:23%;
+  border:solid #137349; border-width:0 0 6px 6px; rotate:-45deg;
+  filter:drop-shadow(1px 2px white);
+}
+.cafe .recipe span { width:clamp(40px,14vmin,78px); }
+.book-register {
+  --counter-coin:clamp(64px,11vmin,90px);
+  display:flex; flex:1; min-height:0; position:relative; align-items:center;
+  flex-direction:column; justify-content:space-evenly; padding:0 0 14px;
+  color:#743b24; font-weight:900;
+}
+.book-register .round-dots { left:50%; translate:-50%; }
+.sale-story,.sale-story div,.mat-coins,.unit-row,.till {
+  display:flex; justify-content:center; align-items:center;
+}
+.sale-story { gap:clamp(6px,2vw,26px); font-size:clamp(32px,7vmin,62px); line-height:1; }
+.sale-story div { padding:6px 12px; border-radius:24px; gap:6px; }
+.sale-story div:first-child b { background:#ffca51; padding:4px 10px; border-radius:14px; }
+.sale-story span { display:grid; width:clamp(44px,10vmin,88px); aspect-ratio:1; place-items:center; }
+.sale-story span > * { width:100%; height:100%; }
+.sale-story > svg { width:clamp(26px,6vw,58px); }
+.sale-story div:last-child,.green-mat {
+  background:linear-gradient(#a7ebaf,#56bd91); color:#174f39;
+}
+.sale-story div:last-child { min-width:1.8em; height:1.7em; }
+.green-mat {
+  display:grid; place-content:center; gap:12px; width:min(94vw,680px);
+  border-radius:36px; padding:12px 0 20px; border-width:4px;
+  box-shadow:inset 0 4px 6px #26725777,0 5px #ae6336;
+}
+.green-mat:is([data-over="true"],[data-right="true"]) { outline:5px solid #fffacc; }
+.mat-coins,.till { gap:16px; }
+.mat-coins > div { position:relative; height:var(--counter-coin); }
+.mat-coins small {
+  position:absolute; right:-4px; bottom:-5px; background:#fffbd5; border-radius:14px;
+  padding:0 5px; z-index:2; pointer-events:none; font-size:17px;
+}
+.unit-row { gap:6px; height:clamp(30px,6vmin,52px); }
+.unit-row strong { margin-left:6px; font-size:clamp(24px,5vmin,40px); }
+.unit-row i {
+  width:clamp(22px,5vmin,38px); aspect-ratio:1; border-radius:50%; border:3px dashed #307656;
+  background:#ddffde; animation:slot-in .32s ease-out;
+}
+.unit-row i[data-full="true"] { background:radial-gradient(at 30% 20%,#fffacd,#ffbf19 65%); border:3px solid #99511f; }
+.unit-row i.missing-unit { animation:more-coins .43s ease-in-out; }
+.return-coin { animation:fewer-coins .43s ease-in-out; }
+.till { background:linear-gradient(#efb776,#cd7742); border-radius:26px; padding:9px 16px 17px; }
+.till button:last-child {
+  width:var(--counter-coin); height:var(--counter-coin); padding:10px;
+  border-radius:32%; background:linear-gradient(#a5ed76,#21a367); border:3px solid #653d23;
+  box-shadow:inset 0 4px #edffab,0 5px #45642c;
+}
+.till button:last-child:active,.cafe .piece:active { translate:0 3px; }
+@keyframes slot-in { from { opacity:0; } }
+@keyframes more-coins { 50% { translate:0 -7px; background:#fff799; box-shadow:0 0 10px #fff9b0; } }
+@keyframes fewer-coins { 25%,75% { rotate:-9deg; } 50% { rotate:9deg; } }
+@media (orientation:portrait) {
+  .cafe .pieces { display:grid; grid-template-columns:repeat(3,var(--size)); }
+  .cafe .pieces[data-count="4"] { grid-template-columns:repeat(2,var(--size)); }
+  .sale-story { flex-direction:column; gap:11px; }
+  .sale-story > svg { rotate:90deg; }
+  .sale-story span { width:52px; }
+}
+@media (max-height:450px) and (orientation:landscape) {
+  .book-register { padding-bottom:8px; }
+  .sale-story div { padding:2px 12px; }
+  .green-mat { padding:3px 0 12px; gap:1px; }
+  .till { padding:2px 16px 12px; }
+  .cafe .destination { height:42dvh; width:54dvh; }
+}

@@ -11,10 +11,14 @@ import {
   useDroppable,
 } from "@dnd-kit/core";
 import { useRef, useState, useEffect } from "react";
-import { ItemIcon, Bin, Pie, Pizza, names, type Item } from "./Art";
+import { ItemIcon, Bin, names, type Item as BoardItem } from "./Art";
+import { accepts, cafeDeck, foodNames, type Food, type Order } from "./cafe";
+import { DishArt, FoodIcon } from "./CafeArt";
+import "./counter.css";
 import { shuffle } from "./LearningGames";
 import { playSfx } from "../../core/audio/sfx";
 
+type Item = BoardItem | Food;
 type Props = { toddler?: boolean; senior: boolean; idle: boolean; win: () => void };
 const targets = {
   apple: "Корзина для фруктов",
@@ -32,16 +36,6 @@ const categories = {
   ball: ["bear", "ball"],
   book: ["book"],
 } satisfies Record<Exclude<Goal, "plate">, Item[]>;
-const recipes = [
-  { intro: "cake_intro", items: ["base", "jam", "berry"] },
-  { intro: "salad_intro", items: ["apple", "pear", "grape"] },
-  { intro: "pizza_intro", items: ["base", "tomato", "cheese"] },
-] as const;
-
-function useSet<T>(sets: readonly T[]) {
-  return useState(() => sets[Math.floor(Math.random() * sets.length)])[0];
-}
-
 export function HarvestGame(props: Props) {
   const items: Item[] = props.toddler ? ["apple", "carrot", "pumpkin", "pear"]
     : ["apple", "pumpkin", "carrot", "pear", "carrot", "apple"];
@@ -53,13 +47,9 @@ export function TidyGame(props: Props) {
   return <Board {...props} goals={props.toddler ? ["ball", "car"] : ["ball", "book", "car"]} items={items} />;
 }
 export function KitchenGame(props: Props) {
-  const { intro, items: [a, b, c] } = useSet(recipes);
-  const { toddler, senior } = props;
-  useEffect(() => { if (!toddler) audio.speak(intro); }, [intro, toddler]);
-  const recipe: Item[] = toddler ? ["tomato", "cheese"] : [a, b, c];
-  const items: Item[] = toddler ? ["cheese", "mushroom", "tomato"]
-    : senior ? [c, a, "mushroom", b] : [b, "mushroom", a, c];
-  return <Board {...props} recipe={recipe} goals={["plate"]} items={items} />;
+  const [order] = useState(() => cafeDeck.peek(props.toddler ? 2 : props.senior ? 4 : 3));
+  useEffect(() => { cafeDeck.commit(order); }, [order]);
+  return <Board {...props} order={order} goals={["plate"]} items={order.options} />;
 }
 function Piece({
   id,
@@ -83,10 +73,10 @@ function Piece({
       ref={setNodeRef}
       {...attributes}
       {...listeners}
-      aria-label={names[item]}
+      aria-label={item in foodNames ? foodNames[item as Food] : names[item as BoardItem]}
       aria-pressed={selected}
       disabled={disabled}
-      className="piece"
+      className={item in foodNames ? "piece focus:outline-none focus-visible:outline-4" : "piece"}
       data-piece={id}
       onClick={choose}
       style={{
@@ -98,20 +88,20 @@ function Piece({
       }}
     >
       <span className={pulse ? "pulse" : ""}>
-        <ItemIcon id={item} />
+        {item in foodNames ? <FoodIcon id={item as Food}/> : <ItemIcon id={item as BoardItem}/>}
       </span>
     </button>
   );
 }
 function Target({
-  recipe,
+  order,
   goal,
   choose,
   contents,
   pulse,
 }: {
   goal: Goal;
-  recipe?: Item[];
+  order?: Order;
   choose: () => void;
   contents: Item[];
   pulse: boolean;
@@ -128,24 +118,21 @@ function Target({
     >
       <span className={pulse ? "pulse" : ""}>
         {goal === "plate" ? (
-          recipe?.includes("cheese") && (recipe.length === 2 || contents.length > 0)
-            ? <Pizza toppings={contents.filter(item => item !== "base")} />
-            : <Pie recipe={recipe} step={contents.length} />
+          order && <DishArt dish={order.dish} layers={contents as Food[]} complete={contents.length === order.recipe.length}/>
         ) : (
-          <Bin kind={goal} hints={categories[goal]} contents={contents} />
+          <Bin kind={goal} hints={categories[goal]} contents={contents as BoardItem[]} />
         )}
       </span>
     </button>
   );
 }
 function Board({
-  recipe,
+  order,
   items: initialItems,
   goals,
-  toddler,
   idle,
   win,
-}: Props & { items: Item[]; goals: Goal[]; recipe?: Item[] }) {
+}: Props & { items: Item[]; goals: Goal[]; order?: Order }) {
   const [items] = useState(() => shuffle(initialItems));
   const [done, setDone] = useState<number[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
@@ -155,13 +142,14 @@ function Board({
   const board = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
+  const recipe = order?.recipe;
   const cooking = !!recipe;
   const goalFor = (item: Item) => goals.find(goal =>
     goal === "plate" || categories[goal].some(kind => kind === item));
   const [help, setHelp] = useState(false);
   const next = items.findIndex(
     (item, i) =>
-      !done.includes(i) && (!cooking || item === recipe[done.length]),
+      !done.includes(i) && (!cooking || accepts(recipe, done.length, item as Food)),
   );
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -194,7 +182,7 @@ function Board({
       retry(id);
       return;
     }
-    if (toddler && cooking) return move(id, "plate");
+    if (cooking) return move(id, "plate");
     setSelected(id);
     playSfx("pickup");
   }
@@ -252,17 +240,19 @@ function Board({
         move(Number(active.id), String(over?.id))
       }
     >
-      <div className="board" ref={board}>
+      <div className={order ? "board cafe" : "board"} ref={board}>
         {cooking && (
           <div className="recipe">
             {recipe.map((item, i) => (
               <span
                 key={item}
+                aria-label={`Шаг ${i + 1}. ${foodNames[item]}`}
+                data-food={foodNames[item]}
                 className={
                   i === done.length ? "current" : i < done.length ? "made" : ""
                 }
               >
-                <ItemIcon id={item} />
+                <FoodIcon id={item} />
               </span>
             ))}
           </div>
@@ -287,7 +277,7 @@ function Board({
         <div className="destinations">
           {goals.map((goal) => (
             <Target
-              recipe={recipe}
+              order={order}
               key={goal}
               goal={goal}
               choose={() => selected !== null && move(selected, goal)}

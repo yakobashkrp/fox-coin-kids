@@ -9,6 +9,17 @@ export function registerRounds(senior: boolean) {
   }));
 }
 
+export function registerHint(paid: WalletCoins, selected: WalletCoins, price: number, exact: boolean) {
+  const { sum, difference } = checkCoins(paid, selected, price, exact);
+  const status = difference < 0 ? "short" : difference > 0 ? "over" : "exact";
+  const denominations = [1, 2, 5] as const;
+  const available = denominations.filter(value => selected[value]);
+  const remove = difference > 0
+    ? available.find(value => value >= difference) ?? available.at(-1)
+    : undefined;
+  return { status, target: sum - difference, remove };
+}
+
 export function cashierRounds(variant: number) {
   return [5, 7, 10].map((amount, i) => ({
     paid: changeFor(amount),

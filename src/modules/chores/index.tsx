@@ -12,7 +12,8 @@ import { CashierGame, CoinExchangeGame, BestDealGame, RegisterGame } from "./Fin
 import { LettersGame, LetterBlocks } from "./LettersGame";
 import { Register, Scales } from "./FinanceArt";
 import { HarvestGame, TidyGame, KitchenGame } from "./Games";
-import { Bin, Pie, Pizza } from "./Art";
+import { DishArt } from "./CafeArt";
+import { Bin } from "./Art";
 import { Fir } from "../../components/ui/Fir";
 import { TreeGame } from "./TreeGame";
 import { ToddlerGame } from "./ToddlerGames";
@@ -39,9 +40,9 @@ const games = {
     image: <Bin kind="ball" contents={["ball", "bear"]} />,
   },
   kitchen: {
-    label: "Помоги на кухне",
+    label: "Кафе",
     Game: KitchenGame,
-    image: <Pie step={3} />,
+    image: <DishArt dish="burger" layers={["patty","cheese","lettuce","tomato"]} complete />,
   },
   tree: { label: "Наряди ёлку", Game: TreeGame, image: <Fir decorations={["red", "blue", "lights", "bow", "star"]} /> },
   cashier: { label: "Я — кассир!", Game: CashierGame, image: <Register /> },
@@ -161,7 +162,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
                 key={key}
                 className={`tile focus:outline-none ${idle && key === available[0] ? "pulse" : ""}`}
                 whileTap={{ scale: 0.95 }}
-                aria-label={toddler && key === "kitchen" ? "Пицца" : games[key].label}
+                aria-label={games[key].label}
                 onClick={() => {
                   select(key);
                   playSfx("tap");
@@ -169,7 +170,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
                   if (key === "clean" || key === "animals" || key === "logic") return;
                   if (key === "colors" || key === "counting" || key === "shapes") return;
                   if (toddler) {
-                    if (key === "harvest" || key === "tidy" || key === "kitchen" || key === "tree" || key === "memory")
+                    if (key === "harvest" || key === "tidy" || key === "tree" || key === "memory")
                       audio.speak(`toddler_${key}`);
                     return;
                   }
@@ -181,9 +182,7 @@ export function Workshop({ home, idle }: { home: () => void; idle: boolean }) {
                     audio.speak(isAdvanced(key) ? `chore_start_${key}` : `${key}_intro`);
                 }}
               >
-                {toddler && key === "kitchen"
-                  ? <Pizza toppings={["tomato", "cheese", "mushroom"]} />
-                  : games[key].image}
+                {games[key].image}
                 {senior && isAdvanced(key) && (
                   <>
                     <svg

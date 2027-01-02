@@ -33,7 +33,7 @@ it("три вкладки переключают набор игр", () => {
   expect(screen.queryByLabelText("Весы")).toBeNull();
   tap("Учимся");
   expect(screen.getByRole("tab", { name: "Учимся", selected: true })).toBeTruthy();
-  expect(screen.queryByLabelText("Пицца")).toBeNull();
+  expect(screen.queryByLabelText("Кафе")).toBeNull();
   expect(screen.getByLabelText("Весы")).toBeTruthy();
 });
 
@@ -56,16 +56,19 @@ it.each([
   expect(child().stats.choresCompleted).toBe(1);
 });
 
-it("пицца — гриб и сыр до помидора не засчитываются", () => {
-  tap("Пицца");
-  tap("Гриб");
-  tap("Сыр");
+it("Кафе — два шага, лишний ингредиент не засчитывается", () => {
+  tap("Кафе");
+  const steps = [...document.querySelectorAll(".recipe span")].map(el => el.getAttribute("data-food")!);
+  expect(steps).toHaveLength(2);
+  const extra = [...document.querySelectorAll(".piece")].find(el => !steps.includes(el.getAttribute("aria-label")!))!;
+  fireEvent.click(extra);
+  tap(steps[1]);
   wait();
   expect(document.querySelectorAll(".recipe .made")).toHaveLength(0);
-  tap("Помидор");
+  tap(steps[0]);
   wait();
-  tap("Сыр");
-  tap("Сыр");
+  tap(steps[1]);
+  tap(steps[1]);
   wait();
   expect(child().stats.choresCompleted).toBe(1);
 });
