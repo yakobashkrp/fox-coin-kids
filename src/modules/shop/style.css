@@ -32,14 +32,6 @@
 }
 .shop .home {
   flex: none;
-  transition: scale 0.2s;
-}
-.shop .home:active {
-  scale: 0.94;
-}
-.shop .shop-back {
-  background: #509bda;
-  box-shadow: 0 5px #3373a1;
 }
 .shop-wallet {
   margin-left: auto;

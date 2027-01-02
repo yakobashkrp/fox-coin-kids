@@ -3,6 +3,7 @@ import { Mascot } from "../../components/mascot/Mascot";
 import { ParentalGate } from "../../components/parent/ParentalGate";
 import { ParentPanel } from "../../components/parent/ParentPanel";
 import { PicturePad } from "../../components/ui/PicturePad";
+import { Icon } from "../../components/ui/Icon";
 import { useGame } from "../../core/store";
 import { useSessionClock } from "../../core/store/session";
 import "./players.css";
@@ -55,7 +56,12 @@ export function PlayerPicker({ initial, done }: { initial: number | null; done: 
     aria-label="Кто сейчас играет?">
     {child && selected !== null ? <>
       <button className="player-back focus:outline-none" aria-label="Назад к профилям"
-        onClick={() => choose(null)}>↩</button>
+        onClick={() => choose(null)}>
+        <svg viewBox="0 0 80 80" aria-hidden>
+          <path d="M36 17 13 40 36 63M16 40H65" stroke="var(--ui-milk)"
+            fill="none" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
       <div className="player-avatar" aria-label={child.name}>{child.avatarId}</div>
       {child.lockMode === "picture"
         ? <PictureEntry enter={pin => enter(selected, pin)} />
@@ -69,7 +75,7 @@ export function PlayerPicker({ initial, done }: { initial: number | null; done: 
             onClick={() => { if (!enter(index)) choose(index); }}>
             <Mascot avatarId={profile.avatarId} mood="happy" equipped={profile.equipped} />
             <strong>{profile.name}</strong>
-            {profile.lockMode !== "none" && <span aria-label="Защищён">🔒</span>}
+            {profile.lockMode !== "none" && <span aria-label="Защищён"><Icon id="lock" /></span>}
           </button>)}
       </section>
       {parents && <ParentPanel countdown={countdown} close={() => openParents(false)} />}

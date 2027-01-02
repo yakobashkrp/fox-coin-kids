@@ -198,16 +198,13 @@
 .workshop-tabs button {
   width: clamp(72px, 15vmin, 134px);
   height: clamp(68px, 10vmin, 80px);
-  padding: 4px;
-  border: 4px solid white;
-  border-radius: 24px;
-  background: #fff6d5;
-  box-shadow: 0 5px #cb8648;
+  padding: 3px;
 }
 .workshop-tabs button[aria-selected="true"] {
-  background: #95efce;
-  border-color: #138e81;
-  box-shadow: 0 5px #086f6a;
+  --face: var(--ui-mint);
+  --rim: #126f65;
+  border-color: #eaffee;
+  --ui-button-shadow: 0 0 0 3px var(--rim), 0 8px 12px #16634b40;
 }
 .choices { min-height: 0; container-type: size; }
 .choices .cards {

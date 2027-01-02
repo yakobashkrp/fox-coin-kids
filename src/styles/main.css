@@ -1,5 +1,19 @@
 @import "tailwindcss";
 @source not "../../android";
+:root {
+  --ui-ink: #713e27;
+  --ui-milk: #fffdf3;
+  --ui-cream: #ffedc5;
+  --ui-gold: #ffca43;
+  --ui-mint: #35ba9f;
+  --ui-sky: #53bde4;
+  --ui-leaf: #87c94d;
+  --ui-lilac: #b38cea;
+  --ui-radius: 24px;
+  --ui-card-shadow: 0 3px 0 #af683b40, 0 9px 18px #80401926;
+  --ui-button-shadow: 0 7px 10px #74381433;
+  --ui-gloss: linear-gradient(170deg, #ffffff80, #ffffff24 41%, transparent 42%);
+}
 html, body {
   height: 100%;
   overflow: hidden;
@@ -8,7 +22,7 @@ html, body {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-  background: #ffedc5;
+  background: var(--ui-cream);
 }
 body {
   height: 100dvh;
@@ -29,7 +43,7 @@ main {
     radial-gradient(ellipse at top, #fff3ceaa, transparent 80%),
     radial-gradient(#f5ba76 2px, transparent 3px) 0 0/32px 32px,
     #ffdb9f;
-  color: #72371d;
+  color: var(--ui-ink);
 }
 /* Цель касания остаётся кнопкой, даже когда картинка внутри движется. */
 button > *, main::before, .rug, .pill, .subtitle {
@@ -66,19 +80,53 @@ button {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-:is(.shop, .piggy, .album, .room, .workshop, .dilemma) button {
-  @apply focus:outline-none focus-visible:outline-solid focus-visible:outline-4 focus-visible:outline-sky-800 focus-visible:outline-offset-4;
+:is(.shop, .piggy, .album, .room, .workshop, .dilemma, .players) button {
+  @apply focus:outline-none focus-visible:outline-solid focus-visible:outline-4 focus-visible:outline-offset-4;
+}
+button:focus-visible {
+  outline-color: var(--ui-ink);
 }
 .subtitle {
   bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(8px, 1.5dvh, 16px));
 }
-.home {
+/* Отдельный translate сохраняет масштаб подсказки Framer Motion. */
+:where(.home, .player-back, .hud-button, .room nav .tile, .workshop-tabs button,
+       .picture-entry button, .player-cards button) {
+  --face: var(--ui-cream);
+  --rim: #bb7847;
+  --depth: 5px;
+  --press: 0px;
+  border: 4px solid var(--ui-milk);
+  border-radius: var(--ui-radius);
+  background: var(--ui-gloss), linear-gradient(#ffffff47, transparent), var(--face);
+  box-shadow:
+    inset 0 2px 0 #ffffff9e, inset 0 -3px 0 #72341912,
+    0 0 0 1px #713e273d,
+    0 calc(var(--depth) - var(--press)) 0 var(--rim),
+    var(--ui-button-shadow);
+  translate: 0 var(--press);
+  transition: translate 90ms ease-out, box-shadow 90ms ease-out;
+}
+:where(.home, .player-back, .hud-button, .room nav .tile, .workshop-tabs button,
+       .picture-entry button, .player-cards button):enabled:active {
+  --press: calc(var(--depth) - 1px);
+  --ui-button-shadow: 0 2px 4px #74381424;
+}
+.home, .player-back {
   width: 72px;
   height: 72px;
-  background: #129f94;
-  border: 5px solid #fffbe1;
+  --face: #139f92;
+  --rim: #116961;
   border-radius: 50%;
-  box-shadow: 0 5px #087873;
+}
+.shop-back, .player-back {
+  --face: #419ed5;
+  --rim: #316894;
+}
+:is(.home, .player-back, .workshop-tabs button, .hud-button) > svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 1px #66311440);
 }
 .pulse {
   animation: hint 1.45s infinite ease-in-out;
@@ -91,9 +139,12 @@ button {
 .pill {
   display: flex;
   align-items: center;
-  background: #fff9df;
-  border: 4px solid white;
-  box-shadow: 0 5px #ad582f40;
+  background: linear-gradient(var(--ui-milk), var(--ui-cream));
+  border: 3px solid var(--ui-milk);
+  box-shadow: inset 0 0 0 1px #bd743538, var(--ui-card-shadow);
+  color: var(--ui-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   border-radius: 99px;
   height: clamp(48px, 9vmin, 86px);
   padding: 0 1.6vmin;
@@ -102,6 +153,11 @@ button {
 }
 .pill div {
   width: clamp(30px, 6vmin, 60px);
+  flex: none;
+  aspect-ratio: 1;
+}
+.pill:has(> div:only-child) {
+  background: linear-gradient(var(--ui-milk), color-mix(in srgb, var(--ui-gold) 48%, white));
 }
 .tim {
   height: 56%;
@@ -115,6 +171,8 @@ nav {
 .tile {
   width: clamp(76px, min(23vw, 20dvh), 170px);
   aspect-ratio: 1;
+}
+.tile:where(:not(nav *)) {
   border: clamp(4px, 0.8vmin, 9px) solid #fffae5;
   border-radius: 30%;
   padding: 1vmin;
@@ -124,15 +182,15 @@ nav {
     0 1.6vmin 1vmin #88361355,
     inset 0 -1vmin #0001;
 }
-.tile:nth-child(2) {
+.tile:where(:not(nav *)):nth-child(2) {
   background: linear-gradient(#91ebff, #36b2eb);
 }
-.tile:last-child {
+.tile:where(:not(nav *)):last-child {
   background: linear-gradient(#e7caff, #ae79ec);
 }
 /* Одна тень на всю иконку. Вложенные SVG в корзине зависают в Chromium при повторной фильтрации. */
 .tile > svg {
-  filter: drop-shadow(0 4px 0 #0002);
+  filter: drop-shadow(0 3px 1px #713e273d);
 }
 .overlay {
   position: absolute;

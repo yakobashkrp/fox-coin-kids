@@ -130,11 +130,8 @@ export function Shop({ home, idle }: { home: () => void; idle: boolean }) {
           aria-label={`Сытость ${child.satiety} из 3`}
         >
           {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className={n > child.satiety ? "opacity-25 grayscale" : ""}
-            >
-              <Icon id="apple" />
+            <div key={n}>
+              <Icon id={n > child.satiety ? "emptyApple" : "apple"} />
             </div>
           ))}
         </div>
