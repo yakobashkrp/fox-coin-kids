@@ -62,7 +62,9 @@ export function PlayerPicker({ initial, done }: { initial: number | null; done: 
             fill="none" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <div className="player-avatar" aria-label={child.name}>{child.avatarId}</div>
+      <div className="player-avatar size-[1.15em]" aria-label={child.name}>
+        <Mascot avatarId={child.avatarId} equipped={child.equipped} mood="neutral" />
+      </div>
       {child.lockMode === "picture"
         ? <PictureEntry enter={pin => enter(selected, pin)} />
         : <ParentalGate entry unlock={() => enter(selected, "parent")} />}

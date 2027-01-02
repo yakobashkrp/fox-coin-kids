@@ -15,37 +15,45 @@ export function Star() {
 }
 
 const pictures = {
-  wear_cap: <>
-    <path fill="#3185db" d="M9 72Q9 19 53 19T99 72Z"/>
-    <path fill="#68cfff" d="M19 64Q22 24 53 22Q37 32 39 64Z"/>
-    <path fill="#224999" d="M9 66H97Q132 87 103 88L53 77H9Z"/>
-    <circle cx="55" cy="18" r="6" fill="#ff6654"/>
-    <path fill="#ffe463" d="M69 32l5 9 11 2-8 8 2 10-10-5-10 5 2-10-8-8 11-2Z"/>
-  </>,
-  wear_glasses: <g stroke="#493593" strokeWidth="6">
+  wear_cap: <g stroke="#633e42" strokeWidth="4">
+    <path fill="#438ed1" d="M9 69Q9 19 54 19T100 69Z"/>
+    <path fill="#73cced" stroke="none" d="M14 61Q18 23 54 22Q36 32 39 61Z"/>
+    <path fill="none" stroke="#dcf7ff" d="M23 45Q28 33 37 31"/>
+    <path fill="#295184" d="M9 64Q54 58 99 64Q133 89 101 86Q51 72 9 76Z"/>
+    <path fill="none" stroke="#84d6f5" strokeWidth="3" d="M15 68Q60 62 96 68L109 77"/>
+    <ellipse cx="54" cy="18" rx="8" ry="5" fill="#ff7961"/>
+    <path fill="#ffdd62" strokeWidth="2" d="M69 30l5 9 11 2-8 8 2 10-10-5-10 5 2-10-8-8 11-2Z"/>
+  </g>,
+  wear_glasses: <g stroke="#583649" strokeWidth="6">
     <path d="M49 54Q60 45 71 54M5 48H12M108 48H115" fill="none"/>
     {[30,90].map(x => <g key={x}>
-      <circle cx={x} cy="55" r="20" fill="#7ceaff" fillOpacity=".23"/>
-      <path d={`M${x-13} 51q2-7 9-9`} stroke="white" strokeWidth="4"/>
+      <circle cx={x} cy="55" r="20" fill="#87eaff" fillOpacity=".13"/>
+      <path d={`M${x-19} 55a19 19 0 0 1 36-9`} fill="none" stroke="#bc86c6" strokeWidth="2.5"/>
+      <path d={`M${x-14} 51q2-7 9-10`} stroke="white" fill="none" strokeWidth="3"/>
     </g>)}
   </g>,
-  wear_bow: <>
-    <path fill="#ce295e" d="M47 58L23 96 45 90 51 102 60 65 73 102 80 89 98 95 71 54Z"/>
-    <path fill="#ff5286" d="M60 48Q4 -9 7 44T60 60Q115 99 113 44T60 48"/>
-    <path fill="#e32c67" d="M60 56L22 42 30 61ZM60 56L98 42 90 61Z"/>
-    <circle cx="60" cy="52" r="15" fill="#ffcb35"/>
-  </>,
-  wear_scarf: <>
-    <path fill="#b32a51" d="M76 42L114 86 85 103 58 54"/>
-    <path fill="#ff4852" d="M8 18Q60 44 112 18L110 57Q60 85 10 57Z"/>
-    <path fill="none" stroke="#ffde82" strokeWidth="8" d="M11 40Q60 66 109 40M82 88L102 76"/>
-  </>,
-  wear_crown: <>
-    <path fill="#ffcc28" stroke="#ed8719" strokeWidth="5" d="M20 89L8 32 39 54 60 14 81 54 112 32 100 89Z"/>
-    <path stroke="#fff597" strokeWidth="6" d="M25 79H95"/>
-    <path fill="#fb4966" d="M60 43L71 57 60 71 49 57Z"/>
-    <g fill="#ffa424"><circle cx="8" cy="31" r="7"/><circle cx="112" cy="31" r="7"/><circle cx="60" cy="14" r="8"/></g>
-  </>,
+  wear_bow: <g stroke="#853342" strokeWidth="4">
+    <path fill="#d94260" d="M47 58L23 96 45 90 51 102 60 65 73 102 80 89 98 95 71 54Z"/>
+    <path fill="#ff6681" d="M60 48Q4 -9 7 44T60 60Q115 99 113 44T60 48"/>
+    <path fill="#cf3558" stroke="none" d="M60 56L22 42 30 61ZM60 56L98 42 90 61Z"/>
+    <path stroke="#ffbfbb" fill="none" strokeWidth="6" d="M16 38Q15 19 34 32M86 32Q105 19 104 38"/>
+    <circle cx="60" cy="52" r="15" fill="#ffba35"/>
+    <circle cx="56" cy="47" r="5" fill="#fff5a9" stroke="none"/>
+  </g>,
+  wear_scarf: <g stroke="#89373a" strokeWidth="4">
+    <path fill="#c93b48" d="M76 37L114 86 85 103 58 54Z"/>
+    <path fill="#fb5955" d="M8 18Q60 44 112 18L110 57Q60 85 10 57Z"/>
+    <path fill="none" stroke="#ffdf87" strokeWidth="7" d="M11 45Q60 71 109 45M82 88L102 76"/>
+    <path fill="none" stroke="#ffafa0" d="M15 30Q53 49 103 31"/>
+  </g>,
+  wear_crown: <g stroke="#9b5325" strokeWidth="4">
+    <path fill="#ffbf2e" d="M20 86L8 32 39 54 60 14 81 54 112 32 100 86Q60 98 20 86Z"/>
+    <path fill="#ffec82" stroke="none" d="M16 42L38 58 27 76ZM44 57L60 27 55 54ZM86 57L105 42 94 72Z"/>
+    <path stroke="#fff597" fill="none" strokeWidth="6" d="M25 77Q60 86 95 77"/>
+    <path fill="#ef4862" d="M60 43L71 57 60 71 49 57Z"/>
+    <circle cx="58" cy="54" r="3" stroke="none" fill="white"/>
+    <g fill="#ffdc55"><circle cx="10" cy="31" r="7"/><circle cx="110" cy="31" r="7"/><circle cx="60" cy="14" r="8"/></g>
+  </g>,
   decor_rug: <>
     <ellipse cx="60" cy="55" rx="57" ry="36" fill="#9d58c9"/>
     <ellipse cx="60" cy="55" rx="47" ry="26" fill="#f799ca" stroke="#ffed96" strokeWidth="5"/>

@@ -268,7 +268,9 @@ function GameScreen({ changePlayer }: { changePlayer: () => void }) {
           {total(child.wallet)}
         </div>
         {multiple && <button className="hud-button change-player focus:outline-none"
-          aria-label="Сменить игрока" onClick={changePlayer}>{child.avatarId}</button>}
+          aria-label="Сменить игрока" onClick={changePlayer}>
+          <Mascot avatarId={child.avatarId} equipped={child.equipped} mood="neutral" />
+        </button>}
         <button ref={albumButton} className="hud-button focus:outline-none" aria-label="Альбом" aria-haspopup="dialog" onClick={() => {
           showAlbum(true);
           playSfx("tap");

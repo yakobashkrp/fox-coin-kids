@@ -1,0 +1,33 @@
+@media (prefers-reduced-motion: no-preference) {
+  .pet-breath {
+    transform-origin: 159px 252px;
+    animation: pet-breathe 3.8s ease-in-out infinite;
+  }
+  [data-mood="sleeping"] .pet-breath { animation-duration: 5.2s; }
+  .pet-eyes {
+    transform-origin: 0 0;
+    animation: pet-blink 7.6s ease-in-out infinite;
+  }
+  [data-mood]:not([data-mood="sleeping"]) .pet-ear {
+    transform-origin: 77px 80px;
+    animation: pet-twitch 6.8s ease-in-out infinite;
+  }
+  .change-player [data-avatar] *, .player-avatar [data-avatar] * {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-avatar] .belly-rub { animation: none; }
+}
+@keyframes pet-breathe {
+  50% { transform: scale(1.006, .988); }
+}
+@keyframes pet-blink {
+  0%, 38%, 41%, 94%, 97%, 100% { transform: scaleY(1); }
+  39.5%, 95.5% { transform: scaleY(.07); }
+}
+@keyframes pet-twitch {
+  0%, 67%, 76%, 100% { transform: rotate(0); }
+  70% { transform: rotate(-3deg); }
+  73% { transform: rotate(1deg); }
+}
