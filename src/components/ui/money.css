@@ -54,8 +54,14 @@
   outline: none;
 }
 :is(.money, .withdraw):focus-visible {
-  outline: 4px solid #64326e;
+  outline: 4px solid var(--ui-ink);
   outline-offset: 3px;
+}
+.money:enabled:active > span {
+  transform: scale(.94);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .money > span { transition: transform 90ms ease-out; }
 }
 .money:active {
   cursor: grabbing;

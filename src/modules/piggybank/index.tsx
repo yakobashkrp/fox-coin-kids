@@ -165,16 +165,17 @@ export default function PiggyBank({ home, idle, earn }: Props) {
       .getBoundingClientRect();
     const row = tray.current!.getBoundingClientRect();
     const middle = jar.left + jar.width / 2;
-    const mouth = jar.top + jar.height * 0.09;
-    const bottom = jar.top + jar.height * 0.8;
+    // Центр прорези в координатах SVG хрюшки.
+    const mouth = jar.top + jar.height * (30.5 / 248);
     const radius =
       (tray.current!.querySelector(".money")?.clientWidth ?? 64) / 2;
+    const above = Math.max(radius, mouth - jar.height * .18);
     const x = deposit
       ? [start.left + radius, middle, middle]
       : [middle, middle, row.left + row.width / 2];
     const y = deposit
-      ? [start.top + radius, mouth, bottom]
-      : [bottom, mouth, row.top + row.height / 2];
+      ? [start.top + radius, above, mouth]
+      : [mouth, above, row.top + row.height / 2];
     useGame.getState().move(changeFor(value), deposit ? "deposit" : "withdraw");
     // Баланс меняется сразу, а монету в месте назначения показываем после полёта.
     setFlight({
@@ -367,9 +368,14 @@ export default function PiggyBank({ home, idle, earn }: Props) {
                 />
               </svg>
             </button>
-            <div className="jar-group">
+            <div className="jar-group" data-moving={!!flight}>
               <Jar bank={flight?.bank ?? piggyBank} />
               <div className="saving-scale">
+                {price && (
+                  <span className="saving-track" aria-hidden>
+                    <span style={{ transform: `scaleX(${Math.min(saved / price, 1)})` }} />
+                  </span>
+                )}
                 <strong aria-label="В копилке">
                   {saved}
                   {price && " / " + price}
@@ -441,8 +447,12 @@ export default function PiggyBank({ home, idle, earn }: Props) {
             <motion.div
               className="bank-flight"
               initial={{ x: flight.x[0], y: flight.y[0] }}
-              animate={{ x: flight.x, y: flight.y, scale: [1, 0.82, 0.55] }}
-              transition={{ duration: 0.5, times: [0, 0.6, 1] }}
+              animate={{
+                x: flight.x, y: flight.y,
+                scale: flight.bank ? [1, .78, .22] : [.22, .78, 1],
+                opacity: flight.bank ? [1, 1, 0] : [0, 1, 1],
+              }}
+              transition={{ duration: 0.5, times: [0, flight.bank ? .6 : .4, 1] }}
             >
               <Coin value={flight.value} />
             </motion.div>

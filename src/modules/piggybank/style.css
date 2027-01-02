@@ -5,8 +5,8 @@
   background:
     radial-gradient(ellipse at 50% 40%, #fffbdc, transparent 62%),
     radial-gradient(#fff9 2px, transparent 3px) 0 0 / 5vmin 5vmin,
-    linear-gradient(#bda1f5, #f9d9fc 64%, #ffeac4);
-  color: #593875;
+    linear-gradient(#ffcb9c, #ffe8c8 64%, #fff0c8);
+  color: var(--ui-ink);
   font-family: "Trebuchet MS", Arial, sans-serif;
 }
 .piggy::before {
@@ -76,8 +76,8 @@
   border: var(--rim) solid #fffefa;
   border-radius: 22%;
   box-shadow:
-    0 1vmin #9864b7,
-    0 2vmin 2vmin #6a3c743a,
+    0 1vmin #c88755,
+    0 2vmin 2vmin #77392033,
     inset 0 0.75vmin #ffffff44;
 }
 .dream-card {
@@ -157,32 +157,50 @@
   padding: 0.5vmin;
 }
 .jar-group {
-  height: 100%;
+  container-type: size;
   width: 100%;
+  height: 100%;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 1vmin;
 }
 .glass-jar {
-  height: min(100%, 47vw);
-  aspect-ratio: 220/268;
-  max-width: 71%;
-  transition: filter 0.2s;
+  width: min(96%, calc((100cqh - 12vmin - 16px) * 320 / 248));
+  aspect-ratio: 320/248;
+  transition: filter .2s;
 }
 .glass-jar[data-over="true"] {
   filter: drop-shadow(0 0 12px #fff);
 }
 .saving-scale {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  height: min(89%, 41vw);
-  gap: 4vmin;
   justify-content: center;
+  gap: 2vmin;
+  width: 90%;
 }
 .saving-scale strong {
   font-size: clamp(24px, 4.5vmin, 50px);
+  background: linear-gradient(var(--ui-milk), var(--ui-cream));
+  box-shadow: inset 0 2px white, 0 4px #c78446, var(--ui-button-shadow);
+}
+.saving-track {
+  flex: 1;
+  max-width: 22vmin;
+  height: clamp(22px, 4vmin, 38px);
+  background: #e9b377;
+  border: 4px solid var(--ui-milk);
+  border-radius: 99px;
+  box-shadow: inset 0 3px 4px #713e2733, 0 3px #be7749;
+}
+.saving-track span {
+  display: block;
+  height: 100%;
+  background: var(--ui-gloss), linear-gradient(#a6e06a, #34ae7a);
+  transform-origin: left;
+  border-radius: inherit;
 }
 .dream-model, .dream-preview {
   position: absolute;
@@ -250,7 +268,7 @@
   width: clamp(72px, 17vmin, 150px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: linear-gradient(#acf569, #3bbe76);
+  background: var(--ui-gloss), linear-gradient(#acf569, #3bbe76);
   border: var(--rim) solid white;
   box-shadow: 0 0.9vmin #208d6e;
   position: relative;
@@ -261,8 +279,8 @@
 }
 .bank-actions .withdraw {
   width: clamp(68px, 13vmin, 106px);
-  background: #549fe4;
-  box-shadow: 0 0.8vmin #3062ad;
+  background: var(--ui-gloss), linear-gradient(#63ced4, #289caa);
+  box-shadow: inset 0 -4px #26657133, 0 0.8vmin #206a75, var(--ui-button-shadow);
 }
 .withdraw svg:first-child {
   width: 66%;
@@ -293,12 +311,12 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  background: linear-gradient(#51b6c3, #8aeee0);
-  border: 1.4vmin solid #248eac;
+  background: linear-gradient(#72bfb8, #b5ebd4);
+  border: 1.4vmin solid #3f9588;
   border-radius: 6vmin;
   box-shadow:
     inset 0 0.9vmin 1vmin #21447655,
-    0 0.9vmin #226586;
+    0 0.9vmin #296960;
 }
 .bank-flight {
   position: fixed;
@@ -328,7 +346,8 @@
   border-radius: 25%;
 }
 @media (orientation: landscape) and (max-height: 440px) {
-  .swap-dream { width: 35dvh; margin-top: 15dvh; }
+  .swap-dream { width: 33dvh; margin-top: 18dvh; }
+  .bank-actions { margin-top: 18dvh; }
 }
 @media (max-width: 650px), (orientation: portrait) {
   .dream-guide {
@@ -369,13 +388,6 @@
     grid-column: 1/-1;
     height: 95%;
   }
-  .glass-jar {
-    height: min(100%, 78vw);
-  }
-  .saving-scale {
-    height: min(87%, 65vw);
-    gap: 7vmin;
-  }
   .swap-dream {
     width: min(31vw, 16dvh);
     margin: 0;
@@ -395,4 +407,34 @@
   .piggy {
     --tray-height: calc(var(--counter-coin) * 2 + 56px);
   }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jar-group[data-moving="true"] .pig-body {
+    transform-origin: 50% 90%;
+    animation: pig-rock .5s ease-in-out;
+  }
+  .bank-flight::after {
+    content: "";
+    position: absolute;
+    inset: -6% -3% auto auto;
+    width: 40%;
+    aspect-ratio: 1;
+    background: #fffce5;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation: coin-glint .5s ease-in-out;
+  }
+  .bank-actions button { transition: scale 90ms ease-out; }
+  .saving-track span { transition: transform .4s ease-out; }
+}
+@keyframes pig-rock {
+  30% { transform: rotate(-2.5deg); }
+  70% { transform: rotate(2deg); }
+}
+@keyframes coin-glint {
+  0%, 100% { opacity: 0; transform: scale(.2); }
+  50% { opacity: 1; transform: scale(1.2) rotate(45deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bank-flight { display: none; }
+  .piggy :is(.glint, .dream-preview, .claim:enabled, .pulse) { animation: none; }
 }
