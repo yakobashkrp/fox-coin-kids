@@ -1,0 +1,29 @@
+.workshop[data-game="logic"] .lesson.discovery .lesson-progress + .lesson-row {
+  --side: min(21cqw, 52cqh, 224px);
+  display: grid;
+  grid-template-columns: repeat(4, var(--side));
+  gap: 20px;
+}
+.workshop[data-game="logic"] .lesson.discovery .lesson-progress + .lesson-row:has(:nth-child(6)) {
+  --side: min(29cqw, calc(50cqh - 38px), 208px);
+  grid-template-columns: repeat(3, var(--side));
+}
+.workshop[data-game="logic"] .lesson.discovery .lesson-progress + .lesson-row button {
+  width: var(--side);
+  height: var(--side);
+  border: 3px solid #884a2b;
+  background: linear-gradient(#fffef2, #ffe7b4);
+  box-shadow: inset 0 4px #ffffff91, 0 5px #a55a32, 0 9px 10px #87421929;
+  -webkit-tap-highlight-color: transparent;
+}
+.workshop[data-game="logic"] .lesson.discovery .lesson-progress + .lesson-row button[data-solved="true"] {
+  background: #bcf4a6;
+}
+.workshop[data-game="logic"] .lesson button:focus { outline: none; }
+.workshop[data-game="logic"] .lesson button:focus-visible { outline: 4px solid #753b22; outline-offset: 3px; }
+@media (orientation: portrait) {
+  .workshop[data-game="logic"] .lesson.discovery .lesson-progress + .lesson-row:is(:has(:nth-child(6)), :has(:nth-child(4))) {
+    --side: min(41cqw, calc(33cqh - 34px), 208px);
+    grid-template-columns: repeat(2, var(--side));
+  }
+}

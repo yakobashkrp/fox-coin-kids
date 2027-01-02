@@ -12,7 +12,7 @@ import {
 } from "@dnd-kit/core";
 import { useRef, useState, useEffect } from "react";
 import { ItemIcon, Bin, names, type Item as BoardItem } from "./Art";
-import { accepts, cafeDeck, foodNames, type Food, type Order } from "./cafe";
+import { accepts, cafeDeck, shiftLength, type Dish, foodNames, type Food, type Order } from "./cafe";
 import { DishArt, FoodIcon } from "./CafeArt";
 import "./counter.css";
 import { shuffle } from "./LearningGames";
@@ -47,9 +47,18 @@ export function TidyGame(props: Props) {
   return <Board {...props} goals={props.toddler ? ["ball", "car"] : ["ball", "book", "car"]} items={items} />;
 }
 export function KitchenGame(props: Props) {
-  const [order] = useState(() => cafeDeck.peek(props.toddler ? 2 : props.senior ? 4 : 3));
+  const count = shiftLength(props);
+  const [served, setServed] = useState<Dish[]>([]);
+  const [order, setOrder] = useState(() => cafeDeck.peek(count + 1));
   useEffect(() => { cafeDeck.commit(order); }, [order]);
-  return <Board {...props} order={order} goals={["plate"]} items={order.options} />;
+  function serve() {
+    const dishes = [...served, order.dish];
+    if (dishes.length === count) return props.win();
+    setServed(dishes);
+    setOrder(cafeDeck.peek(count + 1, dishes));
+  }
+  return <Board key={served.length} {...props} win={serve} order={order}
+    shift={{ count, index: served.length }} goals={["plate"]} items={order.options} />;
 }
 function Piece({
   id,
@@ -127,12 +136,13 @@ function Target({
   );
 }
 function Board({
+  shift,
   order,
   items: initialItems,
   goals,
   idle,
   win,
-}: Props & { items: Item[]; goals: Goal[]; order?: Order }) {
+}: Props & { items: Item[]; goals: Goal[]; order?: Order; shift?: { count: number; index: number } }) {
   const [items] = useState(() => shuffle(initialItems));
   const [done, setDone] = useState<number[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
@@ -221,7 +231,8 @@ function Board({
       setSelected(null);
       setDone([...done, id]);
       if (done.length + 1 === (recipe?.length ?? items.length)) {
-        win();
+        if (shift && shift.index + 1 < shift.count) timer.current = window.setTimeout(win, 800);
+        else win();
         return;
       }
       lock.current = false;
@@ -243,6 +254,15 @@ function Board({
       <div className={order ? "board cafe" : "board"} ref={board}>
         {cooking && (
           <div className="recipe">
+            {shift && shift.count > 1 && <div className="shift-stars"
+              aria-label={`Заказ ${shift.index + 1} из ${shift.count}`}>
+              {Array.from({ length: shift.count }, (_, i) =>
+                <svg key={i} viewBox="0 0 32 32" aria-hidden
+                  fill={i < shift.index + Number(done.length === recipe.length) ? "#ffc32b" : "#fff8db"}>
+                  <path stroke="#874423" strokeWidth="2" strokeLinejoin="round"
+                    d="M16 2 20 11 30 12 23 19 25 29 16 24 7 29 9 19 2 12 12 11Z"/>
+                </svg>)}
+            </div>}
             {recipe.map((item, i) => (
               <span
                 key={item}

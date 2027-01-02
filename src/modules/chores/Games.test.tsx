@@ -80,19 +80,28 @@ it("junior выбирает, меняет и снимает выбор с тре
 it.each([false, true])("Кафе senior=%s — подсказка, один тап и одна награда", senior => {
   const win = vi.fn();
   render(<KitchenGame senior={senior} idle={false} win={win} />);
-  const steps = [...document.querySelectorAll(".recipe span")].map(el => el.getAttribute("data-food")!);
+  const recipe = () => [...document.querySelectorAll(".recipe span")].map(el => el.getAttribute("data-food")!);
+  const steps = recipe();
   expect(steps).toHaveLength(senior ? 4 : 3);
   tap(steps[1]);
   expect(playSfx).toHaveBeenLastCalledWith("wrong");
   expect(animate.mock.contexts).toContain(document.querySelector(".recipe .current"));
   expect(document.querySelector(".made")).toBeNull();
   vi.mocked(Math.random).mockReturnValue(.9);
-  for (const name of steps) {
-    tap(name);
-    tap(name);
-    waitForFlight();
+  const count = senior ? 3 : 2;
+  for (let dish = 1; dish <= count; dish++) {
+    for (const name of recipe()) {
+      tap(name);
+      tap(name);
+      waitForFlight();
+    }
+    expect(document.querySelectorAll(".made")).toHaveLength(steps.length);
+    if (dish < count) {
+      expect(win).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(700));
+      expect(document.querySelector(".made")).toBeNull();
+    }
   }
-  expect(document.querySelectorAll(".made")).toHaveLength(steps.length);
   expect(win).toHaveBeenCalledOnce();
 });
 

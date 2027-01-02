@@ -126,8 +126,23 @@ it.each(modes)("Живой мир %s — четыре раунда, повтор
   check();
 });
 
-it.each(modes)("Логика и размеры %s — три задания", mode => {
+it.each(modes)("Логика и размеры %s — одна награда", mode => {
   const check = start(mode, "Логика и размеры");
+  function solveOdd(count: number) {
+    const cards = document.querySelectorAll(".lesson-row button");
+    expect(cards).toHaveLength(count);
+    expect(document.querySelector(".lesson-prompt")).toBeNull();
+    fireEvent.click(cards[0]);
+    if (!cards[0].hasAttribute("disabled")) {
+      const hint = document.querySelector(".lesson-row button.pulse")!;
+      fireEvent.click(hint);
+      fireEvent.click(hint);
+    }
+  }
+  if (mode === "toddler") {
+    solveOdd(4);
+    wait();
+  }
   for (let i = 0; i < 3; i++) {
     if (mode === "junior") {
       tap("Большой");
@@ -140,8 +155,10 @@ it.each(modes)("Логика и размеры %s — три задания", mo
       if (mode === "senior") {
         if (i === 1) expect(document.querySelector(".lesson-prompt text")?.textContent).toBe("?");
         else {
-          expect(document.querySelector(".lesson-prompt")).toBeNull();
-          expect(document.querySelectorAll(".lesson-row button")).toHaveLength(4);
+          solveOdd(6);
+          expect(completed()).toBe(0);
+          wait();
+          continue;
         }
       }
       const answer = mode === "senior" ? ["Машинка","Мяч","Груша"][i] : ["Большой","Маленький","Большой"][i];

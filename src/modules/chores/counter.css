@@ -87,3 +87,23 @@
   .till { padding:2px 16px 12px; }
   .cafe .destination { height:42dvh; width:54dvh; }
 }
+.cafe .recipe { position: relative; }
+.shift-stars {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  pointer-events: none;
+}
+.shift-stars svg { width: clamp(24px, 7vmin, 40px); }
+.cafe:has(.recipe span:last-child.made) .destination {
+  animation: serve-dish .8s ease-in-out;
+}
+@keyframes serve-dish {
+  45% { scale: 1.06; filter: drop-shadow(0 0 12px #fff59d); }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  .shift-stars { bottom: 50%; left: 100%; translate: 8px 50%; }
+  .cafe .recipe span { width: 11vmin; }
+}

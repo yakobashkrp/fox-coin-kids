@@ -30,12 +30,14 @@ export function createCafeDeck(random = () => Math.random()) {
     }
     return items;
   }
-  function peek(size: number) {
+  function peek(size: number, served: readonly Dish[] = []) {
     if (pending?.recipe.length === size) return pending;
-    if (!queue.length) {
+    if (queue.every(dish => served.includes(dish))) {
       queue.push(...mix(Object.keys(menus) as Dish[]));
       if (queue[0] === last) [queue[0], queue[1]] = [queue[1], queue[0]];
     }
+    const next = queue.findIndex(dish => !served.includes(dish));
+    [queue[0], queue[next]] = [queue[next], queue[0]];
     const dish = queue[0];
     const pool: Food[] = [...menus[dish]];
     const fixed = dish === "cone" ? pool.pop()! : pool.shift()!;
@@ -60,3 +62,7 @@ export function createCafeDeck(random = () => Math.random()) {
   return { peek, commit };
 }
 export const cafeDeck = createCafeDeck();
+
+export function shiftLength({ toddler, senior }: { toddler?: boolean; senior: boolean }) {
+  return toddler ? 1 : senior ? 3 : 2;
+}

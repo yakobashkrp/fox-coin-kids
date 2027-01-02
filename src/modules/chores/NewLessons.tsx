@@ -7,6 +7,10 @@ import { Quiz, type Round, type Props } from "./Discovery";
 import { shuffle } from "./LearningGames";
 import { WorldIcon, type WorldName } from "./WorldIcon";
 
+import { advancedOdd, simpleOdd } from "./odd";
+import { OddArt } from "./OddArt";
+import "./odd.css";
+
 export const sounds = {
   Котик: "cat", Собачка: "dog", Корова: "cow", Уточка: "duck",
   Лягушка: "frog", Козочка: "goat", Лошадка: "horse neigh", Петушок: "rooster",
@@ -97,15 +101,13 @@ export function Sizes({ item, placed }: { item: Item; placed: number }) {
     </svg>)}
   </svg>;
 }
-function odd(items: Item[], answer: Item): Round {
-  return {
-    cue: "logic_odd", answer: names[answer],
-    choices: items.map(id => ({ name: names[id], art: <ItemIcon id={id}/> })),
-  };
-}
-function logicRounds(toddler: boolean, senior: boolean): Round[] {
+function logicRounds(toddler: boolean, senior: boolean, cards: ReturnType<typeof advancedOdd.peek>): Round[] {
+  const puzzles = cards.map(({ group, answer }): Round => ({
+    cue: "logic_odd", answer,
+    choices: [...group, answer].map(name => ({ name, art: <OddArt name={name}/> })),
+  }));
   if (senior) return [
-    odd(["apple","pear","grape","car"],"car"),
+    puzzles[0],
     {
       cue: "logic_next", answer: names.ball,
       choices: (["ball","apple","car"] as const).map(id => ({ name: names[id], art: <ItemIcon id={id}/> })),
@@ -120,9 +122,9 @@ function logicRounds(toddler: boolean, senior: boolean): Round[] {
           </svg>)}
       </svg>,
     },
-    odd(["bear","ball","train","pear"],"pear"),
+    puzzles[1],
   ];
-  return (["bear","car","apple"] as const).map((item,i) => {
+  const sizeRounds: Round[] = (["bear","car","apple"] as const).map((item,i) => {
     const target = i === 1 ? 0 : 2;
     return {
       cue: toddler ? (["logic_bear","logic_car","logic_apple"] as const)[i] : "logic_order",
@@ -139,7 +141,11 @@ function logicRounds(toddler: boolean, senior: boolean): Round[] {
       })),
     };
   });
+  return [...puzzles, ...sizeRounds];
 }
 export function Logic(props: Props) {
-  return <Quiz {...props} rounds={logicRounds(!!props.toddler, props.senior)}/>;
+  const deck = props.senior ? advancedOdd : simpleOdd;
+  const [cards] = useState(() => deck.peek(props.senior ? 2 : props.toddler ? 1 : 0));
+  useEffect(() => { if (cards.length) deck.commit(cards); }, [deck, cards]);
+  return <Quiz {...props} rounds={logicRounds(!!props.toddler, props.senior, cards)}/>;
 }

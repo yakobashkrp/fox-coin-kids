@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { accepts, createCafeDeck, type Order } from "./cafe";
+import { accepts, shiftLength, createCafeDeck, type Order } from "./cafe";
 import { changeFor } from "../../core/economy";
 import { registerHint, registerRounds } from "../../core/economy/rounds";
 
@@ -39,4 +39,21 @@ it.each([[false,0,6],[true,0,4],[true,1,6],[true,2,2]] as const)(
     expect(check(target).status).toBe("exact");
     expect(check(target + 1).status).toBe("over");
     expect(check(target + 1).remove).toBeDefined();
+  });
+
+it.each([[true,false,1],[false,false,2],[false,true,3]] as const)(
+  "Смена toddler=%s senior=%s — %i разных блюд", (toddler, senior, expected) => {
+    const deck = createCafeDeck(() => 0);
+    const length = shiftLength({ toddler, senior });
+    expect(length).toBe(expected);
+    for (let round = 0; round < 12; round++) {
+      const orders: Order[] = [];
+      for (let i = 0; i < length; i++) {
+        const order = deck.peek(length + 1, orders.map(o => o.dish));
+        deck.commit(order);
+        orders.push(order);
+      }
+      expect(new Set(orders.map(o => o.dish)).size).toBe(length);
+      expect(new Set(orders.map(o => [...o.recipe].sort().join())).size).toBe(length);
+    }
   });
